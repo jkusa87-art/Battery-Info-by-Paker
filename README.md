@@ -15,7 +15,7 @@ Prąd w mA na laptopie jest wyliczany z mocy i napięcia (Windows nie podaje go 
 
 Wszystko buduje GitHub Actions (`.github/workflows/build.yml`):
 
-- push na `main` → artefakty `Battery-Info-by-Paker.apk` i `Battery-Info-by-Paker-Setup-<wersja>.exe`
+- push na `main` → artefakty `BatteryInfo-Android.apk` i `BatteryInfo-Windows.exe`
 - tag `v0.1.0` → dodatkowo wydanie (release) z oboma plikami, z którego mogą aktualizować się aplikacje i Menedżer Paker
 
 Lokalnie:

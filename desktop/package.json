@@ -1,7 +1,7 @@
 {
   "name": "battery-info-by-paker",
   "productName": "Battery Info by Paker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Battery Info by Paker – zbada każdą baterię",
   "author": "jkusa87-art",
   "license": "MIT",
@@ -19,7 +19,13 @@
   "build": {
     "appId": "pl.paker.batteryinfo",
     "productName": "Battery Info by Paker",
-    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "build/icon.png"
+    ],
     "win": {
       "target": "nsis",
       "icon": "build/icon.png"
@@ -27,7 +33,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Battery-Info-by-Paker-Setup-${version}.exe"
+      "artifactName": "BatteryInfo-Windows.exe",
+      "guid": "PakerBatteryInfo"
     }
   }
 }
