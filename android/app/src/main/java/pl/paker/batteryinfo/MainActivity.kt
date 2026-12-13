@@ -1,5 +1,6 @@
 package pl.paker.batteryinfo
 
+import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -12,7 +13,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.content.pm.PackageManager
+import android.text.Editable
+import android.text.InputType
 import android.text.SpannableStringBuilder
+import android.text.TextWatcher
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
@@ -21,6 +26,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -55,6 +62,8 @@ class MainActivity : Activity() {
     private var minMa: Double? = null
     private var maxMa: Double? = null
     private var last: BatteryData? = null
+    private lateinit var prefs: Prefs
+    private val intervals = intArrayOf(10, 30, 60, 300, 900)
 
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -104,6 +113,7 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs = Prefs(this)
         window.statusBarColor = head
         window.navigationBarColor = bg
 
@@ -242,6 +252,8 @@ class MainActivity : Activity() {
             }
         }
 
+        addSettings(content)
+
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(18), 0, 0)
@@ -280,8 +292,120 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun intervalLabel(sec: Int): String = if (sec < 60) "$sec s" else "${sec / 60} min"
+
+    private fun applyMonitor() {
+        val i = Intent(this, MonitorService::class.java)
+        if (prefs.alertsEnabled || prefs.logEnabled) startForegroundService(i) else stopService(i)
+    }
+
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+    }
+
+    private fun numField(value: Int, onChange: (Int) -> Unit): EditText = EditText(this).apply {
+        inputType = InputType.TYPE_CLASS_NUMBER
+        setText(value.toString())
+        setSingleLine()
+        gravity = Gravity.END
+        minWidth = dp(70)
+        addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                s?.toString()?.toIntOrNull()?.let(onChange)
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+    }
+
+    private fun labeled(text: String, field: View): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setBackgroundColor(Color.WHITE)
+        setPadding(dp(12), dp(4), dp(12), dp(4))
+        addView(TextView(this@MainActivity).apply {
+            this.text = text
+            setTextColor(Color.parseColor("#455A64"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(field)
+    }
+
+    private fun addSettings(content: LinearLayout) {
+        content.addView(TextView(this).apply {
+            text = "ALARMY I DZIENNIK"
+            setTextColor(Color.WHITE)
+            setBackgroundColor(tealDark)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(14)
+        })
+
+        content.addView(CheckBox(this).apply {
+            text = "Powiadomienia o poziomie baterii"
+            isChecked = prefs.alertsEnabled
+            setBackgroundColor(Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnCheckedChangeListener { _, on ->
+                prefs.alertsEnabled = on
+                if (on) askNotifications()
+                applyMonitor()
+            }
+        })
+        content.addView(labeled("Przy ładowaniu od (%)", numField(prefs.highPct) { prefs.highPct = it }))
+        content.addView(labeled("Przy rozładowaniu od (%)", numField(prefs.lowPct) { prefs.lowPct = it }))
+
+        content.addView(CheckBox(this).apply {
+            text = "Zapisuj dziennik do pliku CSV"
+            isChecked = prefs.logEnabled
+            setBackgroundColor(Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnCheckedChangeListener { _, on ->
+                prefs.logEnabled = on
+                if (on) askNotifications()
+                applyMonitor()
+            }
+        })
+        val intervalBtn = Button(this).apply {
+            text = intervalLabel(prefs.logIntervalSec)
+            setOnClickListener {
+                val idx = intervals.indexOf(prefs.logIntervalSec)
+                prefs.logIntervalSec = intervals[(idx + 1) % intervals.size]
+                text = intervalLabel(prefs.logIntervalSec)
+            }
+        }
+        content.addView(labeled("Zapis dziennika co", intervalBtn))
+
+        val logButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        logButtons.addView(Button(this).apply {
+            text = "Kopiuj dziennik"
+            setOnClickListener {
+                val t = LogStore.readTail(this@MainActivity)
+                if (t == null) {
+                    Toast.makeText(this@MainActivity, "Dziennik jest pusty", Toast.LENGTH_SHORT).show()
+                } else {
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("Dziennik baterii", t))
+                    Toast.makeText(this@MainActivity, "Dziennik skopiowany (CSV)", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        logButtons.addView(Button(this).apply {
+            text = "Wyczyść dziennik"
+            setOnClickListener {
+                LogStore.clear(this@MainActivity)
+                Toast.makeText(this@MainActivity, "Dziennik wyczyszczony", Toast.LENGTH_SHORT).show()
+            }
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        content.addView(logButtons)
+    }
+
     override fun onResume() {
         super.onResume()
+        if (prefs.alertsEnabled || prefs.logEnabled) applyMonitor()
         handler.post(ticker)
     }
 
