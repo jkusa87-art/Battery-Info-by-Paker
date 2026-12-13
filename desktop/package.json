@@ -1,0 +1,33 @@
+{
+  "name": "battery-info-by-paker",
+  "productName": "Battery Info by Paker",
+  "version": "0.1.0",
+  "description": "Battery Info by Paker – zbada każdą baterię",
+  "author": "jkusa87-art",
+  "license": "MIT",
+  "main": "main.js",
+  "homepage": "https://jkusa87-art.github.io/",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "pl.paker.batteryinfo",
+    "productName": "Battery Info by Paker",
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Battery-Info-by-Paker-Setup-${version}.exe"
+    }
+  }
+}

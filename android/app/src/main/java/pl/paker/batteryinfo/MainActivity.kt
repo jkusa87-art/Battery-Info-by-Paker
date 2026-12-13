@@ -1,0 +1,318 @@
+package pl.paker.batteryinfo
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToLong
+
+class MainActivity : Activity() {
+
+    private val teal = Color.parseColor("#00BFA5")
+    private val tealDark = Color.parseColor("#00A692")
+    private val head = Color.parseColor("#455A64")
+    private val bg = Color.parseColor("#F4F4F4")
+    private val site = "https://jkusa87-art.github.io/"
+    private val pl = Locale("pl", "PL")
+
+    private class Row(val label: String, val fn: ((BatteryData) -> String?)?)
+
+    private lateinit var tvState: TextView
+    private lateinit var tvCurrent: TextView
+    private lateinit var tvPower: TextView
+    private lateinit var tvMin: TextView
+    private lateinit var tvMax: TextView
+    private lateinit var graph: GraphView
+    private val valueViews = ArrayList<Pair<Row, TextView>>()
+
+    private var minMa: Double? = null
+    private var maxMa: Double? = null
+    private var last: BatteryData? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() {
+            update()
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun n0(v: Double): String = String.format(pl, "%,d", v.roundToLong())
+    private fun n1(v: Double): String = String.format(pl, "%,.1f", v)
+    private fun n2(v: Double): String = String.format(pl, "%,.2f", v)
+
+    private val rows = listOf(
+        Row("PRĄD I MOC", null),
+        Row("Prąd chwilowy") { d -> d.currentMa?.let { "${if (it > 0) "+" else ""}${n0(it)} mA" } },
+        Row("Prąd średni") { d -> d.avgCurrentMa?.let { "${if (it > 0) "+" else ""}${n0(it)} mA" } },
+        Row("Moc") { d -> d.powerW?.let { "${if (it > 0) "+" else ""}${n2(it)} W" } },
+        Row("Napięcie") { d -> d.voltageV?.let { String.format(pl, "%.2f V", it) } },
+        Row("Pozostały ładunek") { d -> d.chargeNowMah?.let { "${n0(it)} mAh" } },
+        Row("Energia") { d -> d.energyWh?.let { "${n2(it)} Wh" } },
+
+        Row("BATERIA", null),
+        Row("Status") { d -> d.statusText },
+        Row("Poziom") { d -> "${d.levelPct}%" },
+        Row("Stan baterii") { d -> d.healthText },
+        Row("Stan zdrowia") { d -> d.stateOfHealthPct?.let { "$it%" } },
+        Row("Liczba cykli") { d -> d.cycles?.toString() },
+        Row("Technologia") { d -> d.technology?.takeIf { it.isNotBlank() } },
+        Row("Maks. pojemność") { d -> d.fullMah?.let { "${n0(it)} mAh${if (d.fullIsEstimate) " (szac.)" else ""}" } },
+        Row("Pojemność fabryczna") { d -> d.designMah?.let { "${n0(it)} mAh" } },
+        Row("Temperatura") { d -> d.tempC?.let { String.format(pl, "%.1f °C", it) } },
+
+        Row("ZASILANIE", null),
+        Row("Podłączony") { d -> d.pluggedText },
+        Row("Czas do naładowania") { d -> d.timeToFullMin?.let { "${it / 60} h ${it % 60} min" } },
+
+        Row("URZĄDZENIE", null),
+        Row("Producent") { _ -> Build.MANUFACTURER.replaceFirstChar { it.uppercase() } },
+        Row("Model") { _ -> Build.MODEL },
+        Row("Wersja Android") { _ -> "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})" },
+        Row("ID kompilacji") { _ -> Build.ID }
+    )
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = head
+        window.navigationBarColor = bg
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(head)
+        }
+
+        // ---- nagłówek ----
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(head)
+            setPadding(dp(20), dp(12), dp(20), dp(22))
+        }
+        header.addView(TextView(this).apply {
+            text = "Battery Info by Paker"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        header.addView(TextView(this).apply {
+            text = "zbada każdą baterię"
+            setTextColor(Color.parseColor("#B0BEC5"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        })
+        tvState = TextView(this).apply {
+            setTextColor(Color.parseColor("#B2DFDB"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(14), 0, 0)
+        }
+        header.addView(tvState)
+        tvCurrent = TextView(this).apply {
+            setTextColor(teal)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 60f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+        }
+        header.addView(tvCurrent)
+        tvPower = TextView(this).apply {
+            setTextColor(Color.parseColor("#80CBC4"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            gravity = Gravity.CENTER
+        }
+        header.addView(tvPower)
+
+        val mm = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, 0)
+        }
+        tvMin = TextView(this).apply {
+            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        }
+        tvMax = TextView(this).apply {
+            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            gravity = Gravity.END
+        }
+        val reset = TextView(this).apply {
+            text = "✕"
+            setTextColor(teal)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setPadding(dp(10), 0, dp(10), 0)
+            setOnClickListener {
+                minMa = null; maxMa = null; graph.clear(); update()
+            }
+        }
+        mm.addView(tvMin, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        mm.addView(reset)
+        mm.addView(tvMax, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(mm)
+        root.addView(header)
+
+        // ---- treść ----
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(24))
+        }
+        val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        content.addView(TextView(this).apply {
+            text = "Prąd w czasie (mA)"
+            setTextColor(Color.parseColor("#607D8B"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        })
+        graph = GraphView(this)
+        content.addView(graph, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)))
+
+        for (r in rows) {
+            if (r.fn == null) {
+                content.addView(TextView(this).apply {
+                    text = r.label
+                    setTextColor(Color.WHITE)
+                    setBackgroundColor(tealDark)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                    setPadding(dp(12), dp(5), dp(12), dp(5))
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(14)
+                })
+            } else {
+                val line = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setBackgroundColor(Color.WHITE)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                }
+                line.addView(TextView(this).apply {
+                    text = r.label
+                    setTextColor(Color.parseColor("#455A64"))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                val v = TextView(this).apply {
+                    setTextColor(tealDark)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    typeface = Typeface.DEFAULT_BOLD
+                    gravity = Gravity.END
+                }
+                line.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                valueViews.add(r to v)
+                content.addView(line)
+                content.addView(View(this).apply { setBackgroundColor(Color.parseColor("#ECEFF1")) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+            }
+        }
+
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(18), 0, 0)
+        }
+        val copy = Button(this).apply {
+            text = "Kopiuj raport"
+            setOnClickListener { copyReport() }
+        }
+        val www = Button(this).apply {
+            text = "Strona programu"
+            setOnClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site)))
+            }
+        }
+        buttons.addView(copy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.addView(www, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        content.addView(buttons)
+
+        // Android 15+ rysuje aplikację pod paskami systemowymi – dodajemy marginesy
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            val top: Int
+            val bottom: Int
+            if (Build.VERSION.SDK_INT >= 30) {
+                val b = insets.getInsets(WindowInsets.Type.systemBars())
+                top = b.top
+                bottom = b.bottom
+            } else {
+                top = insets.systemWindowInsetTop
+                bottom = insets.systemWindowInsetBottom
+            }
+            v.setPadding(0, top, 0, 0)
+            content.setPadding(dp(14), dp(14), dp(14), dp(24) + bottom)
+            insets
+        }
+
+        setContentView(root)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.post(ticker)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(ticker)
+    }
+
+    private fun update() {
+        val d = BatteryReader.read(this) ?: return
+        last = d
+
+        tvState.text = d.statusText.uppercase(pl)
+
+        val cur = d.currentMa
+        if (cur != null) {
+            val sign = if (cur < 0) "−" else ""
+            val sb = SpannableStringBuilder("$sign${n0(abs(cur))} mA")
+            val unitStart = sb.length - 2
+            sb.setSpan(RelativeSizeSpan(0.5f), unitStart, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            tvCurrent.text = sb
+            minMa = minMa?.let { minOf(it, cur) } ?: cur
+            maxMa = maxMa?.let { maxOf(it, cur) } ?: cur
+            graph.add(cur.toFloat())
+        } else {
+            tvCurrent.text = "—"
+        }
+        tvPower.text = d.powerW?.let { "${n2(abs(it))} W" } ?: ""
+        tvMin.text = "min: ${minMa?.let { n0(it) } ?: "—"} mA"
+        tvMax.text = "maks: ${maxMa?.let { n0(it) } ?: "—"} mA"
+
+        for ((row, tv) in valueViews) {
+            val s = row.fn?.invoke(d)
+            tv.text = s ?: "brak danych"
+            tv.setTextColor(if (s == null) Color.parseColor("#B0BEC5") else tealDark)
+        }
+    }
+
+    private fun copyReport() {
+        val d = last ?: return
+        val sb = StringBuilder("Battery Info by Paker\n")
+        for (r in rows) {
+            val fn = r.fn ?: continue
+            sb.append(r.label).append(": ").append(fn(d) ?: "brak danych").append('\n')
+        }
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("Raport baterii", sb.toString()))
+        Toast.makeText(this, "Raport skopiowany", Toast.LENGTH_SHORT).show()
+    }
+}

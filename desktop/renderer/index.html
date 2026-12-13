@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battery Info by Paker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <h1>Battery Info <span>by Paker</span></h1>
+        <p class="tag">zbada każdą baterię</p>
+      </div>
+      <div class="actions">
+        <button id="copy" title="Skopiuj raport do schowka">Kopiuj raport</button>
+        <button id="site" title="Strona programu">Strona programu</button>
+      </div>
+    </div>
+
+    <div class="meter">
+      <div id="state" class="state">—</div>
+      <div class="big"><span id="cur">—</span><small>mA</small></div>
+      <div class="sub"><span id="pow">—</span> W</div>
+      <div class="minmax">
+        <span>min: <b id="min">—</b> mA</span>
+        <button id="reset" title="Wyzeruj min / maks">✕</button>
+        <span>maks: <b id="max">—</b> mA</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="msg" class="msg" hidden></div>
+
+    <section class="chart">
+      <h2>Prąd w czasie (mA)</h2>
+      <canvas id="graph" width="900" height="160"></canvas>
+    </section>
+
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
