@@ -9,7 +9,7 @@ $o = [ordered]@{}
 $o.win32 = @(Get-CimInstance -ClassName Win32_Battery | Select-Object Name,DeviceID,EstimatedChargeRemaining,EstimatedRunTime,BatteryStatus,Chemistry,DesignVoltage)
 $o.status = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryStatus | Select-Object Voltage,ChargeRate,DischargeRate,RemainingCapacity,PowerOnline,Charging,Discharging,Critical)
 $o.full = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryFullChargedCapacity | Select-Object FullChargedCapacity)
-$o.static = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryStaticData | Select-Object DesignedCapacity,ManufactureName,DeviceName,SerialNumber,Chemistry,UniqueID)
+$o.static = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryStaticData | Select-Object DesignedCapacity,ManufactureName,DeviceName,SerialNumber,Chemistry,UniqueID,CriticalBias,DefaultAlert1,DefaultAlert2,@{n='ManufactureDate';e={ if ($_.ManufactureDate -is [datetime]) { $_.ManufactureDate.ToString('yyyy-MM-dd') } elseif ($_.ManufactureDate) { [string]$_.ManufactureDate } else { $null } }})
 $o.cycle = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryCycleCount | Select-Object CycleCount)
 $cs = Get-CimInstance -ClassName Win32_ComputerSystem
 $o.system = [ordered]@{ Manufacturer = $cs.Manufacturer; Model = $cs.Model }

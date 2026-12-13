@@ -31,7 +31,8 @@ function emptyModel() {
     acOnline: null, currentMa: null, powerW: null, voltageV: null,
     remainingMwh: null, fullMwh: null, designMwh: null, healthPct: null, wearPct: null,
     cycles: null, chemistry: null, temperatureC: null, name: null, manufacturer: null,
-    serial: null, runtimeMin: null, systemManufacturer: null, systemModel: null,
+    serial: null, manufactureDate: null, lowCapacity1Mwh: null, lowCapacity2Mwh: null, criticalBias: null,
+    runtimeMin: null, remainingTimeMin: null, fullTimeMin: null, chargeRemainingMin: null, chargeTotalMin: null, systemManufacturer: null, systemModel: null,
     os: `${os.type()} ${os.release()}`, host: os.hostname(), source: 'none', time: Date.now()
   };
 }
@@ -42,6 +43,19 @@ function stateText(state) {
     ac: 'Zasilanie sieciowe (nie ładuje)', unknown: 'Nieznany'
   }[state];
 }
+
+// Data produkcji z WMI: 'yyyy-MM-dd', 'yyyymmdd...' albo dowolny tekst; puste i zerowe odrzucamy
+function parseDate(x) {
+  const t = text(x);
+  if (!t) return null;
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t) || /^(\d{4})(\d{2})(\d{2})/.exec(t);
+  if (m) {
+    const y = +m[1];
+    return y >= 1990 && y <= new Date().getFullYear() + 1 ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  }
+  return /[1-9]/.test(t) ? t : null;
+}
+const posOrNull = (x) => (num(x) != null && x > 0 ? x : null);
 
 // ---- Windows: normalizacja surowych danych WMI -------------------------------
 function normalizeWindows(raw) {
@@ -61,6 +75,10 @@ function normalizeWindows(raw) {
   m.name = text(w && w.Name) || text(st && st.DeviceName);
   m.manufacturer = text(st && st.ManufactureName);
   m.serial = text(st && st.SerialNumber);
+  m.manufactureDate = parseDate(st && st.ManufactureDate);
+  m.lowCapacity1Mwh = posOrNull(st && st.DefaultAlert1);
+  m.lowCapacity2Mwh = posOrNull(st && st.DefaultAlert2);
+  m.criticalBias = st && num(st.CriticalBias) != null ? st.CriticalBias : null;
   m.chemistry = CHEMISTRY[num(w && w.Chemistry)] || text(st && st.Chemistry) || null;
   m.cycles = c && num(c.CycleCount) != null && c.CycleCount > 0 ? c.CycleCount : (c ? num(c.CycleCount) : null);
 
