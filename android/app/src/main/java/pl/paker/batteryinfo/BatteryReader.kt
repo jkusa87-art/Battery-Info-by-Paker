@@ -88,7 +88,8 @@ object BatteryReader {
 
         var soh: Int? = null
         if (Build.VERSION.SDK_INT >= 34) {
-            val v = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATE_OF_HEALTH)
+            // BATTERY_PROPERTY_STATE_OF_HEALTH (=10) – stała nie jest w publicznym SDK, więc podajemy wartość
+            val v = try { bm.getIntProperty(10) } catch (e: Exception) { Int.MIN_VALUE }
             if (v in 1..100) soh = v
         }
 
