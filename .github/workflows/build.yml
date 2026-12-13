@@ -29,11 +29,11 @@ jobs:
         working-directory: android
         run: gradle assembleRelease --no-daemon
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk Battery-Info-by-Paker.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk BatteryInfo-Android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Battery-Info-by-Paker-Android
-          path: Battery-Info-by-Paker.apk
+          path: BatteryInfo-Android.apk
 
   windows:
     runs-on: windows-latest
