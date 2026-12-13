@@ -18,6 +18,8 @@ Na Linuksie czyta `/sys/class/power_supply`.
 - Historia zdrowia baterii (jeden pomiar dziennie) z wykresem.
 - Ikona w zasobniku z podglądem na żywo, opcja „zawsze na wierzchu”, tylko jedna instancja programu.
 
+**Nowości w 0.2.1 (Android)** – alarmy poziomu baterii (przy ładowaniu i rozładowaniu, z własnymi progami) oraz dziennik do pliku CSV z wybranym interwałem (10 s – 15 min). Działają w tle dzięki usłudze z ikoną w powiadomieniach, a dziennik można skopiować do schowka lub wyczyścić.
+
 Prąd w mA na laptopie jest wyliczany z mocy i napięcia (Windows nie podaje go wprost).
 
 ## Budowanie
