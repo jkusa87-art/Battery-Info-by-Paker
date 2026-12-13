@@ -9,6 +9,15 @@
 **Windows (laptop)** – jak BatteryInfo / BatteryInfoView: prąd (mA) i moc (W) ładowania lub poboru z baterii, napięcie, poziom, zasilacz, pojemność obecna i fabryczna, zużycie i stan zdrowia, liczba cykli, chemia, producent, numer seryjny, model laptopa, szacowany czas pracy, wykres i raport do schowka. Dane z WMI (`root\wmi`: BatteryStatus, BatteryFullChargedCapacity, BatteryStaticData, BatteryCycleCount).
 Na Linuksie czyta `/sys/class/power_supply`.
 
+**Nowości w 0.2.0 (komputer)**
+- Pola jak w BatteryInfoView: data produkcji, progi niskiego poziomu (1) i (2), Critical Bias, separator tysięcy.
+- Szacowane czasy: pozostały czas pracy, czas na pełnej baterii, pozostały i całkowity czas ładowania (ze zmiany pojemności z ostatnich ~30 s).
+- Dziennik do pliku CSV (co 10 s – 15 min), plik w folderze danych aplikacji.
+- Alarmy: powiadomienie przy zadanym poziomie ładowania (np. 80%) i rozładowania (np. 20%).
+- Sesje ładowania: czas, poziom, średni i szczytowy prąd oraz moc, żeby porównać ładowarki i kable.
+- Historia zdrowia baterii (jeden pomiar dziennie) z wykresem.
+- Ikona w zasobniku z podglądem na żywo, opcja „zawsze na wierzchu”, tylko jedna instancja programu.
+
 Prąd w mA na laptopie jest wyliczany z mocy i napięcia (Windows nie podaje go wprost).
 
 ## Budowanie

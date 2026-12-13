@@ -67,4 +67,116 @@ fs.rmSync(dir, { recursive: true, force: true });
 for (const cls of ['Win32_Battery', 'BatteryStatus', 'BatteryFullChargedCapacity', 'BatteryStaticData', 'BatteryCycleCount'])
   assert.ok(SCRIPT.includes(cls), cls);
 
+// --- nowe pola: data produkcji, progi, Critical Bias (dane jak w BatteryInfoView) ---
+m = normalizeWindows({
+  win32: [{ EstimatedChargeRemaining: 97 }],
+  status: { Voltage: 16322, DischargeRate: 12731, RemainingCapacity: 47830, PowerOnline: false, Discharging: true },
+  full: [{ FullChargedCapacity: 49450 }],
+  static: [{ DesignedCapacity: 55670, DefaultAlert1: 1482, DefaultAlert2: 4940, CriticalBias: 0, ManufactureDate: '2023-05-17' }],
+  cycle: [{ CycleCount: 0 }]
+});
+assert.strictEqual(m.lowCapacity1Mwh, 1482);
+assert.strictEqual(m.lowCapacity2Mwh, 4940);
+assert.strictEqual(m.criticalBias, 0);
+assert.strictEqual(m.manufactureDate, '2023-05-17');
+assert.strictEqual(Math.round(m.currentMa), -780);       // zgodnie z zrzutem BatteryInfoView
+assert.ok(Math.abs(m.healthPct - 88.83) < 0.01);
+m = normalizeWindows({ win32: [{}], status: { Voltage: 12000 }, static: [{ ManufactureDate: '' }] });
+assert.strictEqual(m.manufactureDate, null);
+m = normalizeWindows({ win32: [{}], status: { Voltage: 12000 }, static: [{ ManufactureDate: '00000000' }] });
+assert.strictEqual(m.manufactureDate, null);
+
+// --- estymator czasów ---
+const { createEstimator } = require('../lib/estimator');
+{
+  const est = createEstimator();
+  const mk = (mwh) => ({ present: true, state: 'discharging', remainingMwh: mwh, fullMwh: 50000, powerW: -12 });
+  let r = est.apply(mk(30000), 0);
+  assert.ok(Math.abs(r.remainingTimeMin - 150) < 0.1);          // zapasowo z mocy: 30 Wh / 12 W
+  est.apply(mk(29800), 15000);
+  r = est.apply(mk(29600), 31000);                               // 400 mWh / 31 s -> ok. 774 mWh/min
+  assert.ok(r.remainingTimeMin > 35 && r.remainingTimeMin < 40, String(r.remainingTimeMin));
+  const ch = createEstimator();
+  const mc = (mwh) => ({ present: true, state: 'charging', remainingMwh: mwh, fullMwh: 50000, powerW: 30 });
+  r = ch.apply(mc(20000), 0);
+  assert.ok(Math.abs(r.chargeRemainingMin - 60) < 0.1);          // 30 Wh / 30 W
+  assert.ok(Math.abs(r.chargeTotalMin - 100) < 0.1);
+  assert.strictEqual(r.remainingTimeMin, null);
+  r = est.apply({ present: false }, 40000);
+  assert.strictEqual(r.remainingTimeMin, null);
+}
+
+// --- sesje ładowania ---
+const { createSessionTracker } = require('../lib/sessions');
+{
+  const t = createSessionTracker();
+  const c = (lvl, ma, w, mwh) => ({ present: true, state: 'charging', level: lvl, currentMa: ma, powerW: w, remainingMwh: mwh });
+  assert.strictEqual(t.update(c(50, 2000, 24, 25000), 0), null);
+  t.update(c(55, 3000, 36, 27500), 60000);
+  t.update(c(60, 2500, 30, 30000), 120000);
+  const s = t.update({ present: true, state: 'discharging', level: 60 }, 180000);
+  assert.strictEqual(s.minutes, 3);
+  assert.strictEqual(s.peakMa, 3000);
+  assert.strictEqual(s.avgMa, 2500);
+  assert.strictEqual(s.peakW, 36);
+  assert.strictEqual(s.addedMwh, 5000);
+  assert.strictEqual(s.startLevel, 50);
+  // zbyt krótka sesja jest pomijana
+  t.update(c(60, 2000, 20, 30000), 0);
+  assert.strictEqual(t.update({ present: true, state: 'full', level: 60 }, 20000), null);
+}
+
+// --- alarmy ---
+const { createAlerts } = require('../lib/alerts');
+{
+  const a = createAlerts();
+  const cfg = { enabled: true, highPct: 80, lowPct: 20 };
+  const b = (state, level) => ({ present: true, state, level });
+  assert.strictEqual(a.check(b('charging', 79), cfg).length, 0);
+  assert.strictEqual(a.check(b('charging', 80), cfg)[0].id, 'high');
+  assert.strictEqual(a.check(b('charging', 85), cfg).length, 0);   // tylko raz
+  assert.strictEqual(a.check(b('discharging', 25), cfg).length, 0);
+  assert.strictEqual(a.check(b('discharging', 20), cfg)[0].id, 'low');
+  assert.strictEqual(a.check(b('discharging', 19), cfg).length, 0);
+  assert.strictEqual(a.check(b('discharging', 15), { ...cfg, enabled: false }).length, 0);
+}
+
+// --- ustawienia, historia zdrowia i dziennik CSV ---
+const { createStore, sanitizeSettings, recordHealth } = require('../lib/store');
+const logger = require('../lib/logger');
+{
+  const s = sanitizeSettings({ alerts: { enabled: true, highPct: 500, lowPct: -4 }, log: { enabled: true, intervalSec: 1 }, alwaysOnTop: 1 });
+  assert.strictEqual(s.alerts.highPct, 100);
+  assert.strictEqual(s.alerts.lowPct, 3);
+  assert.strictEqual(s.log.intervalSec, 5);
+  assert.strictEqual(s.alwaysOnTop, true);
+  assert.strictEqual(sanitizeSettings(null).alerts.enabled, false);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pst-'));
+  const st = createStore(tmp);
+  assert.strictEqual(st.loadSettings().alerts.highPct, 80);
+  st.saveSettings({ alerts: { enabled: true, highPct: 90, lowPct: 15 } });
+  assert.strictEqual(st.loadSettings().alerts.highPct, 90);
+
+  const list = [];
+  const mm = { present: true, healthPct: 88.83, fullMwh: 49450, cycles: 0 };
+  assert.strictEqual(recordHealth(list, mm, Date.parse('2026-12-13T10:00:00')), true);
+  assert.strictEqual(recordHealth(list, mm, Date.parse('2026-12-13T20:00:00')), false);  // ten sam dzień
+  assert.strictEqual(recordHealth(list, mm, Date.parse('2026-12-14T10:00:00')), true);
+  assert.strictEqual(list.length, 2);
+  assert.strictEqual(list[0].healthPct, 88.8);
+
+  logger.append(st.logFile, { state: 'charging', level: 54, currentMa: 2500, powerW: 30, voltageV: 12, remainingMwh: 30000, fullMwh: 50000, healthPct: 83.3 }, 0);
+  logger.append(st.logFile, { state: 'discharging', level: 53, currentMa: -800, powerW: -9.12, voltageV: 11.4 }, 30000);
+  const lines = fs.readFileSync(st.logFile, 'utf8').trim().split('\n');
+  assert.strictEqual(lines.length, 3);                           // nagłówek + 2 wiersze
+  assert.ok(lines[0].startsWith('czas,status'));
+  assert.strictEqual(lines[1], '1970-01-01T00:00:00.000Z,charging,54,2500,30.00,12.000,30000,50000,83.3');
+  assert.strictEqual(lines[2].split(',').length, 9);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// --- skrypt PowerShell pobiera też nowe pola ---
+for (const f of ['DefaultAlert1', 'DefaultAlert2', 'CriticalBias', 'ManufactureDate']) assert.ok(SCRIPT.includes(f), f);
+
 console.log('Wszystkie testy przeszły.');

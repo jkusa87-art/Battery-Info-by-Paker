@@ -44,6 +44,33 @@
     </section>
 
     <div id="grid" class="grid"></div>
+
+    <section class="panel">
+      <h2>Alarmy i dziennik</h2>
+      <div class="form">
+        <label class="chk"><input type="checkbox" id="alEnabled"> Powiadomienia o poziomie baterii</label>
+        <label>Przy ładowaniu od <input type="number" id="alHigh" min="50" max="100" step="1"> %</label>
+        <label>Przy rozładowaniu od <input type="number" id="alLow" min="3" max="50" step="1"> %</label>
+        <label class="chk"><input type="checkbox" id="logEnabled"> Zapisuj dziennik do pliku CSV</label>
+        <label>co <select id="logInt">
+          <option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option>
+          <option value="300">5 min</option><option value="900">15 min</option>
+        </select></label>
+        <label class="chk"><input type="checkbox" id="onTop"> Okno zawsze na wierzchu</label>
+        <button id="openLog" class="dark">Pokaż plik dziennika</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Sesje ładowania <small>(porównaj ładowarki i kable)</small></h2>
+      <div id="sessions" class="tbl"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Zdrowie baterii w czasie (%)</h2>
+      <canvas id="healthGraph" width="900" height="140"></canvas>
+      <p id="healthNote" class="note"></p>
+    </section>
   </main>
 
   <script src="app.js"></script>
