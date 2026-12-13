@@ -21,6 +21,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -41,6 +42,9 @@ class MainActivity : Activity() {
     private class Row(val label: String, val fn: ((BatteryData) -> String?)?)
 
     private lateinit var tvState: TextView
+    private lateinit var logo: ImageView
+    private var logoFrame = 0
+    private val logoFrames = intArrayOf(R.drawable.anim_f0, R.drawable.anim_f1, R.drawable.anim_f2, R.drawable.anim_f3)
     private lateinit var tvCurrent: TextView
     private lateinit var tvPower: TextView
     private lateinit var tvMin: TextView
@@ -114,17 +118,29 @@ class MainActivity : Activity() {
             setBackgroundColor(head)
             setPadding(dp(20), dp(12), dp(20), dp(22))
         }
-        header.addView(TextView(this).apply {
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        titleCol.addView(TextView(this).apply {
             text = "Battery Info by Paker"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
             typeface = Typeface.DEFAULT_BOLD
         })
-        header.addView(TextView(this).apply {
+        titleCol.addView(TextView(this).apply {
             text = "zbada każdą baterię"
             setTextColor(Color.parseColor("#B0BEC5"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         })
+        logo = ImageView(this).apply {
+            setImageResource(R.drawable.anim_f0)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        titleRow.addView(logo, LinearLayout.LayoutParams(dp(84), dp(84)))
+        header.addView(titleRow)
         tvState = TextView(this).apply {
             setTextColor(Color.parseColor("#B2DFDB"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -279,6 +295,13 @@ class MainActivity : Activity() {
         last = d
 
         tvState.text = d.statusText.uppercase(pl)
+        logoFrame = if (d.charging) (logoFrame + 1) % 4 else when {
+            d.levelPct < 25 -> 0
+            d.levelPct < 50 -> 1
+            d.levelPct < 75 -> 2
+            else -> 3
+        }
+        logo.setImageResource(logoFrames[logoFrame])
 
         val cur = d.currentMa
         if (cur != null) {

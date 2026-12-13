@@ -134,5 +134,14 @@
   });
   window.addEventListener('resize', drawGraph);
 
+  // Logo: podczas ładowania animacja 4 klatek, inaczej klatka odpowiada poziomowi baterii
+  let lf = 0;
+  setInterval(() => {
+    if (!last) return;
+    const l = last.level || 0;
+    lf = last.state === 'charging' ? (lf + 1) % 4 : l < 25 ? 0 : l < 50 ? 1 : l < 75 ? 2 : 3;
+    $('logo').src = 'frames/f' + lf + '.png';
+  }, 700);
+
   tick();
 })();
