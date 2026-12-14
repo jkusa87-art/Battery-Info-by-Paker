@@ -2,6 +2,7 @@ package pl.paker.batteryinfo
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -33,6 +34,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -44,9 +48,10 @@ class MainActivity : Activity() {
     private val head = Color.parseColor("#455A64")
     private val bg = Color.parseColor("#F4F4F4")
     private val site = "https://jkusa87-art.github.io/"
-    private val pl = Locale("pl", "PL")
+    private lateinit var loc: Locale
+    private val saveRequest = 7
 
-    private class Row(val label: String, val fn: ((BatteryData) -> String?)?)
+    private class Row(val key: String, val fn: (BatteryData) -> String?)
 
     private lateinit var tvState: TextView
     private lateinit var logo: ImageView
@@ -77,51 +82,53 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-    private fun n0(v: Double): String = String.format(pl, "%,d", v.roundToLong())
-    private fun n1(v: Double): String = String.format(pl, "%,.1f", v)
-    private fun n2(v: Double): String = String.format(pl, "%,.2f", v)
+    private fun n0(v: Double): String = String.format(loc, "%,d", v.roundToLong())
+    private fun n1(v: Double): String = String.format(loc, "%,.1f", v)
+    private fun n2(v: Double): String = String.format(loc, "%,.2f", v)
+
+    private fun t(key: String, vararg args: Any): String = I18n.t(this, key, *args)
+
+    private fun label(key: String): String = if (key == "Build ID") key else t(key)
 
     private val rows = listOf(
-        Row("PRĄD I MOC", null),
-        Row("Prąd chwilowy") { d -> d.currentMa?.let { "${if (it > 0) "+" else ""}${n0(it)} mA" } },
-        Row("Prąd średni") { d -> d.avgCurrentMa?.let { "${if (it > 0) "+" else ""}${n0(it)} mA" } },
-        Row("Moc") { d -> d.powerW?.let { "${if (it > 0) "+" else ""}${n2(it)} W" } },
-        Row("Napięcie") { d -> d.voltageV?.let { String.format(pl, "%.2f V", it) } },
-        Row("Pozostały ładunek") { d -> d.chargeNowMah?.let { "${n0(it)} mAh" } },
-        Row("Energia") { d -> d.energyWh?.let { "${n2(it)} Wh" } },
+        Row("current") { d -> d.currentMa?.let { "${if (it > 0) "+" else ""}${n0(it)} mA" } },
+        Row("avg") { d -> d.avgCurrentMa?.let { "${if (it > 0) "+" else ""}${n0(it)} mA" } },
+        Row("power") { d -> d.powerW?.let { "${if (it > 0) "+" else ""}${n2(it)} W" } },
+        Row("voltage") { d -> d.voltageV?.let { String.format(loc, "%.2f V", it) } },
+        Row("charge") { d -> d.chargeNowMah?.let { "${n0(it)} mAh" } },
+        Row("wh") { d -> d.energyWh?.let { "${n2(it)} Wh" } },
 
-        Row("BATERIA", null),
-        Row("Status") { d -> d.statusText },
-        Row("Poziom") { d -> "${d.levelPct}%" },
-        Row("Stan baterii") { d -> d.healthText },
-        Row("Stan zdrowia") { d -> d.stateOfHealthPct?.let { "$it%" } },
-        Row("Liczba cykli") { d -> d.cycles?.toString() },
-        Row("Technologia") { d -> d.technology?.takeIf { it.isNotBlank() } },
-        Row("Maks. pojemność") { d -> d.fullMah?.let { "${n0(it)} mAh${if (d.fullIsEstimate) " (szac.)" else ""}" } },
-        Row("Pojemność fabryczna") { d -> d.designMah?.let { "${n0(it)} mAh" } },
-        Row("Temperatura") { d -> d.tempC?.let { String.format(pl, "%.1f °C", it) } },
+        Row("status") { d -> t(d.status) },
+        Row("level") { d -> "${d.levelPct}%" },
+        Row("cond") { d -> t(d.health) },
+        Row("health") { d -> d.stateOfHealthPct?.let { "$it%" } },
+        Row("cycles") { d -> d.cycles?.toString() },
+        Row("tech") { d -> d.technology?.takeIf { it.isNotBlank() } },
+        Row("full") { d -> d.fullMah?.let { "${if (d.fullIsEstimate) "≈ " else ""}${n0(it)} mAh" } },
+        Row("design") { d -> d.designMah?.let { "${n0(it)} mAh" } },
+        Row("temp") { d -> d.tempC?.let { String.format(loc, "%.1f °C", it) } },
 
-        Row("ZASILANIE", null),
-        Row("Podłączony") { d -> d.pluggedText },
-        Row("Czas do naładowania") { d -> d.timeToFullMin?.let { "${it / 60} h ${it % 60} min" } },
+        Row("charger") { d -> d.plugged?.let { if (it == "USB") it else t(it) } ?: t("disconnected") },
+        Row("tfull") { d -> d.timeToFullMin?.let { "${it / 60} h ${it % 60} min" } },
 
-        Row("URZĄDZENIE", null),
-        Row("Producent") { _ -> Build.MANUFACTURER.replaceFirstChar { it.uppercase() } },
-        Row("Model") { _ -> Build.MODEL },
-        Row("Wersja Android") { _ -> "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})" },
-        Row("ID kompilacji") { _ -> Build.ID }
+        Row("phone") { _ -> Build.MANUFACTURER.replaceFirstChar { it.uppercase() } },
+        Row("model") { _ -> Build.MODEL },
+        Row("android") { _ -> "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})" },
+        Row("Build ID") { _ -> Build.ID }
     )
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        loc = I18n.locale(this)
         window.statusBarColor = head
         window.navigationBarColor = bg
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(head)
+            layoutDirection = if (I18n.isRtl(this@MainActivity)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
 
         // ---- nagłówek ----
@@ -146,6 +153,15 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val langBtn = TextView(this).apply {
+            text = "🌐 ${I18n.lang(this@MainActivity).uppercase(Locale.US)}"
+            contentDescription = t("language")
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setOnClickListener { chooseLanguage() }
+        }
+        titleRow.addView(langBtn)
         titleRow.addView(logo, LinearLayout.LayoutParams(dp(40), dp(40)))
         header.addView(titleRow)
         tvState = TextView(this).apply {
@@ -216,16 +232,15 @@ class MainActivity : Activity() {
         // parametry w dwóch kolumnach: mała etykieta, pod nią wartość
         var line: LinearLayout? = null
         for (r in rows) {
-            if (r.fn == null) continue
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(6), dp(2), dp(6), dp(2))
             }
             cell.addView(TextView(this).apply {
-                text = r.label
+                text = label(r.key)
                 setTextColor(Color.parseColor("#607D8B"))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                setSingleLine()
+                maxLines = 2
             })
             val v = TextView(this).apply {
                 setTextColor(tealDark)
@@ -245,7 +260,7 @@ class MainActivity : Activity() {
         }
 
         content.addView(TextView(this).apply {
-            text = "Prąd w czasie (mA)"
+            text = t("graph")
             setTextColor(Color.parseColor("#607D8B"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         })
@@ -259,11 +274,11 @@ class MainActivity : Activity() {
             setPadding(0, dp(18), 0, 0)
         }
         val copy = Button(this).apply {
-            text = "Kopiuj raport"
+            text = t("copy")
             setOnClickListener { copyReport() }
         }
         val www = Button(this).apply {
-            text = "Strona programu"
+            text = t("website")
             setOnClickListener {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site)))
             }
@@ -271,6 +286,10 @@ class MainActivity : Activity() {
         buttons.addView(copy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(www, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         content.addView(buttons)
+        content.addView(Button(this).apply {
+            text = t("save")
+            setOnClickListener { saveReport() }
+        })
 
         // Android 15+ rysuje aplikację pod paskami systemowymi – dodajemy marginesy
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -335,7 +354,7 @@ class MainActivity : Activity() {
 
     private fun addSettings(content: LinearLayout) {
         content.addView(TextView(this).apply {
-            text = "ALARMY I DZIENNIK"
+            text = t("alarms").uppercase(loc)
             setTextColor(Color.WHITE)
             setBackgroundColor(tealDark)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -345,7 +364,7 @@ class MainActivity : Activity() {
         })
 
         content.addView(CheckBox(this).apply {
-            text = "Powiadomienia o poziomie baterii"
+            text = t("notif")
             isChecked = prefs.alertsEnabled
             setBackgroundColor(Color.WHITE)
             setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -355,11 +374,11 @@ class MainActivity : Activity() {
                 applyMonitor()
             }
         })
-        content.addView(labeled("Przy ładowaniu od (%)", numField(prefs.highPct) { prefs.highPct = it }))
-        content.addView(labeled("Przy rozładowaniu od (%)", numField(prefs.lowPct) { prefs.lowPct = it }))
+        content.addView(labeled("${t("fromcharge")} (%)", numField(prefs.highPct) { prefs.highPct = it }))
+        content.addView(labeled("${t("fromdis")} (%)", numField(prefs.lowPct) { prefs.lowPct = it }))
 
         content.addView(CheckBox(this).apply {
-            text = "Zapisuj dziennik do pliku CSV"
+            text = t("logcsv")
             isChecked = prefs.logEnabled
             setBackgroundColor(Color.WHITE)
             setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -377,27 +396,27 @@ class MainActivity : Activity() {
                 text = intervalLabel(prefs.logIntervalSec)
             }
         }
-        content.addView(labeled("Zapis dziennika co", intervalBtn))
+        content.addView(labeled(t("every"), intervalBtn))
 
         val logButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         logButtons.addView(Button(this).apply {
-            text = "Kopiuj dziennik"
+            text = t("copylog")
             setOnClickListener {
-                val t = LogStore.readTail(this@MainActivity)
-                if (t == null) {
-                    Toast.makeText(this@MainActivity, "Dziennik jest pusty", Toast.LENGTH_SHORT).show()
+                val log = LogStore.readTail(this@MainActivity)
+                if (log == null) {
+                    Toast.makeText(this@MainActivity, t("logempty"), Toast.LENGTH_SHORT).show()
                 } else {
                     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("Dziennik baterii", t))
-                    Toast.makeText(this@MainActivity, "Dziennik skopiowany (CSV)", Toast.LENGTH_SHORT).show()
+                    cm.setPrimaryClip(ClipData.newPlainText("battery-log", log))
+                    Toast.makeText(this@MainActivity, t("logcopied"), Toast.LENGTH_SHORT).show()
                 }
             }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         logButtons.addView(Button(this).apply {
-            text = "Wyczyść dziennik"
+            text = t("clearlog")
             setOnClickListener {
                 LogStore.clear(this@MainActivity)
-                Toast.makeText(this@MainActivity, "Dziennik wyczyszczony", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, t("logcleared"), Toast.LENGTH_SHORT).show()
             }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         content.addView(logButtons)
@@ -418,7 +437,7 @@ class MainActivity : Activity() {
         val d = BatteryReader.read(this) ?: return
         last = d
 
-        tvState.text = d.statusText.uppercase(pl)
+        tvState.text = t(d.status).uppercase(loc)
         logoFrame = if (d.charging) (logoFrame + 1) % 4 else when {
             d.levelPct < 25 -> 0
             d.levelPct < 50 -> 1
@@ -442,43 +461,89 @@ class MainActivity : Activity() {
         }
         tvPower.text = d.powerW?.let { "${n2(abs(it))} W" } ?: ""
         tvMin.text = "min: ${minMa?.let { n0(it) } ?: "—"} mA"
-        tvMax.text = "maks: ${maxMa?.let { n0(it) } ?: "—"} mA"
+        tvMax.text = "${t("max")}: ${maxMa?.let { n0(it) } ?: "—"} mA"
 
         updateFlow(d)
 
         for ((row, tv) in valueViews) {
-            val s = row.fn?.invoke(d)
+            val s = row.fn(d)
             tv.text = s ?: "—"
             tv.setTextColor(if (s == null) Color.parseColor("#B0BEC5") else tealDark)
         }
     }
 
     private fun updateFlow(d: BatteryData) {
-        val plugged = d.pluggedText != "Niepodłączony"
-        val draining = !d.charging && (d.statusText == "Rozładowywanie" || (d.currentMa ?: 0.0) < 0)
+        val plugged = d.plugged != null
+        val draining = !d.charging && (d.status == "discharging" || (d.currentMa ?: 0.0) < 0)
         val dir = if (d.charging) 1 else if (draining) -1 else 0
         val accent = Color.parseColor(if (d.charging) "#1DE9B6" else if (draining) "#FFA726" else "#80CBC4")
-        flow.set(plugged, dir, d.levelPct, accent)
+        flow.set(
+            plugged, dir, d.levelPct, accent,
+            t(if (plugged) "charger" else "disconnected"), t("phone"), "${t("battery")} \u2066${d.levelPct}%\u2069"
+        )
         tvState.setTextColor(accent)
         tvCurrent.setTextColor(accent)
-        tvDir.text = when {
-            d.charging -> "Prąd płynie z ładowarki do telefonu i do baterii"
-            draining && plugged -> "Ładowarka nie wystarcza – bateria też zasila telefon"
-            draining -> "Prąd płynie z baterii do telefonu"
-            plugged -> "Telefon pracuje z ładowarki, bateria nie pobiera prądu"
-            else -> "Kierunek przepływu nieznany"
-        }
+        tvDir.text = t(
+            when {
+                d.charging -> "fCharge"
+                draining && plugged -> "fWeak"
+                draining -> "fBatt"
+                plugged -> "fAc"
+                else -> "fUnknown"
+            }
+        )
+    }
+
+    private fun chooseLanguage() {
+        val list = I18n.languages(this)
+        val current = list.indexOfFirst { it.first == I18n.lang(this) }
+        AlertDialog.Builder(this)
+            .setTitle(t("language"))
+            .setSingleChoiceItems(list.map { it.second }.toTypedArray(), current) { dialog, i ->
+                prefs.lang = list[i].first
+                dialog.dismiss()
+                applyMonitor() // nazwy powiadomień w nowym języku
+                recreate()
+            }
+            .show()
+    }
+
+    private fun reportText(): String? {
+        val d = last ?: return null
+        val sb = StringBuilder("Battery Info by Paker\n")
+        sb.append(t("report")).append(" – ")
+            .append(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, loc).format(Date())).append("\n\n")
+        for (r in rows) sb.append(label(r.key)).append(": ").append(r.fn(d) ?: t("nodata")).append('\n')
+        return sb.toString()
     }
 
     private fun copyReport() {
-        val d = last ?: return
-        val sb = StringBuilder("Battery Info by Paker\n")
-        for (r in rows) {
-            val fn = r.fn ?: continue
-            sb.append(r.label).append(": ").append(fn(d) ?: "brak danych").append('\n')
-        }
+        val report = reportText() ?: return
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Raport baterii", sb.toString()))
-        Toast.makeText(this, "Raport skopiowany", Toast.LENGTH_SHORT).show()
+        cm.setPrimaryClip(ClipData.newPlainText("battery-report", report))
+        Toast.makeText(this, t("copied"), Toast.LENGTH_SHORT).show()
+    }
+
+    // zapis do pliku przez systemowe okno wyboru miejsca – bez uprawnień do pamięci
+    private fun saveReport() {
+        val name = "battery-report-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.txt"
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TITLE, name)
+        try { startActivityForResult(i, saveRequest) } catch (e: Exception) { copyReport() }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (requestCode != saveRequest || resultCode != RESULT_OK) return
+        val report = reportText() ?: return
+        try {
+            contentResolver.openOutputStream(uri, "wt")?.use { it.write(report.toByteArray(Charsets.UTF_8)) }
+        } catch (e: Exception) {
+            Toast.makeText(this, "✕", Toast.LENGTH_SHORT).show()
+        }
     }
 }

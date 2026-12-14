@@ -13,6 +13,9 @@ import android.view.View
 class FlowView(context: Context) : View(context) {
 
     private var plugged = false
+    private var chargerLabel = ""
+    private var deviceLabel = ""
+    private var batteryLabel = ""
     private var batteryDir = 0 // 1 = do baterii, -1 = z baterii, 0 = bez przepływu
     private var level = 0
     private var accent = Color.parseColor("#80CBC4")
@@ -30,7 +33,10 @@ class FlowView(context: Context) : View(context) {
         textSize = 12f * resources.displayMetrics.scaledDensity
     }
 
-    fun set(plugged: Boolean, batteryDir: Int, level: Int, accent: Int) {
+    fun set(plugged: Boolean, batteryDir: Int, level: Int, accent: Int, charger: String, device: String, battery: String) {
+        chargerLabel = charger
+        deviceLabel = device
+        batteryLabel = battery
         this.plugged = plugged
         this.batteryDir = batteryDir
         this.level = level.coerceIn(0, 100)
@@ -60,20 +66,20 @@ class FlowView(context: Context) : View(context) {
         }
         canvas.drawPath(plug, icon)
         canvas.drawLine(xAc, cy + 11 * dp, xAc, cy + 18 * dp, icon)
-        label(canvas, if (plugged) "Ładowarka" else "Odłączona", xAc, cy, icon.color)
+        label(canvas, chargerLabel, xAc, cy, icon.color)
 
         // telefon
         icon.color = Color.WHITE
         canvas.drawRoundRect(xPhone - 11 * dp, cy - 19 * dp, xPhone + 11 * dp, cy + 19 * dp, 4 * dp, 4 * dp, icon)
         canvas.drawLine(xPhone - 3 * dp, cy + 14 * dp, xPhone + 3 * dp, cy + 14 * dp, icon)
-        label(canvas, "Telefon", xPhone, cy, Color.WHITE)
+        label(canvas, deviceLabel, xPhone, cy, Color.WHITE)
 
         // bateria z poziomem
         fill.color = Color.parseColor("#00BFA5")
         canvas.drawRect(xBat - 17 * dp, cy - 8 * dp, xBat - 17 * dp + 30 * dp * level / 100f, cy + 8 * dp, fill)
         canvas.drawRoundRect(xBat - 20 * dp, cy - 11 * dp, xBat + 16 * dp, cy + 11 * dp, 3 * dp, 3 * dp, icon)
         canvas.drawLine(xBat + 20 * dp, cy - 5 * dp, xBat + 20 * dp, cy + 5 * dp, icon)
-        label(canvas, "Bateria $level%", xBat, cy, Color.WHITE)
+        label(canvas, batteryLabel, xBat, cy, Color.WHITE)
 
         link(canvas, xAc + 28 * dp, xPhone - 24 * dp, cy, if (plugged) 1 else 0)
         link(canvas, xPhone + 24 * dp, xBat - 30 * dp, cy, batteryDir)
@@ -83,7 +89,13 @@ class FlowView(context: Context) : View(context) {
 
     private fun label(canvas: Canvas, s: String, x: Float, cy: Float, color: Int) {
         text.color = color
-        canvas.drawText(s, x, cy + 36 * dp, text)
+        val size = text.textSize
+        val max = width / 3f - 4 * dp
+        val w = text.measureText(s)
+        if (w > max) text.textSize = size * max / w
+        val half = text.measureText(s) / 2
+        canvas.drawText(s, x.coerceIn(half, maxOf(half, width - half)), cy + 36 * dp, text)
+        text.textSize = size
     }
 
     private fun link(canvas: Canvas, from: Float, to: Float, y: Float, dir: Int) {

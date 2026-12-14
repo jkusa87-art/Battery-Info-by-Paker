@@ -6,7 +6,10 @@ const path = require('path');
 const DEFAULT_SETTINGS = {
   alerts: { enabled: false, highPct: 80, lowPct: 20 },
   log: { enabled: false, intervalSec: 30 },
-  alwaysOnTop: false
+  alwaysOnTop: false,
+  lang: '', // puste = język systemu
+  dark: false,
+  autostart: false
 };
 
 function readJson(file, fallback) {
@@ -38,6 +41,9 @@ function sanitizeSettings(input) {
     s.log.intervalSec = clampInt(i.log.intervalSec, 5, 3600, 30);
   }
   s.alwaysOnTop = !!i.alwaysOnTop;
+  s.lang = typeof i.lang === 'string' && /^[a-z]{2}(-[A-Z]{2})?$/.test(i.lang) ? i.lang : '';
+  s.dark = !!i.dark;
+  s.autostart = !!i.autostart;
   return s;
 }
 

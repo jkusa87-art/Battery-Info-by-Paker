@@ -1,0 +1,58 @@
+'use strict';
+// Lista parametrów – ta sama w oknie, w raporcie i w wierszu poleceń.
+(function (root) {
+  function create(t, lang) {
+    const locale = lang === 'ca' ? 'ca-ES' : `${lang}-u-nu-latn`;
+    const nf = (v, d = 0) =>
+      v == null || !isFinite(v) ? null : v.toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+    const unit = (v, u, d = 0) => { const s = nf(v, d); return s == null ? null : `${s} ${u}`; };
+    // mAh przeliczone z mWh przez bieżące napięcie (wartość przybliżona)
+    const cap = (mwh, volt) => {
+      const a = unit(mwh, 'mWh');
+      return a && volt ? `${a} · ≈${nf(mwh / volt)} mAh` : a;
+    };
+    const minutes = (m) => {
+      if (m == null) return null;
+      const h = Math.floor(m / 60), r = Math.round(m % 60);
+      return h ? `${h} h ${r} min` : `${r} min`;
+    };
+    const stateKey = { charging: 'charging', discharging: 'discharging', full: 'charged', ac: 'notcharging', unknown: 'unknown' };
+    const stateText = (d) => t(stateKey[d.state] || 'unknown');
+
+    // [klucz, etykieta, wartość]
+    function rows(d) {
+      return [
+        ['status', t('status'), stateText(d)],
+        ['charger', t('charger'), d.acOnline == null ? null : t(d.acOnline ? 'connected' : 'disconnected')],
+        ['level', t('level'), unit(d.level, '%')],
+        ['power', t('power'), d.powerW == null ? null : `${d.powerW > 0 ? '+' : ''}${nf(d.powerW, 2)} W`],
+        ['voltage', t('voltage'), unit(d.voltageV, 'V', 3)],
+        ['energy', t('energy'), cap(d.remainingMwh, d.voltageV)],
+        ['full', t('full'), cap(d.fullMwh, d.voltageV)],
+        ['design', t('design'), cap(d.designMwh, d.voltageV)],
+        ['health', t('health'), unit(d.healthPct, '%', 1)],
+        ['wear', t('wear'), unit(d.wearPct, '%', 1)],
+        ['tleft', t('tleft'), minutes(d.remainingTimeMin != null ? d.remainingTimeMin : d.runtimeMin)],
+        ['tfull', t('tfull'), minutes(d.fullTimeMin)],
+        ['tcharge', t('tcharge'), minutes(d.chargeRemainingMin)],
+        ['cycles', t('cycles'), d.cycles == null ? null : String(d.cycles)],
+        ['tech', t('tech'), d.chemistry],
+        ['tchargetot', t('tchargetot'), minutes(d.chargeTotalMin)],
+        ['low1', `${t('lowlvl')} (1)`, unit(d.lowCapacity1Mwh, 'mWh')],
+        ['low2', `${t('lowlvl')} (2)`, unit(d.lowCapacity2Mwh, 'mWh')],
+        ['bias', 'Critical Bias', d.criticalBias == null ? null : String(d.criticalBias)],
+        ['mdate', t('mdate'), d.manufactureDate],
+        ['battery', t('battery'), d.name],
+        ['maker', t('maker'), d.manufacturer],
+        ['serial', t('serial'), d.serial],
+        ['pcmaker', t('pcmaker'), d.systemManufacturer],
+        ['pcmodel', t('pcmodel'), d.systemModel],
+        ['system', t('system'), d.os]
+      ];
+    }
+    return { rows, nf, unit, minutes, stateText, locale };
+  }
+  const api = { create };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PakerRows = api;
+})(typeof window === 'object' ? window : globalThis);

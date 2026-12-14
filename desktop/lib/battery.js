@@ -6,14 +6,10 @@ const path = require('path');
 // ---- wspólny model danych ---------------------------------------------------
 // currentMa / powerW: dodatnie = ładowanie, ujemne = pobór z baterii
 
-const CHEMISTRY = {
-  1: 'Inna', 2: 'Nieznana', 3: 'Kwasowo-ołowiowa', 4: 'NiCd', 5: 'NiMH',
-  6: 'Li-ion', 7: 'Cynkowo-powietrzna', 8: 'Li-poly'
-};
-
+const CHEMISTRY = { 3: 'Lead-acid', 4: 'NiCd', 5: 'NiMH', 6: 'Li-ion', 7: 'Zinc-air', 8: 'Li-poly' };
 const CHEMISTRY_CODE = {
   LION: 'Li-ion', 'LI-I': 'Li-ion', LIP: 'Li-poly', LIPO: 'Li-poly', NIMH: 'NiMH',
-  NICD: 'NiCd', PBAC: 'Kwasowo-ołowiowa', NIZN: 'NiZn', RAM: 'Alkaliczna'
+  NICD: 'NiCd', PBAC: 'Lead-acid', NIZN: 'NiZn', RAM: 'Alkaline'
 };
 const chemistryName = (x) => {
   const t = text(x);
@@ -36,7 +32,7 @@ function text(x) {
 
 function emptyModel() {
   return {
-    present: false, level: null, state: 'unknown', stateText: 'Brak danych',
+    present: false, level: null, state: 'unknown',
     acOnline: null, currentMa: null, powerW: null, voltageV: null,
     remainingMwh: null, fullMwh: null, designMwh: null, healthPct: null, wearPct: null,
     cycles: null, chemistry: null, temperatureC: null, name: null, manufacturer: null,
@@ -44,13 +40,6 @@ function emptyModel() {
     runtimeMin: null, remainingTimeMin: null, fullTimeMin: null, chargeRemainingMin: null, chargeTotalMin: null, systemManufacturer: null, systemModel: null,
     os: `${os.type()} ${os.release()}`, host: os.hostname(), source: 'none', time: Date.now()
   };
-}
-
-function stateText(state) {
-  return {
-    charging: 'Ładowanie', discharging: 'Rozładowywanie', full: 'Naładowana',
-    ac: 'Zasilanie sieciowe (nie ładuje)', unknown: 'Nieznany'
-  }[state];
 }
 
 // Data produkcji z WMI: 'yyyy-MM-dd', 'yyyymmdd...' albo dowolny tekst; puste i zerowe odrzucamy
@@ -67,18 +56,18 @@ function parseDate(x) {
 const posOrNull = (x) => (num(x) != null && x > 0 ? x : null);
 
 // ---- Windows: normalizacja surowych danych WMI -------------------------------
-function normalizeWindows(raw) {
+function normalizeWindows(raw, index = 0) {
   const m = emptyModel();
   m.source = 'windows-wmi';
-  const w = toArray(raw && raw.win32)[0];
-  const s = toArray(raw && raw.status)[0];
-  const f = toArray(raw && raw.full)[0];
+  const w = toArray(raw && raw.win32)[index];
+  const s = toArray(raw && raw.status)[index];
+  const f = toArray(raw && raw.full)[index];
   // sterownik (IOCTL) ma pierwszeństwo, WMI uzupełnia braki
-  const io = toArray(raw && raw.ioctl)[0];
-  const wmiStatic = toArray(raw && raw.static)[0];
+  const io = toArray(raw && raw.ioctl)[index];
+  const wmiStatic = toArray(raw && raw.static)[index];
   const st = io || wmiStatic ? { ...wmiStatic } : undefined;
   for (const [k, v] of Object.entries(io || {})) if (v != null && v !== '') st[k] = v;
-  const c = toArray(raw && raw.cycle)[0];
+  const c = toArray(raw && raw.cycle)[index];
   const sys = raw && raw.system;
 
   if (sys) {
@@ -99,7 +88,7 @@ function normalizeWindows(raw) {
   m.lowCapacity2Mwh = posOrNull(st && st.DefaultAlert2);
   m.criticalBias = st && num(st.CriticalBias) != null ? st.CriticalBias : null;
   const wc = num(w && w.Chemistry);
-  m.chemistry = chemistryName(st && st.Chemistry) || (wc > 2 ? CHEMISTRY[wc] : null) || CHEMISTRY[wc] || null;
+  m.chemistry = chemistryName(st && st.Chemistry) || CHEMISTRY[wc] || null;
   // temperatura ze sterownika jest w dziesiątych częściach kelwina
   if (st && num(st.Temperature) > 0) m.temperatureC = Math.round(st.Temperature - 2731.5) / 10;
   m.cycles = c && num(c.CycleCount) != null ? c.CycleCount : num(st && st.CycleCount);
@@ -136,7 +125,6 @@ function normalizeWindows(raw) {
   else if (m.level === 100 || (w && w.BatteryStatus === 3)) m.state = 'full';
   else if (m.acOnline) m.state = 'ac';
   else m.state = 'unknown';
-  m.stateText = stateText(m.state);
 
   const rt = w && num(w.EstimatedRunTime);
   m.runtimeMin = rt != null && rt > 0 && rt < 71582788 && m.state === 'discharging' ? rt : null;
@@ -151,18 +139,20 @@ function readFileStr(p) {
   try { return fs.readFileSync(p, 'utf8').trim() || null; } catch { return null; }
 }
 
-function readLinux(baseDir) {
+function readLinux(baseDir, index = 0) {
   const base = baseDir || process.env.PAKER_POWER_SUPPLY_DIR || '/sys/class/power_supply';
   const m = emptyModel();
   m.source = 'linux-sysfs';
   let entries = [];
   try { entries = fs.readdirSync(base); } catch { return m; }
 
-  let bat = null;
+  const bats = [];
   for (const e of entries) {
     const type = readFileStr(path.join(base, e, 'type'));
-    if (type === 'Battery' && readFileStr(path.join(base, e, 'scope')) !== 'Device') { bat = path.join(base, e); break; }
+    if (type === 'Battery' && readFileStr(path.join(base, e, 'scope')) !== 'Device') bats.push(path.join(base, e));
   }
+  const bat = bats.sort()[index];
+  m.batteryCount = bats.length;
   for (const e of entries) {
     const type = readFileStr(path.join(base, e, 'type'));
     if (type === 'Mains' || type === 'USB') {
@@ -216,23 +206,32 @@ function readLinux(baseDir) {
   const sign = m.state === 'charging' ? 1 : m.state === 'discharging' ? -1 : 0;
   m.powerW = mw != null ? (sign * mw) / 1000 : null;
   m.currentMa = mw != null && m.voltageV ? (sign * mw) / m.voltageV : null;
-  m.stateText = stateText(m.state);
 
   if (m.state === 'discharging' && mw && m.remainingMwh) m.runtimeMin = Math.round((m.remainingMwh / mw) * 60);
   return m;
 }
 
 // ---- główny odczyt ---------------------------------------------------------
-async function getBattery() {
+// Zwraca listę baterii (zawsze co najmniej jeden element)
+async function getBatteries() {
   if (process.platform === 'win32') {
     const { readWindowsRaw } = require('./powershell');
-    return normalizeWindows(await readWindowsRaw());
+    return allWindows(await readWindowsRaw());
   }
-  if (process.platform === 'linux') return readLinux();
+  if (process.platform === 'linux') {
+    const first = readLinux();
+    const list = [first];
+    for (let i = 1; i < (first.batteryCount || 0); i++) list.push(readLinux(undefined, i));
+    return list;
+  }
   const m = emptyModel();
   m.source = 'unsupported';
-  m.stateText = 'Ten system nie jest jeszcze obsługiwany';
-  return m;
+  return [m];
 }
 
-module.exports = { getBattery, normalizeWindows, readLinux, emptyModel };
+function allWindows(raw) {
+  const count = Math.max(1, toArray(raw && raw.status).length, toArray(raw && raw.win32).length);
+  return Array.from({ length: count }, (_, i) => normalizeWindows(raw, i));
+}
+
+module.exports = { getBatteries, allWindows, normalizeWindows, readLinux, emptyModel };

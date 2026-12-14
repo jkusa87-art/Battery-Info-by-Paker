@@ -20,6 +20,13 @@ Na Linuksie czyta `/sys/class/power_supply`.
 
 **Nowości w 0.3.0** – przejrzyste okno ze schematem przepływu prądu (ładowarka – laptop lub telefon – bateria) i parametrami w dwóch kolumnach; wykresy i ustawienia pod osobnym przyciskiem na komputerze, niżej na telefonie. Windows pokazuje właściwą nazwę systemu.
 
+**Nowości w 0.4.0**
+- 31 języków (komputer i telefon); domyślnie język systemu, zmiana w oknie programu.
+- Raport do pliku: na komputerze HTML, TXT lub CSV, na telefonie TXT.
+- Pojemności także w mAh (przeliczone z mWh).
+- Komputer: obsługa dwóch baterii, ciemne tło, uruchamianie z Windows, wpis w dzienniku przy uśpieniu i wybudzeniu.
+- Wiersz poleceń: `/stext plik.txt`, `/shtml plik.html`, `/scomma plik.csv`.
+
 **Poprawka w 0.2.2 (Windows)** – dane baterii czytane też bezpośrednio ze sterownika: pojemność fabryczna, stan zdrowia, technologia i progi niskiej baterii pojawiają się także na laptopach, na których WMI ich nie podaje.
 
 **Nowości w 0.2.1 (Android)** – alarmy poziomu baterii (przy ładowaniu i rozładowaniu, z własnymi progami) oraz dziennik do pliku CSV z wybranym interwałem (10 s – 15 min). Działają w tle dzięki usłudze z ikoną w powiadomieniach, a dziennik można skopiować do schowka lub wyczyścić.

@@ -30,17 +30,23 @@ class MonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
+        createChannels()
+    }
+
+    // ponowne utworzenie kanału zmienia jego nazwę po zmianie języka
+    private fun createChannels() {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(NotificationChannel("monitor", "Monitorowanie baterii", NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel("alerts", "Alarmy baterii", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel("monitor", I18n.t(this, "monitor"), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("alerts", I18n.t(this, "alarms"), NotificationManager.IMPORTANCE_HIGH))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         try {
+            createChannels()
             val n = Notification.Builder(this, "monitor")
                 .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
                 .setContentTitle("Battery Info by Paker")
-                .setContentText("Monitorowanie baterii (alarmy / dziennik)")
+                .setContentText(I18n.t(this, "monitor"))
                 .setOngoing(true)
                 .setContentIntent(openApp())
                 .build()
@@ -75,7 +81,7 @@ class MonitorService : Service() {
         val d = BatteryReader.read(this) ?: return true
 
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        for ((id, title, body) in alerts.check(d, prefs.alertsEnabled, prefs.highPct, prefs.lowPct)) {
+        for ((id, title, body) in alerts.check(d, prefs.alertsEnabled, prefs.highPct, prefs.lowPct) { key, v -> I18n.t(this, key, v) }) {
             val n = Notification.Builder(this, "alerts")
                 .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
                 .setContentTitle(title)

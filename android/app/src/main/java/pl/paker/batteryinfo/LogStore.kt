@@ -24,7 +24,7 @@ object LogStore {
             val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
             fmt.timeZone = TimeZone.getTimeZone("UTC")
             val line = listOf(
-                fmt.format(Date()), d.statusText, d.levelPct.toString(), f(d.currentMa, 0),
+                fmt.format(Date()), d.status, d.levelPct.toString(), f(d.currentMa, 0),
                 f(d.powerW, 2), f(d.voltageV, 3), f(d.tempC?.toDouble(), 1)
             ).joinToString(",") + "\n"
             val fresh = !file.exists() || file.length() == 0L

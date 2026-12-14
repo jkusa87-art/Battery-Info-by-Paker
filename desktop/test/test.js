@@ -207,4 +207,30 @@ m = normalizeWindows({ system: { Manufacturer: 'HP', Model: 'HP ENVY', Os: 'Micr
 assert.strictEqual(m.os, 'Windows 10 Pro (kompilacja 19045)');
 assert.strictEqual(m.systemModel, 'HP ENVY');
 
+// --- dwie baterie, tłumaczenia, raporty ---
+{
+  const { allWindows } = require('../lib/battery');
+  const two = allWindows({ status: [{ Voltage: 12000 }, { Voltage: 11000 }], full: [{ FullChargedCapacity: 1000 }, { FullChargedCapacity: 2000 }] });
+  assert.strictEqual(two.length, 2);
+  assert.strictEqual(two[1].fullMwh, 2000);
+
+  const { DICT, pickLang, translator } = require('../lib/i18n');
+  assert.strictEqual(Object.keys(DICT).length, 31);
+  const keys = Object.keys(DICT.en).sort().join();
+  for (const [code, d] of Object.entries(DICT)) assert.strictEqual(Object.keys(d).sort().join(), keys, code);
+  assert.strictEqual(pickLang('', 'pl-PL'), 'pl');
+  assert.strictEqual(pickLang('', 'zh-TW'), 'zh-TW');
+  assert.strictEqual(pickLang('de', 'pl'), 'de');
+  assert.strictEqual(pickLang('', 'xx'), 'en');
+  assert.strictEqual(translator('pl')('loT', 15), 'Niski poziom baterii: 15%');
+
+  const report = require('../lib/report');
+  const b = normalizeWindows({ win32: [{ Name: '<x>' }], status: { Voltage: 14744, RemainingCapacity: 9265 } });
+  for (const code of Object.keys(DICT)) assert.ok(report.build('txt', [b], code).includes('Battery Info by Paker'), code);
+  assert.ok(report.build('html', [b], 'pl').includes('&lt;x&gt;'));
+  assert.ok(report.build('csv', [b], 'en').includes('"9,265 mWh · ≈628 mAh"'));
+  assert.deepStrictEqual(report.parseArgs(['app.exe', '/sHtml', 'a.html']), { format: 'html', file: 'a.html' });
+  assert.strictEqual(report.parseArgs(['app.exe']), null);
+}
+
 console.log('Wszystkie testy przeszły.');

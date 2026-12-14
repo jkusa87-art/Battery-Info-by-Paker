@@ -107,7 +107,7 @@ function run(script) {
         try {
           resolve(JSON.parse(String(stdout).trim()));
         } catch (e) {
-          reject(new Error('Nie udało się odczytać danych WMI: ' + e.message));
+          reject(new Error('WMI: ' + e.message));
         }
       }
     );
