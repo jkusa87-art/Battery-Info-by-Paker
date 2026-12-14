@@ -6,6 +6,11 @@ import android.content.Context
 class Prefs(ctx: Context) {
     private val sp = ctx.applicationContext.getSharedPreferences("paker_battery", Context.MODE_PRIVATE)
 
+    /** Kod języka; pusty = język telefonu. */
+    var lang: String
+        get() = sp.getString("lang", "") ?: ""
+        set(v) { sp.edit().putString("lang", v).apply() }
+
     var alertsEnabled: Boolean
         get() = sp.getBoolean("al_on", false)
         set(v) { sp.edit().putBoolean("al_on", v).apply() }

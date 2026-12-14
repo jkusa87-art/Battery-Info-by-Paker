@@ -2,7 +2,10 @@
 // Alarmy poziomu baterii: górny przy ładowaniu (np. 80%) i dolny przy rozładowaniu (np. 20%).
 // Każdy alarm odzywa się raz na cykl, dopóki warunek się nie cofnie.
 
-function createAlerts() {
+const { translator } = require('./i18n');
+
+function createAlerts(tr) {
+  let t = tr || translator('en');
   let highFired = false, lowFired = false;
 
   function check(m, cfg) {
@@ -12,21 +15,21 @@ function createAlerts() {
     if (m.state === 'charging' || m.state === 'full' || m.state === 'ac') {
       if (m.level >= cfg.highPct && !highFired) {
         highFired = true;
-        out.push({ id: 'high', title: 'Bateria naładowana do ' + m.level + '%', body: 'Możesz odłączyć zasilacz (próg: ' + cfg.highPct + '%).' });
+        out.push({ id: 'high', title: t('hiT', m.level), body: t('hiB', cfg.highPct) });
       }
       if (m.level < cfg.highPct - 2) highFired = false;
       lowFired = false;
     } else if (m.state === 'discharging') {
       if (m.level <= cfg.lowPct && !lowFired) {
         lowFired = true;
-        out.push({ id: 'low', title: 'Niski poziom baterii: ' + m.level + '%', body: 'Podłącz zasilacz (próg: ' + cfg.lowPct + '%).' });
+        out.push({ id: 'low', title: t('loT', m.level), body: t('loB', cfg.lowPct) });
       }
       if (m.level > cfg.lowPct + 3) lowFired = false;
       highFired = false;
     }
     return out;
   }
-  return { check };
+  return { check, setTranslator: (x) => { t = x; } };
 }
 
 module.exports = { createAlerts };

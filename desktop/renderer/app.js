@@ -7,72 +7,65 @@
   const history = [];
   let min = null, max = null, last = null;
 
-  const nf = (v, d = 0) =>
-    v == null || !isFinite(v) ? null : v.toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
-  const withUnit = (v, unit, d = 0) => { const s = nf(v, d); return s == null ? null : `${s} ${unit}`; };
+  let lang = 'en', dict = {}, R = null, batteries = [], selected = 0;
+  const t = (k, ...a) => String(dict[k] || k).replace(/\{(\d)\}/g, (_, i) => a[+i]);
+  const nf = (v, d) => R.nf(v, d);
+  const withUnit = (v, u, d) => R.unit(v, u, d);
+  const fmtMinutes = (m) => R.minutes(m);
 
-  function fmtMinutes(min) {
-    if (min == null) return null;
-    const h = Math.floor(min / 60), m = Math.round(min % 60);
-    return h ? `${h} h ${m} min` : `${m} min`;
-  }
-
-  function rows(d) {
-    const na = null;
-    return [
-      ['Status', d.stateText],
-      ['Zasilacz', d.acOnline == null ? na : d.acOnline ? 'Podłączony' : 'Niepodłączony'],
-      ['Poziom', withUnit(d.level, '%')],
-      ['Moc', d.powerW == null ? na : `${d.powerW > 0 ? '+' : ''}${nf(d.powerW, 2)} W`],
-      ['Napięcie', withUnit(d.voltageV, 'V', 3)],
-      ['Pozostała energia', withUnit(d.remainingMwh, 'mWh')],
-      ['Maks. pojemność (obecna)', withUnit(d.fullMwh, 'mWh')],
-      ['Pojemność fabryczna', withUnit(d.designMwh, 'mWh')],
-      ['Stan zdrowia', withUnit(d.healthPct, '%', 1)],
-      ['Zużycie baterii', withUnit(d.wearPct, '%', 1)],
-      ['Liczba cykli', d.cycles == null ? na : String(d.cycles)],
-      ['Technologia', d.chemistry],
-      ['Pozostały czas pracy (szac.)', fmtMinutes(d.remainingTimeMin != null ? d.remainingTimeMin : d.runtimeMin)],
-      ['Czas pracy na pełnej baterii (szac.)', fmtMinutes(d.fullTimeMin)],
-      ['Pozostały czas ładowania (szac.)', fmtMinutes(d.chargeRemainingMin)],
-      ['Całkowity czas ładowania (szac.)', fmtMinutes(d.chargeTotalMin)],
-      ['Niski poziom baterii (1)', withUnit(d.lowCapacity1Mwh, 'mWh')],
-      ['Niski poziom baterii (2)', withUnit(d.lowCapacity2Mwh, 'mWh')],
-      ['Critical Bias', d.criticalBias == null ? na : String(d.criticalBias)],
-      ['Data produkcji baterii', d.manufactureDate],
-      ['Bateria', d.name],
-      ['Producent baterii', d.manufacturer],
-      ['Numer seryjny', d.serial],
-      ['Producent komputera', d.systemManufacturer],
-      ['Model komputera', d.systemModel],
-      ['System', d.os]
-    ];
+  async function loadLanguage() {
+    const i = await window.paker.getI18n();
+    lang = i.lang; dict = i.dict; R = window.PakerRows.create(t, lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = i.rtl ? 'rtl' : 'ltr';
+    for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+    const sel = $('lang');
+    sel.textContent = '';
+    for (const l of i.languages) {
+      const o = document.createElement('option');
+      o.value = l.code; o.textContent = l.name;
+      sel.append(o);
+    }
+    sel.value = lang;
+    if (!$('extra').hidden) $('more').textContent = `← ${t('back')}`;
   }
 
   // Dwie kolumny jak w BatteryInfoView: po lewej to, co się zmienia, po prawej dane baterii
-  const LEFT = ['Status', 'Zasilacz', 'Poziom', 'Moc', 'Napięcie', 'Pozostała energia', 'Maks. pojemność (obecna)',
-    'Pojemność fabryczna', 'Stan zdrowia', 'Zużycie baterii', 'Pozostały czas pracy (szac.)',
-    'Czas pracy na pełnej baterii (szac.)', 'Pozostały czas ładowania (szac.)'];
+  const LEFT = ['status', 'charger', 'level', 'power', 'voltage', 'energy', 'full', 'design', 'health', 'wear', 'tleft', 'tfull', 'tcharge'];
 
   function renderGrid(d) {
-    const all = rows(d);
+    const all = R.rows(d);
     const grid = $('grid');
     grid.textContent = '';
     for (const list of [all.filter(([k]) => LEFT.includes(k)), all.filter(([k]) => !LEFT.includes(k))]) {
       const col = document.createElement('dl');
-      for (const [k, v] of list) {
+      for (const [, label, v] of list) {
         const row = document.createElement('div');
         const kk = document.createElement('dt');
-        kk.textContent = k;
+        kk.textContent = label;
         const vv = document.createElement('dd');
         vv.textContent = v || '—';
-        vv.title = v || 'brak danych';
+        vv.title = v || t('nodata');
         if (!v) vv.className = 'na';
         row.append(kk, vv);
         col.append(row);
       }
       grid.append(col);
     }
+  }
+
+  // Zakładki przy dwóch bateriach
+  function renderTabs() {
+    const box = $('tabs');
+    box.hidden = batteries.length < 2;
+    box.textContent = '';
+    batteries.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.textContent = `${t('battery')} ${i + 1}`;
+      if (i === selected) b.className = 'on';
+      b.addEventListener('click', () => { selected = i; resetStats(); });
+      box.append(b);
+    });
   }
 
   // Schemat przepływu: zasilacz -> laptop -> bateria (ładowanie) albo bateria -> laptop (praca na baterii)
@@ -85,14 +78,13 @@
     $('lAc').className = 'link' + (ac ? ' right' : '');
     $('lBat').className = 'link' + (charging ? ' right' : draining ? ' left' : '');
     $('nAc').className = 'node' + (ac ? '' : ' off');
-    $('acText').textContent = ac ? 'Zasilacz' : 'Zasilacz odłączony';
-    $('batText').textContent = d.level == null ? 'Bateria' : `Bateria ${d.level}%`;
+    $('acText').textContent = ac ? t('charger') : `${t('charger')}: ${t('disconnected')}`;
+    $('batText').textContent = d.level == null ? t('battery') : `${t('battery')} \u2066${d.level}%\u2069`;
     $('batFill').setAttribute('width', String(Math.round(Math.max(0, Math.min(100, d.level || 0)) * 0.36)));
     $('dir').textContent = !d.present ? '—'
-      : charging ? 'Prąd płynie z ładowarki do laptopa i do baterii'
-      : draining ? (ac ? 'Ładowarka nie wystarcza – bateria też zasila laptop' : 'Prąd płynie z baterii do laptopa')
-      : ac ? 'Laptop pracuje z ładowarki, bateria nie pobiera prądu'
-      : 'Kierunek przepływu nieznany';
+      : charging ? t('fCharge')
+      : draining ? t(ac ? 'fWeak' : 'fBatt')
+      : ac ? t('fAc') : t('fUnknown');
   }
 
   function drawGraph() {
@@ -118,36 +110,43 @@
     g.stroke();
   }
 
-  function render(d) {
+  function render() {
+    const d = batteries[selected] || batteries[0];
+    if (!d || !R) return;
     last = d;
     const msg = $('msg');
-    if (!d.present) {
-      msg.hidden = false;
-      msg.textContent = d.source === 'unsupported' ? d.stateText : 'Nie wykryto baterii w tym urządzeniu (komputer stacjonarny?).';
-    } else {
-      msg.hidden = true;
-    }
-    $('state').textContent = d.stateText || '—';
-    $('cur').textContent = d.currentMa == null ? '—' : `${d.currentMa > 0 ? '' : d.currentMa < 0 ? '−' : ''}${nf(Math.abs(d.currentMa))}`;
+    msg.hidden = d.present;
+    if (!d.present) msg.textContent = t('nobattery');
+    $('state').textContent = R.stateText(d);
+    $('cur').textContent = d.currentMa == null ? '—' : `${d.currentMa < 0 ? '−' : ''}${nf(Math.abs(d.currentMa))}`;
     $('pow').textContent = d.powerW == null ? '—' : nf(Math.abs(d.powerW), 2);
-    if (d.currentMa != null) {
-      min = min == null ? d.currentMa : Math.min(min, d.currentMa);
-      max = max == null ? d.currentMa : Math.max(max, d.currentMa);
-      history.push(d.currentMa);
-      if (history.length > MAX_POINTS) history.shift();
-    }
     $('min').textContent = min == null ? '—' : nf(min);
     $('max').textContent = max == null ? '—' : nf(max);
+    renderTabs();
     renderFlow(d);
     renderGrid(d);
     drawGraph();
   }
 
+  // nowy odczyt: dolicz do min/maks i wykresu, potem narysuj
+  function sample() {
+    const d = batteries[selected] || batteries[0];
+    if (d && d.currentMa != null) {
+      min = min == null ? d.currentMa : Math.min(min, d.currentMa);
+      max = max == null ? d.currentMa : Math.max(max, d.currentMa);
+      history.push(d.currentMa);
+      if (history.length > MAX_POINTS) history.shift();
+    }
+    render();
+  }
+
+  function resetStats() { min = max = null; history.length = 0; sample(); }
+
   function report() {
     if (!last) return '';
-    const lines = ['Battery Info by Paker', new Date().toLocaleString('pl-PL'), ''];
-    for (const [k, v] of rows(last)) lines.push(`${k}: ${v || 'brak danych'}`);
-    if (last.currentMa != null) lines.splice(3, 0, `Prąd: ${nf(last.currentMa)} mA`);
+    const lines = ['Battery Info by Paker', new Date().toLocaleString(R.locale), ''];
+    for (const [, k, v] of R.rows(last)) lines.push(`${k}: ${v || t('nodata')}`);
+    if (last.currentMa != null) lines.splice(3, 0, `${t('current')}: ${nf(last.currentMa)} mA`);
     return lines.join('\n');
   }
 
@@ -159,7 +158,10 @@
     return {
       alerts: { enabled: $('alEnabled').checked, highPct: +$('alHigh').value, lowPct: +$('alLow').value },
       log: { enabled: $('logEnabled').checked, intervalSec: +$('logInt').value },
-      alwaysOnTop: $('onTop').checked
+      alwaysOnTop: $('onTop').checked,
+      autostart: $('autostart').checked,
+      dark: $('dark').checked,
+      lang: settings ? settings.lang : ''
     };
   }
   function fillForm(s) {
@@ -170,29 +172,32 @@
       $('logInt').value = String(s.log.intervalSec);
     }
     $('onTop').checked = s.alwaysOnTop;
+    $('autostart').checked = s.autostart;
+    $('dark').checked = s.dark;
+    document.body.classList.toggle('dark', !!s.dark);
   }
   async function saveForm() { settings = await window.paker.setSettings(readForm()); fillForm(settings); }
 
   function renderSessions(list) {
     const box = $('sessions');
     box.textContent = '';
-    if (!list.length) { box.textContent = 'Brak zapisanych sesji. Podłącz zasilacz i poczekaj minutę.'; box.className = 'tbl note'; return; }
+    if (!list.length) { box.textContent = t('nosessions'); box.className = 'tbl note'; return; }
     box.className = 'tbl';
-    const t = document.createElement('table');
-    const head = ['Start', 'Czas', 'Poziom', 'Śr. prąd', 'Szczyt prądu', 'Śr. moc', 'Szczyt mocy', 'Dodano'];
+    const tbl = document.createElement('table');
+    const head = ['start', 'duration', 'level', 'avgcur', 'peakcur', 'avgpow', 'peakpow', 'added'].map((k) => t(k));
     const tr0 = document.createElement('tr');
     head.forEach((h) => { const th = document.createElement('th'); th.textContent = h; tr0.append(th); });
-    t.append(tr0);
+    tbl.append(tr0);
     for (const s of list) {
       const tr = document.createElement('tr');
       const cells = [
-        new Date(s.start).toLocaleString('pl-PL'), fmtMinutes(s.minutes), `${num2(s.startLevel)}% → ${num2(s.endLevel)}%`,
+        new Date(s.start).toLocaleString(R.locale), fmtMinutes(s.minutes), `${num2(s.startLevel)}% → ${num2(s.endLevel)}%`,
         withUnit(s.avgMa, 'mA'), withUnit(s.peakMa, 'mA'), withUnit(s.avgW, 'W', 1), withUnit(s.peakW, 'W', 1), withUnit(s.addedMwh, 'mWh')
       ];
       cells.forEach((c) => { const td = document.createElement('td'); td.textContent = c == null ? '—' : c; tr.append(td); });
-      t.append(tr);
+      tbl.append(tr);
     }
-    box.append(t);
+    box.append(tbl);
   }
 
   function renderHealth(list) {
@@ -203,7 +208,7 @@
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
     const note = $('healthNote');
     if (list.length < 2) {
-      note.textContent = list.length ? 'Pierwszy pomiar zapisany. Wykres pojawi się po kolejnym dniu użycia.' : 'Brak danych o zdrowiu baterii.';
+      note.textContent = t(list.length ? 'healthfirst' : 'nohealth');
       return;
     }
     const vals = list.map((e) => e.healthPct);
@@ -227,7 +232,7 @@
   async function tick() {
     try {
       const r = await window.paker.getBattery();
-      if (r.ok) render(r.data);
+      if (r.ok) { batteries = r.data; sample(); }
       else { $('msg').hidden = false; $('msg').textContent = r.error; }
     } catch (e) {
       $('msg').hidden = false; $('msg').textContent = String(e.message || e);
@@ -239,15 +244,22 @@
     const open = $('extra').hidden;
     $('extra').hidden = !open;
     $('home').hidden = open;
-    $('more').textContent = open ? '← Wróć' : 'Wykresy i ustawienia';
+    $('more').textContent = open ? `← ${t('back')}` : t('more');
     if (open) { drawGraph(); refreshHistory(); }
   });
-  $('reset').addEventListener('click', () => { min = max = null; history.length = 0; if (last) render(last); });
+  $('reset').addEventListener('click', resetStats);
+  $('save').addEventListener('click', () => window.paker.saveReport());
+  $('lang').addEventListener('change', async () => {
+    settings = await window.paker.setSettings({ ...readForm(), lang: $('lang').value });
+    await loadLanguage();
+    render();
+    refreshHistory();
+  });
   $('site').addEventListener('click', () => window.paker.openSite());
   $('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(report()); $('copy').textContent = 'Skopiowano ✓'; }
-    catch { $('copy').textContent = 'Nie udało się'; }
-    setTimeout(() => ($('copy').textContent = 'Kopiuj raport'), 1500);
+    try { await navigator.clipboard.writeText(report()); $('copy').textContent = `${t('copied')} ✓`; }
+    catch { $('copy').textContent = '✕'; }
+    setTimeout(() => ($('copy').textContent = t('copy')), 1500);
   });
   window.addEventListener('resize', drawGraph);
 
@@ -260,12 +272,16 @@
     $('logo').src = 'frames/f' + lf + '.png';
   }, 700);
 
-  ['alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop'].forEach((id) => $(id).addEventListener('change', saveForm));
+  ['alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
   $('openLog').addEventListener('click', () => window.paker.showLog());
-  window.addEventListener('resize', () => window.paker.getHealth().then(renderHealth));
+  window.addEventListener('resize', () => R && window.paker.getHealth().then(renderHealth));
 
-  window.paker.getSettings().then((s) => { settings = s; fillForm(s); });
-  refreshHistory();
-  setInterval(refreshHistory, 30000);
-  tick();
+  (async () => {
+    await loadLanguage();
+    settings = await window.paker.getSettings();
+    fillForm(settings);
+    refreshHistory();
+    setInterval(refreshHistory, 30000);
+    tick();
+  })();
 })();

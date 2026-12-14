@@ -11,10 +11,10 @@ import kotlin.math.abs
 /** Wszystkie odczyty baterii w jednym obiekcie. Prąd/moc: plus = ładowanie, minus = rozładowanie. */
 data class BatteryData(
     val levelPct: Int,
-    val statusText: String,
+    val status: String, // klucz tłumaczenia: charging, discharging, charged, notcharging, unknown
     val charging: Boolean,
-    val pluggedText: String,
-    val healthText: String,
+    val plugged: String?, // klucz tłumaczenia albo "USB"; null = zasilacz odłączony
+    val health: String,
     val stateOfHealthPct: Int?,
     val cycles: Int?,
     val technology: String?,
@@ -47,30 +47,30 @@ object BatteryReader {
         val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING
 
-        val statusText = when (status) {
-            BatteryManager.BATTERY_STATUS_CHARGING -> "Ładowanie"
-            BatteryManager.BATTERY_STATUS_DISCHARGING -> "Rozładowywanie"
-            BatteryManager.BATTERY_STATUS_FULL -> "Naładowana"
-            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Nie ładuje"
-            else -> "Nieznany"
+        val statusKey = when (status) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> "charging"
+            BatteryManager.BATTERY_STATUS_DISCHARGING -> "discharging"
+            BatteryManager.BATTERY_STATUS_FULL -> "charged"
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "notcharging"
+            else -> "unknown"
         }
 
-        val pluggedText = when {
-            plugged and BatteryManager.BATTERY_PLUGGED_AC != 0 -> "Ładowanie sieciowe"
+        val pluggedKey = when {
+            plugged and BatteryManager.BATTERY_PLUGGED_AC != 0 -> "mains"
             plugged and BatteryManager.BATTERY_PLUGGED_USB != 0 -> "USB"
-            plugged and BatteryManager.BATTERY_PLUGGED_WIRELESS != 0 -> "Bezprzewodowo"
-            plugged and 8 != 0 -> "Stacja dokująca"
-            else -> "Niepodłączony"
+            plugged and BatteryManager.BATTERY_PLUGGED_WIRELESS != 0 -> "wireless"
+            plugged and 8 != 0 -> "dock"
+            else -> null
         }
 
-        val healthText = when (i.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)) {
-            BatteryManager.BATTERY_HEALTH_GOOD -> "Dobra"
-            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Przegrzana"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Zużyta"
-            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Zbyt wysokie napięcie"
-            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Awaria"
-            BatteryManager.BATTERY_HEALTH_COLD -> "Za zimna"
-            else -> "Nieznany"
+        val healthKey = when (i.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)) {
+            BatteryManager.BATTERY_HEALTH_GOOD -> "good"
+            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "overheat"
+            BatteryManager.BATTERY_HEALTH_DEAD -> "dead"
+            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "overvolt"
+            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "failure"
+            BatteryManager.BATTERY_HEALTH_COLD -> "cold"
+            else -> "unknown"
         }
 
         val tempRaw = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
@@ -121,10 +121,10 @@ object BatteryReader {
 
         return BatteryData(
             levelPct = levelPct,
-            statusText = statusText,
+            status = statusKey,
             charging = charging,
-            pluggedText = pluggedText,
-            healthText = healthText,
+            plugged = pluggedKey,
+            health = healthKey,
             stateOfHealthPct = soh,
             cycles = cycles,
             technology = i.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY),
