@@ -12,7 +12,8 @@ $o.full = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryFullChargedCa
 $o.static = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryStaticData | Select-Object DesignedCapacity,ManufactureName,DeviceName,SerialNumber,Chemistry,UniqueID,CriticalBias,DefaultAlert1,DefaultAlert2,@{n='ManufactureDate';e={ if ($_.ManufactureDate -is [datetime]) { $_.ManufactureDate.ToString('yyyy-MM-dd') } elseif ($_.ManufactureDate) { [string]$_.ManufactureDate } else { $null } }})
 $o.cycle = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryCycleCount | Select-Object CycleCount)
 $cs = Get-CimInstance -ClassName Win32_ComputerSystem
-$o.system = [ordered]@{ Manufacturer = $cs.Manufacturer; Model = $cs.Model }
+$os = Get-CimInstance -ClassName Win32_OperatingSystem
+$o.system = [ordered]@{ Manufacturer = $cs.Manufacturer; Model = $cs.Model; Os = $os.Caption; Build = $os.BuildNumber }
 $o | ConvertTo-Json -Depth 4 -Compress
 `;
 

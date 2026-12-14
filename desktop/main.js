@@ -22,7 +22,7 @@ const alerts = createAlerts();
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1000, height: 800, minWidth: 520, minHeight: 560,
+    width: 660, height: 560, useContentSize: true, minWidth: 560, minHeight: 440,
     backgroundColor: '#455a64',
     title: 'Battery Info by Paker',
     icon: path.join(__dirname, 'build', 'icon.png'),
