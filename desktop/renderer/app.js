@@ -49,21 +49,50 @@
     ];
   }
 
+  // Dwie kolumny jak w BatteryInfoView: po lewej to, co się zmienia, po prawej dane baterii
+  const LEFT = ['Status', 'Zasilacz', 'Poziom', 'Moc', 'Napięcie', 'Pozostała energia', 'Maks. pojemność (obecna)',
+    'Pojemność fabryczna', 'Stan zdrowia', 'Zużycie baterii', 'Pozostały czas pracy (szac.)',
+    'Czas pracy na pełnej baterii (szac.)', 'Pozostały czas ładowania (szac.)'];
+
   function renderGrid(d) {
+    const all = rows(d);
     const grid = $('grid');
     grid.textContent = '';
-    for (const [k, v] of rows(d)) {
-      const card = document.createElement('div');
-      card.className = 'card';
-      const kk = document.createElement('div');
-      kk.className = 'k';
-      kk.textContent = k;
-      const vv = document.createElement('div');
-      vv.className = 'v' + (v ? '' : ' na');
-      vv.textContent = v || 'brak danych';
-      card.append(kk, vv);
-      grid.append(card);
+    for (const list of [all.filter(([k]) => LEFT.includes(k)), all.filter(([k]) => !LEFT.includes(k))]) {
+      const col = document.createElement('dl');
+      for (const [k, v] of list) {
+        const row = document.createElement('div');
+        const kk = document.createElement('dt');
+        kk.textContent = k;
+        const vv = document.createElement('dd');
+        vv.textContent = v || '—';
+        vv.title = v || 'brak danych';
+        if (!v) vv.className = 'na';
+        row.append(kk, vv);
+        col.append(row);
+      }
+      grid.append(col);
     }
+  }
+
+  // Schemat przepływu: zasilacz -> laptop -> bateria (ładowanie) albo bateria -> laptop (praca na baterii)
+  function renderFlow(d) {
+    const charging = d.state === 'charging';
+    const draining = d.state === 'discharging';
+    const ac = d.acOnline === true;
+    const mode = charging ? 'charging' : draining ? 'draining' : 'idle';
+    $('flow').className = 'flow ' + mode;
+    $('lAc').className = 'link' + (ac ? ' right' : '');
+    $('lBat').className = 'link' + (charging ? ' right' : draining ? ' left' : '');
+    $('nAc').className = 'node' + (ac ? '' : ' off');
+    $('acText').textContent = ac ? 'Zasilacz' : 'Zasilacz odłączony';
+    $('batText').textContent = d.level == null ? 'Bateria' : `Bateria ${d.level}%`;
+    $('batFill').setAttribute('width', String(Math.round(Math.max(0, Math.min(100, d.level || 0)) * 0.36)));
+    $('dir').textContent = !d.present ? '—'
+      : charging ? 'Prąd płynie z ładowarki do laptopa i do baterii'
+      : draining ? (ac ? 'Ładowarka nie wystarcza – bateria też zasila laptop' : 'Prąd płynie z baterii do laptopa')
+      : ac ? 'Laptop pracuje z ładowarki, bateria nie pobiera prądu'
+      : 'Kierunek przepływu nieznany';
   }
 
   function drawGraph() {
@@ -109,6 +138,7 @@
     }
     $('min').textContent = min == null ? '—' : nf(min);
     $('max').textContent = max == null ? '—' : nf(max);
+    renderFlow(d);
     renderGrid(d);
     drawGraph();
   }
@@ -205,6 +235,13 @@
     setTimeout(tick, POLL_MS);
   }
 
+  $('more').addEventListener('click', () => {
+    const open = $('extra').hidden;
+    $('extra').hidden = !open;
+    $('home').hidden = open;
+    $('more').textContent = open ? '← Wróć' : 'Wykresy i ustawienia';
+    if (open) { drawGraph(); refreshHistory(); }
+  });
   $('reset').addEventListener('click', () => { min = max = null; history.length = 0; if (last) render(last); });
   $('site').addEventListener('click', () => window.paker.openSite());
   $('copy').addEventListener('click', async () => {

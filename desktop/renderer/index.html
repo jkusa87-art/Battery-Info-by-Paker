@@ -9,41 +9,54 @@
 </head>
 <body>
   <header>
-    <div class="top">
-      <div class="brand">
-        <img id="logo" class="logo" src="frames/f0.png" alt="">
-        <div>
-          <h1>Battery Info <span>by Paker</span></h1>
-          <p class="tag">zbada każdą baterię</p>
-        </div>
-      </div>
-      <div class="actions">
-        <button id="copy" title="Skopiuj raport do schowka">Kopiuj raport</button>
-        <button id="site" title="Strona programu">Strona programu</button>
-      </div>
+    <div class="brand">
+      <img id="logo" class="logo" src="frames/f0.png" alt="">
+      <h1>Battery Info <span>by Paker</span></h1>
     </div>
-
-    <div class="meter">
-      <div id="state" class="state">—</div>
-      <div class="big"><span id="cur">—</span><small>mA</small></div>
-      <div class="sub"><span id="pow">—</span> W</div>
-      <div class="minmax">
-        <span>min: <b id="min">—</b> mA</span>
-        <button id="reset" title="Wyzeruj min / maks">✕</button>
-        <span>maks: <b id="max">—</b> mA</span>
-      </div>
+    <div class="actions">
+      <button id="more">Wykresy i ustawienia</button>
+      <button id="copy" title="Skopiuj raport do schowka">Kopiuj raport</button>
+      <button id="site" title="Strona programu">Strona</button>
     </div>
   </header>
 
-  <main>
-    <div id="msg" class="msg" hidden></div>
+  <div id="msg" class="msg" hidden></div>
 
-    <section class="chart">
+  <div id="home">
+    <section id="flow" class="flow">
+      <div id="state" class="state">—</div>
+      <div class="big"><span id="cur">—</span><small>mA</small><em><span id="pow">—</span> W</em></div>
+      <div class="path">
+        <figure class="node" id="nAc">
+          <svg viewBox="0 0 64 48"><path d="M24 6v9M40 6v9M18 15h28v8a14 14 0 0 1-28 0zM32 37v7"/></svg>
+          <figcaption id="acText">Zasilacz</figcaption>
+        </figure>
+        <div class="link" id="lAc"><i></i></div>
+        <figure class="node">
+          <svg viewBox="0 0 64 48"><path d="M12 8h40v27H12zM4 40h56"/></svg>
+          <figcaption>Laptop</figcaption>
+        </figure>
+        <div class="link" id="lBat"><i></i></div>
+        <figure class="node" id="nBat">
+          <svg viewBox="0 0 64 48"><rect id="batFill" class="fill" x="12" y="14" width="0" height="20"/><path d="M8 10h44v28H8zM52 18h5v12h-5"/></svg>
+          <figcaption id="batText">Bateria</figcaption>
+        </figure>
+      </div>
+      <div class="dir" id="dir">—</div>
+      <div class="minmax">
+        <span>min: <b id="min">—</b> mA</span>
+        <span>maks: <b id="max">—</b> mA</span>
+        <button id="reset" title="Wyzeruj min / maks">wyzeruj</button>
+      </div>
+    </section>
+    <div id="grid" class="params"></div>
+  </div>
+
+  <main id="extra" hidden>
+    <section class="panel">
       <h2>Prąd w czasie (mA)</h2>
       <canvas id="graph" width="900" height="160"></canvas>
     </section>
-
-    <div id="grid" class="grid"></div>
 
     <section class="panel">
       <h2>Alarmy i dziennik</h2>

@@ -202,4 +202,9 @@ if (process.platform === 'win32') {
   assert.ok(Array.isArray(JSON.parse(out.trim())));
 }
 
+// --- nazwa systemu z Windows ---
+m = normalizeWindows({ system: { Manufacturer: 'HP', Model: 'HP ENVY', Os: 'Microsoft Windows 10 Pro', Build: '19045' } });
+assert.strictEqual(m.os, 'Windows 10 Pro (kompilacja 19045)');
+assert.strictEqual(m.systemModel, 'HP ENVY');
+
 console.log('Wszystkie testy przeszły.');

@@ -81,7 +81,13 @@ function normalizeWindows(raw) {
   const c = toArray(raw && raw.cycle)[0];
   const sys = raw && raw.system;
 
-  if (sys) { m.systemManufacturer = text(sys.Manufacturer); m.systemModel = text(sys.Model); }
+  if (sys) {
+    m.systemManufacturer = text(sys.Manufacturer);
+    m.systemModel = text(sys.Model);
+    // nazwa systemu tak, jak podaje ją Windows, zamiast „Windows_NT 10.0…”
+    const caption = text(sys.Os);
+    if (caption) m.os = caption.replace(/^Microsoft\s+/, '') + (text(sys.Build) ? ` (kompilacja ${text(sys.Build)})` : '');
+  }
   if (!w && !s) return m; // brak baterii (np. komputer stacjonarny)
 
   m.present = true;

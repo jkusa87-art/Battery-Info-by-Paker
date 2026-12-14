@@ -57,6 +57,8 @@ class MainActivity : Activity() {
     private lateinit var tvMin: TextView
     private lateinit var tvMax: TextView
     private lateinit var graph: GraphView
+    private lateinit var flow: FlowView
+    private lateinit var tvDir: TextView
     private val valueViews = ArrayList<Pair<Row, TextView>>()
 
     private var minMa: Double? = null
@@ -126,7 +128,7 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(head)
-            setPadding(dp(20), dp(12), dp(20), dp(22))
+            setPadding(dp(14), dp(8), dp(14), dp(8))
         }
         val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -136,31 +138,26 @@ class MainActivity : Activity() {
         titleCol.addView(TextView(this).apply {
             text = "Battery Info by Paker"
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             typeface = Typeface.DEFAULT_BOLD
-        })
-        titleCol.addView(TextView(this).apply {
-            text = "zbada każdą baterię"
-            setTextColor(Color.parseColor("#B0BEC5"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         })
         logo = ImageView(this).apply {
             setImageResource(R.drawable.anim_f0)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        titleRow.addView(logo, LinearLayout.LayoutParams(dp(84), dp(84)))
+        titleRow.addView(logo, LinearLayout.LayoutParams(dp(40), dp(40)))
         header.addView(titleRow)
         tvState = TextView(this).apply {
             setTextColor(Color.parseColor("#B2DFDB"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             gravity = Gravity.CENTER
-            setPadding(0, dp(14), 0, 0)
+            setPadding(0, dp(4), 0, 0)
         }
         header.addView(tvState)
         tvCurrent = TextView(this).apply {
             setTextColor(teal)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 60f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
@@ -171,17 +168,25 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         header.addView(tvPower)
+        flow = FlowView(this)
+        header.addView(flow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(68)).apply { topMargin = dp(6) })
+        tvDir = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            gravity = Gravity.CENTER
+        }
+        header.addView(tvDir)
 
         val mm = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(10), 0, 0)
+            setPadding(0, dp(2), 0, 0)
         }
         tvMin = TextView(this).apply {
-            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         }
         tvMax = TextView(this).apply {
-            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             gravity = Gravity.END
         }
         val reset = TextView(this).apply {
@@ -202,11 +207,42 @@ class MainActivity : Activity() {
         // ---- treść ----
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(14), dp(14), dp(24))
+            setPadding(dp(10), dp(6), dp(10), dp(24))
         }
         val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        // parametry w dwóch kolumnach: mała etykieta, pod nią wartość
+        var line: LinearLayout? = null
+        for (r in rows) {
+            if (r.fn == null) continue
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(6), dp(2), dp(6), dp(2))
+            }
+            cell.addView(TextView(this).apply {
+                text = r.label
+                setTextColor(Color.parseColor("#607D8B"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setSingleLine()
+            })
+            val v = TextView(this).apply {
+                setTextColor(tealDark)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                typeface = Typeface.DEFAULT_BOLD
+                setSingleLine()
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+            cell.addView(v)
+            valueViews.add(r to v)
+            val current = line?.takeIf { it.childCount < 2 } ?: LinearLayout(this).also {
+                it.orientation = LinearLayout.HORIZONTAL
+                content.addView(it)
+                line = it
+            }
+            current.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
 
         content.addView(TextView(this).apply {
             text = "Prąd w czasie (mA)"
@@ -215,42 +251,6 @@ class MainActivity : Activity() {
         })
         graph = GraphView(this)
         content.addView(graph, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)))
-
-        for (r in rows) {
-            if (r.fn == null) {
-                content.addView(TextView(this).apply {
-                    text = r.label
-                    setTextColor(Color.WHITE)
-                    setBackgroundColor(tealDark)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                    setPadding(dp(12), dp(5), dp(12), dp(5))
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = dp(14)
-                })
-            } else {
-                val line = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    setBackgroundColor(Color.WHITE)
-                    setPadding(dp(12), dp(10), dp(12), dp(10))
-                }
-                line.addView(TextView(this).apply {
-                    text = r.label
-                    setTextColor(Color.parseColor("#455A64"))
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                val v = TextView(this).apply {
-                    setTextColor(tealDark)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                    typeface = Typeface.DEFAULT_BOLD
-                    gravity = Gravity.END
-                }
-                line.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                valueViews.add(r to v)
-                content.addView(line)
-                content.addView(View(this).apply { setBackgroundColor(Color.parseColor("#ECEFF1")) },
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
-            }
-        }
 
         addSettings(content)
 
@@ -285,7 +285,7 @@ class MainActivity : Activity() {
                 bottom = insets.systemWindowInsetBottom
             }
             v.setPadding(0, top, 0, 0)
-            content.setPadding(dp(14), dp(14), dp(14), dp(24) + bottom)
+            content.setPadding(dp(10), dp(6), dp(10), dp(24) + bottom)
             insets
         }
 
@@ -444,10 +444,29 @@ class MainActivity : Activity() {
         tvMin.text = "min: ${minMa?.let { n0(it) } ?: "—"} mA"
         tvMax.text = "maks: ${maxMa?.let { n0(it) } ?: "—"} mA"
 
+        updateFlow(d)
+
         for ((row, tv) in valueViews) {
             val s = row.fn?.invoke(d)
-            tv.text = s ?: "brak danych"
+            tv.text = s ?: "—"
             tv.setTextColor(if (s == null) Color.parseColor("#B0BEC5") else tealDark)
+        }
+    }
+
+    private fun updateFlow(d: BatteryData) {
+        val plugged = d.pluggedText != "Niepodłączony"
+        val draining = !d.charging && (d.statusText == "Rozładowywanie" || (d.currentMa ?: 0.0) < 0)
+        val dir = if (d.charging) 1 else if (draining) -1 else 0
+        val accent = Color.parseColor(if (d.charging) "#1DE9B6" else if (draining) "#FFA726" else "#80CBC4")
+        flow.set(plugged, dir, d.levelPct, accent)
+        tvState.setTextColor(accent)
+        tvCurrent.setTextColor(accent)
+        tvDir.text = when {
+            d.charging -> "Prąd płynie z ładowarki do telefonu i do baterii"
+            draining && plugged -> "Ładowarka nie wystarcza – bateria też zasila telefon"
+            draining -> "Prąd płynie z baterii do telefonu"
+            plugged -> "Telefon pracuje z ładowarki, bateria nie pobiera prądu"
+            else -> "Kierunek przepływu nieznany"
         }
     }
 
