@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { normalizeWindows, readLinux } = require('../lib/battery');
-const { SCRIPT } = require('../lib/powershell');
+const { SCRIPT, IOCTL_SCRIPT } = require('../lib/powershell');
 
 // --- Windows: ładowanie ---
 let m = normalizeWindows({
@@ -178,5 +178,28 @@ const logger = require('../lib/logger');
 
 // --- skrypt PowerShell pobiera też nowe pola ---
 for (const f of ['DefaultAlert1', 'DefaultAlert2', 'CriticalBias', 'ManufactureDate']) assert.ok(SCRIPT.includes(f), f);
+
+// --- HP: brak BatteryStaticData, dane ze sterownika (wartości jak w BatteryInfoView) ---
+m = normalizeWindows({
+  win32: [{ EstimatedChargeRemaining: 14, Chemistry: 2 }],
+  status: { Voltage: 14744, ChargeRate: 32131, RemainingCapacity: 9265, PowerOnline: true, Charging: true },
+  full: [{ FullChargedCapacity: 65120 }], static: [], cycle: [],
+  ioctl: [{ Chemistry: 'LION', DesignedCapacity: 65120, DefaultAlert1: 1480, DefaultAlert2: 2960, CycleCount: 0, ManufactureName: 'Hewlett-Packard' }]
+});
+assert.strictEqual(m.designMwh, 65120);
+assert.strictEqual(m.healthPct, 100);
+assert.strictEqual(m.chemistry, 'Li-ion');
+assert.strictEqual(m.lowCapacity1Mwh, 1480);
+assert.strictEqual(m.lowCapacity2Mwh, 2960);
+assert.strictEqual(m.cycles, 0);
+assert.strictEqual(m.manufacturer, 'Hewlett-Packard');
+assert.strictEqual(Math.round(m.currentMa), 2179);
+
+// --- na Windows (CI) skrypt IOCTL musi się skompilować i uruchomić ---
+if (process.platform === 'win32') {
+  const enc = Buffer.from(IOCTL_SCRIPT, 'utf16le').toString('base64');
+  const out = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { encoding: 'utf8' });
+  assert.ok(Array.isArray(JSON.parse(out.trim())));
+}
 
 console.log('Wszystkie testy przeszły.');
