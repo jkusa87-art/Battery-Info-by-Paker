@@ -11,6 +11,15 @@ const CHEMISTRY = {
   6: 'Li-ion', 7: 'Cynkowo-powietrzna', 8: 'Li-poly'
 };
 
+const CHEMISTRY_CODE = {
+  LION: 'Li-ion', 'LI-I': 'Li-ion', LIP: 'Li-poly', LIPO: 'Li-poly', NIMH: 'NiMH',
+  NICD: 'NiCd', PBAC: 'Kwasowo-ołowiowa', NIZN: 'NiZn', RAM: 'Alkaliczna'
+};
+const chemistryName = (x) => {
+  const t = text(x);
+  return t ? CHEMISTRY_CODE[t.toUpperCase()] || t : null;
+};
+
 const toArray = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const num = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
 
@@ -64,7 +73,11 @@ function normalizeWindows(raw) {
   const w = toArray(raw && raw.win32)[0];
   const s = toArray(raw && raw.status)[0];
   const f = toArray(raw && raw.full)[0];
-  const st = toArray(raw && raw.static)[0];
+  // sterownik (IOCTL) ma pierwszeństwo, WMI uzupełnia braki
+  const io = toArray(raw && raw.ioctl)[0];
+  const wmiStatic = toArray(raw && raw.static)[0];
+  const st = io || wmiStatic ? { ...wmiStatic } : undefined;
+  for (const [k, v] of Object.entries(io || {})) if (v != null && v !== '') st[k] = v;
   const c = toArray(raw && raw.cycle)[0];
   const sys = raw && raw.system;
 
@@ -79,10 +92,13 @@ function normalizeWindows(raw) {
   m.lowCapacity1Mwh = posOrNull(st && st.DefaultAlert1);
   m.lowCapacity2Mwh = posOrNull(st && st.DefaultAlert2);
   m.criticalBias = st && num(st.CriticalBias) != null ? st.CriticalBias : null;
-  m.chemistry = CHEMISTRY[num(w && w.Chemistry)] || text(st && st.Chemistry) || null;
-  m.cycles = c && num(c.CycleCount) != null && c.CycleCount > 0 ? c.CycleCount : (c ? num(c.CycleCount) : null);
+  const wc = num(w && w.Chemistry);
+  m.chemistry = chemistryName(st && st.Chemistry) || (wc > 2 ? CHEMISTRY[wc] : null) || CHEMISTRY[wc] || null;
+  // temperatura ze sterownika jest w dziesiątych częściach kelwina
+  if (st && num(st.Temperature) > 0) m.temperatureC = Math.round(st.Temperature - 2731.5) / 10;
+  m.cycles = c && num(c.CycleCount) != null ? c.CycleCount : num(st && st.CycleCount);
 
-  m.fullMwh = f && num(f.FullChargedCapacity) > 0 ? f.FullChargedCapacity : null;
+  m.fullMwh = posOrNull(f && f.FullChargedCapacity) || posOrNull(st && st.FullChargedCapacity);
   m.designMwh = st && num(st.DesignedCapacity) > 0 ? st.DesignedCapacity : null;
   m.remainingMwh = s && num(s.RemainingCapacity) != null && s.RemainingCapacity >= 0 ? s.RemainingCapacity : null;
 
