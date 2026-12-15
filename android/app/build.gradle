@@ -11,8 +11,8 @@ android {
         applicationId 'pl.paker.batteryinfo'
         minSdk 26
         targetSdk 35
-        versionCode 7
-        versionName '0.4.0'
+        versionCode 8
+        versionName '0.4.1'
     }
 
     // wspólny plik tłumaczeń z wersją na komputer
@@ -22,11 +22,23 @@ android {
         }
     }
 
+    signingConfigs {
+        // Wspólny klucz rodziny Paker (z sekretów GitHuba); bez niego – klucz testowy
+        if (System.getenv('PAKER_KS_FILE')) {
+            paker {
+                storeFile file(System.getenv('PAKER_KS_FILE'))
+                storePassword System.getenv('PAKER_KS_PASS')
+                keyAlias 'paker'
+                keyPassword System.getenv('PAKER_KS_PASS')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            // podpis debug, żeby APK dało się od razu zainstalować
-            signingConfig signingConfigs.debug
+            // wspólny klucz Paker (sekrety); bez niego klucz testowy
+            signingConfig System.getenv('PAKER_KS_FILE') ? signingConfigs.paker : signingConfigs.debug
         }
     }
 

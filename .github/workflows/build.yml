@@ -25,6 +25,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Klucz do podpisu APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PAKER_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
+            echo "PAKER_KS_FILE=$RUNNER_TEMP/paker.keystore" >> "$GITHUB_ENV"
+            echo "PAKER_KS_PASS=$PAKER_KS_PASS" >> "$GITHUB_ENV"
+          else echo "::warning::Brak sekretu ANDROID_KEYSTORE_BASE64 – APK podpisane kluczem testowym"; fi
       - name: Build APK
         working-directory: android
         run: gradle assembleRelease --no-daemon
