@@ -291,6 +291,8 @@ class MainActivity : Activity() {
             setOnClickListener { saveReport() }
         })
 
+        root.addView(PakerAds.view(this, "battery-info"))
+
         // Android 15+ rysuje aplikację pod paskami systemowymi – dodajemy marginesy
         root.setOnApplyWindowInsetsListener { v, insets ->
             val top: Int
@@ -303,8 +305,7 @@ class MainActivity : Activity() {
                 top = insets.systemWindowInsetTop
                 bottom = insets.systemWindowInsetBottom
             }
-            v.setPadding(0, top, 0, 0)
-            content.setPadding(dp(10), dp(6), dp(10), dp(24) + bottom)
+            v.setPadding(0, top, 0, bottom)
             insets
         }
 
