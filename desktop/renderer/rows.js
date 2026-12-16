@@ -19,12 +19,15 @@
     const stateKey = { charging: 'charging', discharging: 'discharging', full: 'charged', ac: 'notcharging', unknown: 'unknown' };
     const stateText = (d) => t(stateKey[d.state] || 'unknown');
 
+    // małe zużycie w Wh, od 1000 Wh w kWh
+    const energy = (wh) => (wh < 1000 ? `${nf(wh, 1)} Wh` : `${nf(wh / 1000, 2)} kWh`);
+
     // zużycie i koszt: [klucz, okres, kWh, koszt, zmierzony czas]
     function usageRows(u) {
       if (!u) return [];
       return [['boot', 'uboot'], ['today', 'utoday'], ['d7', 'u7'], ['d30', 'u30'], ['all', 'uall']].map(([k, label]) => {
         const kwh = u[k].wh / 1000;
-        return [k, t(label), `${nf(kwh, kwh < 10 ? 3 : 1)} kWh`, `${nf(kwh * u.price, 2)} ${u.currency}`, minutes(u[k].sec / 60)];
+        return [k, t(label), energy(u[k].wh), `${nf(kwh * u.price, 2)} ${u.currency}`, minutes(u[k].sec / 60)];
       });
     }
 
@@ -73,7 +76,7 @@
         ['system', t('system'), d.os]
       ];
     }
-    return { rows, usageRows, nf, unit, minutes, stateText, locale };
+    return { rows, usageRows, energy, nf, unit, minutes, stateText, locale };
   }
   const api = { create };
   if (typeof module === 'object' && module.exports) module.exports = api;

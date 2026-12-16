@@ -125,6 +125,9 @@
 "chours": "24 hours",
 "cdays": "30 days",
 "cmonths": "12 months",
+"prog": "Program",
+"balarms": "Battery alarms",
+"cost": "Cost",
 "name": "English"
 },
 "pl": {
@@ -253,6 +256,9 @@
 "chours": "24 godziny",
 "cdays": "30 dni",
 "cmonths": "12 miesięcy",
+"prog": "Program",
+"balarms": "Alarmy baterii",
+"cost": "Koszt",
 "name": "Polski"
 },
 "cs": {
@@ -381,6 +387,9 @@
 "chours": "24 hodin",
 "cdays": "30 dní",
 "cmonths": "12 měsíců",
+"prog": "Program",
+"balarms": "Alarmy baterie",
+"cost": "Cena",
 "name": "Čeština"
 },
 "de": {
@@ -509,6 +518,9 @@
 "chours": "24 Stunden",
 "cdays": "30 Tage",
 "cmonths": "12 Monate",
+"prog": "Programm",
+"balarms": "Akku-Alarme",
+"cost": "Kosten",
 "name": "Deutsch"
 },
 "es": {
@@ -637,6 +649,9 @@
 "chours": "24 horas",
 "cdays": "30 días",
 "cmonths": "12 meses",
+"prog": "Programa",
+"balarms": "Alarmas de batería",
+"cost": "Coste",
 "name": "Español"
 },
 "fr": {
@@ -765,6 +780,9 @@
 "chours": "24 heures",
 "cdays": "30 jours",
 "cmonths": "12 mois",
+"prog": "Programme",
+"balarms": "Alarmes de batterie",
+"cost": "Coût",
 "name": "Français"
 },
 "it": {
@@ -893,6 +911,9 @@
 "chours": "24 ore",
 "cdays": "30 giorni",
 "cmonths": "12 mesi",
+"prog": "Programma",
+"balarms": "Allarmi batteria",
+"cost": "Costo",
 "name": "Italiano"
 },
 "nl": {
@@ -1021,6 +1042,9 @@
 "chours": "24 uur",
 "cdays": "30 dagen",
 "cmonths": "12 maanden",
+"prog": "Programma",
+"balarms": "Accu-alarmen",
+"cost": "Kosten",
 "name": "Nederlands"
 },
 "pt": {
@@ -1149,6 +1173,9 @@
 "chours": "24 horas",
 "cdays": "30 dias",
 "cmonths": "12 meses",
+"prog": "Programa",
+"balarms": "Alarmes da bateria",
+"cost": "Custo",
 "name": "Português"
 },
 "ru": {
@@ -1277,6 +1304,9 @@
 "chours": "24 часа",
 "cdays": "30 дней",
 "cmonths": "12 месяцев",
+"prog": "Программа",
+"balarms": "Оповещения о батарее",
+"cost": "Стоимость",
 "name": "Русский"
 },
 "sk": {
@@ -1405,6 +1435,9 @@
 "chours": "24 hodín",
 "cdays": "30 dní",
 "cmonths": "12 mesiacov",
+"prog": "Program",
+"balarms": "Alarmy batérie",
+"cost": "Cena",
 "name": "Slovenčina"
 },
 "tr": {
@@ -1533,6 +1566,9 @@
 "chours": "24 saat",
 "cdays": "30 gün",
 "cmonths": "12 ay",
+"prog": "Program",
+"balarms": "Pil uyarıları",
+"cost": "Maliyet",
 "name": "Türkçe"
 },
 "uk": {
@@ -1661,6 +1697,9 @@
 "chours": "24 години",
 "cdays": "30 днів",
 "cmonths": "12 місяців",
+"prog": "Програма",
+"balarms": "Сповіщення про батарею",
+"cost": "Вартість",
 "name": "Українська"
 },
 "zh": {
@@ -1789,6 +1828,9 @@
 "chours": "24 小时",
 "cdays": "30 天",
 "cmonths": "12 个月",
+"prog": "程序",
+"balarms": "电池提醒",
+"cost": "费用",
 "name": "简体中文"
 },
 "ar": {
@@ -1917,6 +1959,9 @@
 "chours": "24 ساعة",
 "cdays": "30 يومًا",
 "cmonths": "12 شهرًا",
+"prog": "البرنامج",
+"balarms": "تنبيهات البطارية",
+"cost": "التكلفة",
 "name": "العربية"
 },
 "be": {
@@ -2045,6 +2090,9 @@
 "chours": "24 гадзіны",
 "cdays": "30 дзён",
 "cmonths": "12 месяцаў",
+"prog": "Праграма",
+"balarms": "Апавяшчэнні пра батарэю",
+"cost": "Кошт",
 "name": "Беларуская"
 },
 "bg": {
@@ -2173,6 +2221,9 @@
 "chours": "24 часа",
 "cdays": "30 дни",
 "cmonths": "12 месеца",
+"prog": "Програма",
+"balarms": "Аларми за батерията",
+"cost": "Цена",
 "name": "Български"
 },
 "el": {
@@ -2301,6 +2352,9 @@
 "chours": "24 ώρες",
 "cdays": "30 ημέρες",
 "cmonths": "12 μήνες",
+"prog": "Πρόγραμμα",
+"balarms": "Ειδοποιήσεις μπαταρίας",
+"cost": "Κόστος",
 "name": "Ελληνικά"
 },
 "fa": {
@@ -2429,6 +2483,9 @@
 "chours": "۲۴ ساعت",
 "cdays": "۳۰ روز",
 "cmonths": "۱۲ ماه",
+"prog": "برنامه",
+"balarms": "هشدارهای باتری",
+"cost": "هزینه",
 "name": "فارسی"
 },
 "hr": {
@@ -2557,6 +2614,9 @@
 "chours": "24 sata",
 "cdays": "30 dana",
 "cmonths": "12 mjeseci",
+"prog": "Program",
+"balarms": "Alarmi baterije",
+"cost": "Trošak",
 "name": "Hrvatski"
 },
 "hu": {
@@ -2685,6 +2745,9 @@
 "chours": "24 óra",
 "cdays": "30 nap",
 "cmonths": "12 hónap",
+"prog": "Program",
+"balarms": "Akkumulátor-riasztások",
+"cost": "Költség",
 "name": "Magyar"
 },
 "id": {
@@ -2813,6 +2876,9 @@
 "chours": "24 jam",
 "cdays": "30 hari",
 "cmonths": "12 bulan",
+"prog": "Program",
+"balarms": "Alarm baterai",
+"cost": "Biaya",
 "name": "Bahasa Indonesia"
 },
 "ja": {
@@ -2941,6 +3007,9 @@
 "chours": "24時間",
 "cdays": "30日",
 "cmonths": "12か月",
+"prog": "プログラム",
+"balarms": "バッテリー通知",
+"cost": "料金",
 "name": "日本語"
 },
 "ko": {
@@ -3069,6 +3138,9 @@
 "chours": "24시간",
 "cdays": "30일",
 "cmonths": "12개월",
+"prog": "프로그램",
+"balarms": "배터리 알림",
+"cost": "요금",
 "name": "한국어"
 },
 "ro": {
@@ -3197,6 +3269,9 @@
 "chours": "24 de ore",
 "cdays": "30 de zile",
 "cmonths": "12 luni",
+"prog": "Program",
+"balarms": "Alarme baterie",
+"cost": "Cost",
 "name": "Română"
 },
 "sl": {
@@ -3325,6 +3400,9 @@
 "chours": "24 ur",
 "cdays": "30 dni",
 "cmonths": "12 mesecev",
+"prog": "Program",
+"balarms": "Opozorila baterije",
+"cost": "Strošek",
 "name": "Slovenščina"
 },
 "sv": {
@@ -3453,6 +3531,9 @@
 "chours": "24 timmar",
 "cdays": "30 dagar",
 "cmonths": "12 månader",
+"prog": "Program",
+"balarms": "Batterilarm",
+"cost": "Kostnad",
 "name": "Svenska"
 },
 "th": {
@@ -3581,6 +3662,9 @@
 "chours": "24 ชั่วโมง",
 "cdays": "30 วัน",
 "cmonths": "12 เดือน",
+"prog": "โปรแกรม",
+"balarms": "การแจ้งเตือนแบตเตอรี่",
+"cost": "ค่าใช้จ่าย",
 "name": "ไทย"
 },
 "vi": {
@@ -3709,6 +3793,9 @@
 "chours": "24 giờ",
 "cdays": "30 ngày",
 "cmonths": "12 tháng",
+"prog": "Chương trình",
+"balarms": "Cảnh báo pin",
+"cost": "Chi phí",
 "name": "Tiếng Việt"
 },
 "zh-TW": {
@@ -3837,6 +3924,9 @@
 "chours": "24 小時",
 "cdays": "30 天",
 "cmonths": "12 個月",
+"prog": "程式",
+"balarms": "電池提醒",
+"cost": "費用",
 "name": "繁體中文"
 },
 "ca": {
@@ -3965,6 +4055,9 @@
 "chours": "24 hores",
 "cdays": "30 dies",
 "cmonths": "12 mesos",
+"prog": "Programa",
+"balarms": "Alarmes de bateria",
+"cost": "Cost",
 "name": "Valencià"
 }
 }
