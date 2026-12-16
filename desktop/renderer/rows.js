@@ -47,11 +47,17 @@
           ...usageRows(d.usage).map(([k, label, kwh, cost, time]) => [`u_${k}`, label, `${kwh} · ${cost} · ${time}`])
         ];
       }
+      const c = d.chips; // laptop na zasilaczu
+      const chips = !c ? [] : [
+        ['cpu', t('cpu'), c.cpuW == null ? null : c.estimated ? `≈${unit(c.cpuW, 'W', 1)} (${t('estimate')})` : unit(c.cpuW, 'W', 1)],
+        ...(c.gpuW == null ? [] : [['gpu', t('gpu'), unit(c.gpuW, 'W', 1)]])
+      ];
       return [
         ['status', t('status'), stateText(d)],
         ['charger', t('charger'), d.acOnline == null ? null : t(d.acOnline ? 'connected' : 'disconnected')],
         ['level', t('level'), unit(d.level, '%')],
         ['power', t('power'), d.powerW == null ? null : `${d.powerW > 0 ? '+' : ''}${nf(d.powerW, 2)} W`],
+        ...chips,
         ['voltage', t('voltage'), unit(d.voltageV, 'V', 3)],
         ['energy', t('energy'), cap(d.remainingMwh, d.voltageV)],
         ['full', t('full'), cap(d.fullMwh, d.voltageV)],

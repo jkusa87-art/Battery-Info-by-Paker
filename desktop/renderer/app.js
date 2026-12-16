@@ -36,6 +36,7 @@
   function renderGrid(d) {
     const all = R.rows(d).filter(([k, , v]) => !k.startsWith('u_') // zużycie ma osobną tabelę
       // bez baterii: moc jest już u góry, pustych i zaślepkowych pól nie pokazujemy
+      && !(d.chips && (k === 'cpu' || k === 'gpu')) // te są w nagłówku
       && !(d.pc && (k === 'pcpower' || !v || /^(System Product Name|System manufacturer|To Be Filled)/i.test(v))));
     const grid = $('grid');
     grid.textContent = '';
@@ -185,6 +186,9 @@
     $('max').textContent = max == null ? '—' : nf(max);
     renderTabs();
     renderFlow(d);
+    const chips = d.chips ? R.rows(d).filter(([k]) => k === 'cpu' || k === 'gpu') : [];
+    $('chips').hidden = !chips.length;
+    $('chips').textContent = chips.map(([, k, v]) => `${k}: ${v}`).join('  ·  ');
     renderGrid(d);
     renderUsage(d);
     drawGraph();
@@ -225,6 +229,7 @@
       autostart: $('autostart').checked,
       dark: $('dark').checked,
       cpuMaxW: +$('cpuMax').value,
+      cpuMaxBatW: +$('cpuMaxBat').value,
       restW: +$('restW').value,
       price: $('price').value,
       currency: $('currency').value,
@@ -242,6 +247,7 @@
     $('autostart').checked = s.autostart;
     $('dark').checked = s.dark;
     $('cpuMax').value = s.cpuMaxW;
+    $('cpuMaxBat').value = s.cpuMaxBatW;
     $('restW').value = s.restW;
     $('price').value = s.price;
     $('currency').value = s.currency;
@@ -344,7 +350,7 @@
     $('logo').src = 'frames/f' + lf + '.png';
   }, 700);
 
-  ['cpuMax', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
+  ['cpuMax', 'cpuMaxBat', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
   for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => { range = b.dataset.range; render(); });
   $('autostartHome').addEventListener('change', () => { $('autostart').checked = $('autostartHome').checked; saveForm(); });
   $('openLog').addEventListener('click', () => window.paker.showLog());

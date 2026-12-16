@@ -45,6 +45,7 @@
         </figure>
       </div>
       <div class="dir" id="dir">—</div>
+      <div class="chips" id="chips" hidden></div>
       <div class="minmax">
         <span>min: <b id="min">—</b> <span class="u">mA</span></span>
         <span><span data-t="max"></span>: <b id="max">—</b> <span class="u">mA</span></span>
@@ -94,6 +95,7 @@
       <h2 data-t="prog"></h2>
       <div class="opts">
         <label><span data-t="language"></span> <span><select id="lang"></select></span></label>
+        <label class="batonly"><span data-t="cpumax"></span> <span><input type="number" id="cpuMaxBat" min="5" max="500" step="1"> W</span></label>
         <label><span data-t="autostart"></span> <span><input type="checkbox" id="autostart"></span></label>
         <label><span data-t="ontop"></span> <span><input type="checkbox" id="onTop"></span></label>
         <label><span data-t="dark"></span> <span><input type="checkbox" id="dark"></span></label>
