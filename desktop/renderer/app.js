@@ -34,7 +34,9 @@
   const LEFT = ['pcpower', 'cpu', 'gpu', 'cpuload', 'status', 'charger', 'level', 'power', 'voltage', 'energy', 'full', 'design', 'health', 'wear', 'tleft', 'tfull', 'tcharge'];
 
   function renderGrid(d) {
-    const all = R.rows(d).filter(([k]) => !k.startsWith('u_')); // zużycie ma osobną tabelę
+    const all = R.rows(d).filter(([k, , v]) => !k.startsWith('u_') // zużycie ma osobną tabelę
+      // bez baterii: moc jest już u góry, pustych i zaślepkowych pól nie pokazujemy
+      && !(d.pc && (k === 'pcpower' || !v || /^(System Product Name|System manufacturer|To Be Filled)/i.test(v))));
     const grid = $('grid');
     grid.textContent = '';
     for (const list of [all.filter(([k]) => LEFT.includes(k)), all.filter(([k]) => !LEFT.includes(k))]) {
@@ -57,6 +59,7 @@
   function renderUsage(d) {
     $('usage').hidden = !d.usage;
     for (const el of document.querySelectorAll('.pcset')) el.hidden = !d.pc;
+    for (const el of document.querySelectorAll('.batonly')) el.hidden = !!d.pc; // tylko dla baterii
     const body = $('usageBody');
     body.textContent = '';
     for (const [, ...cells] of R.usageRows(d.usage)) {
@@ -73,7 +76,7 @@
     if (!u) return;
     const fmt = { hours: { hour: '2-digit', minute: '2-digit' }, days: { day: '2-digit', month: '2-digit' }, months: { month: '2-digit', year: 'numeric' } }[range];
     const label = (p) => new Date(p.t).toLocaleString(R.locale, fmt);
-    const kwh = (wh) => `${nf(wh / 1000, 3)} kWh · ${nf((wh / 1000) * u.price, 2)} ${u.currency}`;
+    const kwh = (wh) => `${R.energy(wh)} · ${nf((wh / 1000) * u.price, 2)} ${u.currency}`;
     const data = u.series[range];
     const top = Math.max(0, ...data.map((p) => p.wh));
     const box = $('bars');
@@ -176,7 +179,6 @@
     $('curUnit').textContent = pc ? 'W' : 'mA';
     for (const el of document.querySelectorAll('.minmax .u')) el.textContent = pc ? 'W' : 'mA';
     $('powBox').hidden = !!pc;
-    $('cpuMaxRow').hidden = !pc;
     $('graphTitle').textContent = t(pc ? 'powergraph' : 'graph');
     $('pow').textContent = d.powerW == null ? '—' : nf(Math.abs(d.powerW), 2);
     $('min').textContent = min == null ? '—' : nf(min);
