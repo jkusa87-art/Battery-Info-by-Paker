@@ -28,7 +28,7 @@
     <section id="flow" class="flow">
       <div id="tabs" class="tabs" hidden></div>
       <div id="state" class="state">—</div>
-      <div class="big"><span id="cur">—</span><small>mA</small><em><span id="pow">—</span> W</em></div>
+      <div class="big"><span id="cur">—</span><small id="curUnit">mA</small><em id="powBox"><span id="pow">—</span> W</em></div>
       <div class="path">
         <figure class="node" id="nAc">
           <svg viewBox="0 0 64 48"><path d="M24 6v9M40 6v9M18 15h28v8a14 14 0 0 1-28 0zM32 37v7"/></svg>
@@ -36,8 +36,8 @@
         </figure>
         <div class="link" id="lAc"><i></i></div>
         <figure class="node">
-          <svg viewBox="0 0 64 48"><path d="M12 8h40v27H12zM4 40h56"/></svg>
-          <figcaption data-t="laptop"></figcaption>
+          <svg viewBox="0 0 64 48"><path id="pcIcon" d="M12 8h40v27H12zM4 40h56"/></svg>
+          <figcaption id="pcText"></figcaption>
         </figure>
         <div class="link" id="lBat"><i></i></div>
         <figure class="node" id="nBat">
@@ -47,8 +47,8 @@
       </div>
       <div class="dir" id="dir">—</div>
       <div class="minmax">
-        <span>min: <b id="min">—</b> mA</span>
-        <span><span data-t="max"></span>: <b id="max">—</b> mA</span>
+        <span>min: <b id="min">—</b> <span class="u">mA</span></span>
+        <span><span data-t="max"></span>: <b id="max">—</b> <span class="u">mA</span></span>
         <button id="reset" data-t="reset"></button>
       </div>
     </section>
@@ -57,7 +57,7 @@
 
   <main id="extra" hidden>
     <section class="panel">
-      <h2 data-t="graph"></h2>
+      <h2 id="graphTitle"></h2>
       <canvas id="graph" width="900" height="160"></canvas>
     </section>
 
@@ -67,6 +67,7 @@
         <label class="chk"><input type="checkbox" id="alEnabled"> <span data-t="notif"></span></label>
         <label><span data-t="fromcharge"></span> <input type="number" id="alHigh" min="50" max="100" step="1"> %</label>
         <label><span data-t="fromdis"></span> <input type="number" id="alLow" min="3" max="50" step="1"> %</label>
+        <label id="cpuMaxRow" hidden><span data-t="cpumax"></span> <input type="number" id="cpuMax" min="5" max="500" step="1"> W</label>
         <label class="chk"><input type="checkbox" id="logEnabled"> <span data-t="logcsv"></span></label>
         <label><span data-t="every"></span> <select id="logInt">
           <option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option>

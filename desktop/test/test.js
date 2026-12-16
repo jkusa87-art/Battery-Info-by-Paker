@@ -233,4 +233,25 @@ assert.strictEqual(m.systemModel, 'HP ENVY');
   assert.strictEqual(report.parseArgs(['app.exe']), null);
 }
 
+const sanitize = require('../lib/store').sanitizeSettings;
+// --- komputer bez baterii: pobór mocy ---
+{
+  const pc = require('../lib/pcpower');
+  const meter = [{ Name: 'RAPL_Package0_PKG', Power: 23500 }, { Name: 'RAPL_Package0_PP0', Power: 9000 }, { Name: '_Total', Power: 32500 }];
+  assert.strictEqual(pc.parseEnergyMeter(JSON.stringify(meter)), 23.5);
+  assert.strictEqual(pc.parseEnergyMeter('[]'), null);
+  assert.strictEqual(pc.parseEnergyMeter(''), null);
+  assert.deepStrictEqual(pc.parseNvidia('NVIDIA GeForce GTX 1650, 12.34\r\n'), { watts: 12.34, name: 'NVIDIA GeForce GTX 1650' });
+  assert.strictEqual(pc.parseNvidia('GeForce GT 710, [N/A]\n').watts, null);
+  assert.strictEqual(pc.estimateCpuW(0, 100), 15);
+  assert.strictEqual(pc.estimateCpuW(100, 100), 100);
+
+  const { translator } = require('../lib/i18n');
+  const rows = require('../renderer/rows').create(translator('pl'), 'pl')
+    .rows({ pc: { totalW: 30, cpuW: 20, gpuW: 10, loadPct: 5, estimated: true, energyWh: 1.5 } });
+  assert.strictEqual(rows[0][2], '≈30,0 W (szacunek)');
+  assert.strictEqual(sanitize({ cpuMaxW: 9999 }).cpuMaxW, 500);
+  assert.strictEqual(sanitize(null).cpuMaxW, 65);
+}
+
 console.log('Wszystkie testy przeszły.');

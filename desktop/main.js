@@ -10,6 +10,7 @@ const { createSessionTracker } = require('./lib/sessions');
 const { createAlerts } = require('./lib/alerts');
 const { createStore, recordHealth } = require('./lib/store');
 const logger = require('./lib/logger');
+const { createPcMeter } = require('./lib/pcpower');
 
 const SITE = 'https://jkusa87-art.github.io/';
 const POLL_MS = 3000;
@@ -22,6 +23,7 @@ const estimators = [];
 let lang = 'en', t = i18n.translator('en');
 const tracker = createSessionTracker();
 const alerts = createAlerts();
+const pcMeter = createPcMeter();
 
 function applyLanguage() {
   lang = i18n.pickLang(settings && settings.lang, app.getLocale());
@@ -84,6 +86,7 @@ function updateTray(m) {
     parts.push(`${m.level != null ? m.level + '%' : '—'} · ${t({ charging: 'charging', discharging: 'discharging', full: 'charged', ac: 'notcharging' }[m.state] || 'unknown')}`);
     if (m.currentMa != null) parts.push(`${m.currentMa > 0 ? '+' : ''}${Math.round(m.currentMa).toLocaleString('pl-PL')} mA`);
   }
+  if (m.pc) parts.push(`${t('pcpower')}: ${m.pc.estimated ? '≈' : ''}${Math.round(m.pc.totalW)} W`);
   tray.setToolTip(parts.join('\n'));
 }
 
@@ -95,6 +98,8 @@ async function pollOnce() {
   try {
     const list = await getBatteries();
     list.forEach((b, i) => (estimators[i] || (estimators[i] = createEstimator())).apply(b));
+    // komputer bez baterii: zamiast prądu baterii pokazujemy pobór mocy
+    if (!list[0].present) list[0].pc = await pcMeter.read(settings.cpuMaxW);
     latest = { ok: true, data: list };
     const m = list[0]; // sesje, alarmy, dziennik i historia dotyczą pierwszej baterii
 
@@ -102,9 +107,9 @@ async function pollOnce() {
     if (done) { sessions.push(done); store.saveSessions(sessions); }
     for (const a of alerts.check(m, settings.alerts)) notify(a);
     if (recordHealth(health, m)) store.saveHealth(health);
-    if (settings.log.enabled && m.present && Date.now() - lastLogAt >= settings.log.intervalSec * 1000) {
+    if (settings.log.enabled && (m.present || m.pc) && Date.now() - lastLogAt >= settings.log.intervalSec * 1000) {
       lastLogAt = Date.now();
-      logger.append(store.logFile, m);
+      logger.append(store.logFile, m.present ? m : { ...m, state: 'pc', powerW: -m.pc.totalW });
     }
     updateTray(m);
   } catch (e) {
@@ -150,6 +155,12 @@ async function runCli(cli) {
     await app.whenReady();
     const saved = createStore(app.getPath('userData')).loadSettings();
     const list = await getBatteries();
+    if (!list[0].present) {
+      const meter = createPcMeter();
+      await meter.read(saved.cpuMaxW);
+      await new Promise((r) => setTimeout(r, 1000)); // obciążenie i energia liczone z dwóch próbek
+      list[0].pc = await meter.read(saved.cpuMaxW);
+    }
     fs.writeFileSync(path.resolve(cli.file), report.build(cli.format, list, i18n.pickLang(saved.lang, app.getLocale())), 'utf8');
     app.exit(0);
   } catch {
