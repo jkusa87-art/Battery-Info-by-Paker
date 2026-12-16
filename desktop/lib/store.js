@@ -9,7 +9,8 @@ const DEFAULT_SETTINGS = {
   alwaysOnTop: false,
   lang: '', // puste = język systemu
   dark: false,
-  autostart: false
+  autostart: false,
+  cpuMaxW: 65 // do szacunku poboru, gdy brak czujnika (komputer bez baterii)
 };
 
 function readJson(file, fallback) {
@@ -44,6 +45,7 @@ function sanitizeSettings(input) {
   s.lang = typeof i.lang === 'string' && /^[a-z]{2}(-[A-Z]{2})?$/.test(i.lang) ? i.lang : '';
   s.dark = !!i.dark;
   s.autostart = !!i.autostart;
+  s.cpuMaxW = i.cpuMaxW == null ? 65 : clampInt(i.cpuMaxW, 5, 500, 65);
   return s;
 }
 
