@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   dark: false,
   autostart: false,
   cpuMaxW: 65, // do szacunku poboru, gdy brak czujnika (komputer bez baterii)
+  cpuMaxBatW: 28, // to samo na laptopie – mobilne procesory biorą mniej
   restW: 0,    // reszta zestawu doliczana do poboru (płyta, dyski, monitor)
   price: 1.1,  // cena 1 kWh
   currency: 'zł'
@@ -49,6 +50,7 @@ function sanitizeSettings(input) {
   s.dark = !!i.dark;
   s.autostart = !!i.autostart;
   s.cpuMaxW = i.cpuMaxW == null ? 65 : clampInt(i.cpuMaxW, 5, 500, 65);
+  s.cpuMaxBatW = i.cpuMaxBatW == null ? 28 : clampInt(i.cpuMaxBatW, 5, 500, 28);
   s.restW = clampInt(i.restW == null ? 0 : i.restW, 0, 2000, 0);
   const price = Number(String(i.price == null ? 1.1 : i.price).replace(',', '.'));
   s.price = isFinite(price) && price >= 0 ? Math.min(price, 1000) : 1.1;

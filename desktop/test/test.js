@@ -257,6 +257,13 @@ const sanitize = require('../lib/store').sanitizeSettings;
   assert.strictEqual(rows[0][2], '≈30,0 W (szacunek)');
   assert.strictEqual(sanitize({ cpuMaxW: 9999 }).cpuMaxW, 500);
   assert.strictEqual(sanitize(null).cpuMaxW, 65);
+  assert.strictEqual(sanitize(null).cpuMaxBatW, 28);
+
+  // laptop na zasilaczu: procesor i grafika jako osobne wiersze, bez sumy udającej pobór całości
+  const lap = require('../renderer/rows').create(translator('pl'), 'pl')
+    .rows({ state: 'charging', acOnline: true, chips: { cpuW: 9.8, gpuW: null, estimated: true } });
+  assert.strictEqual(lap.find((r) => r[0] === 'cpu')[2], '≈9,8 W (szacunek)');
+  assert.ok(!lap.some((r) => r[0] === 'gpu' || r[0] === 'pcpower'));
 }
 
 // --- zużycie i koszt ---

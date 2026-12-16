@@ -46,6 +46,7 @@ button:hover { background: rgba(255,255,255,.26); }
 .link.left::after { left: -8px; border-right-color: var(--c); }
 @keyframes run { to { background-position: 18px 0; } }
 .dir { font-size: 14px; margin-top: 2px; }
+.chips { font-size: 13px; margin-top: 2px; opacity: .85; }
 .minmax { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 12px; opacity: .8; margin-top: 4px; }
 .minmax b { font-weight: 600; }
 .minmax button { padding: 1px 8px; font-size: 11px; }
