@@ -37,6 +37,8 @@ button:hover { background: rgba(255,255,255,.26); }
 .node .fill { fill: var(--teal); stroke: none; }
 .node figcaption { font-size: 12px; opacity: .85; }
 .node.off { opacity: .3; }
+.node .dev { display: block; font-size: 13px; min-height: 17px; color: var(--c); }
+.link b { position: absolute; left: 0; right: 0; top: -15px; font-size: 13px; color: var(--c); white-space: nowrap; }
 .link { flex: 1; height: 14px; position: relative; margin-bottom: 14px; }
 .link i { position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.15); }
 .link.right i, .link.left i { background: repeating-linear-gradient(90deg, var(--c) 0 10px, transparent 10px 18px); animation: run .6s linear infinite; }

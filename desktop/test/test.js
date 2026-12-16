@@ -262,8 +262,24 @@ const sanitize = require('../lib/store').sanitizeSettings;
   // laptop na zasilaczu: procesor i grafika jako osobne wiersze, bez sumy udającej pobór całości
   const lap = require('../renderer/rows').create(translator('pl'), 'pl')
     .rows({ state: 'charging', acOnline: true, chips: { cpuW: 9.8, gpuW: null, estimated: true } });
-  assert.strictEqual(lap.find((r) => r[0] === 'cpu')[2], '≈9,8 W (szacunek)');
-  assert.ok(!lap.some((r) => r[0] === 'gpu' || r[0] === 'pcpower'));
+  assert.strictEqual(lap.find((r) => r[0] === 'cpu')[2], '≈9,8 W');
+  assert.ok(!lap.some((r) => r[0] === 'gpu'));
+
+  // przepływy: ładowanie, praca na baterii, za słaby zasilacz
+  const F = require('../renderer/rows').create(translator('pl'), 'pl').flows;
+  const chips = { cpuW: 10, gpuW: 2, restW: 8, estimated: true };
+  let f = F({ state: 'charging', acOnline: true, powerW: 30, chips });
+  assert.deepStrictEqual([f.ac.w, f.bat.w, f.dev.w, f.rest.w], [50, 30, 20, 8]);
+  f = F({ state: 'discharging', acOnline: false, powerW: -25, chips });
+  assert.deepStrictEqual([f.ac, f.bat.w, f.dev.w, f.dev.est, f.rest?.w], [null, 25, 25, false, undefined]); // szacunku nie dzielimy
+  assert.strictEqual(F({ state: 'discharging', acOnline: false, powerW: -25, chips: { ...chips, estimated: false } }).rest.w, 13);
+  f = F({ state: 'discharging', acOnline: true, powerW: -5, chips });
+  assert.deepStrictEqual([f.ac.w, f.bat.w, f.dev.w], [15, 5, 20]);
+  f = F({ state: 'charging', acOnline: true, powerW: 30 }); // jeszcze bez odczytu procesora
+  assert.deepStrictEqual([f.ac, f.bat.w, f.dev], [null, 30, null]);
+  assert.strictEqual(pc.learnRest(null, 20, 12), 8);
+  assert.strictEqual(pc.learnRest(8, 30, 12), 9);
+  assert.strictEqual(pc.learnRest(8, 0, 12), 8);
 }
 
 // --- zużycie i koszt ---

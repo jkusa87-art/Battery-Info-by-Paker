@@ -80,6 +80,14 @@ function cpuTimes() {
 // Bez czujnika: od 15% (bezczynność) do 100% ustawionej mocy procesora, proporcjonalnie do obciążenia
 const estimateCpuW = (loadPct, maxW) => maxW * (0.15 + 0.85 * Math.max(0, Math.min(100, loadPct)) / 100);
 
+// Laptop: ekran, dysk i płyta to „reszta”. Na baterii znamy pobór całości, więc resztę da się
+// z niego wyliczyć i użyć potem na zasilaczu (średnia krocząca).
+function learnRest(prev, batteryW, chipsW) {
+  if (!(batteryW > 0) || !(chipsW >= 0)) return prev;
+  const r = Math.max(1, Math.min(60, batteryW - chipsW));
+  return prev == null ? r : prev * 0.9 + r * 0.1;
+}
+
 function createPcMeter() {
   let prevCpu = cpuTimes(), prevRapl = null, prevAt = null;
   let nvidia = true, nvidiaMisses = 0, sensorMisses = 0;
@@ -124,4 +132,4 @@ function createPcMeter() {
   return { read };
 }
 
-module.exports = { createPcMeter, parseEnergyMeter, parseNvidia, readRapl, readDrmPower, estimateCpuW, ENERGY_SCRIPT };
+module.exports = { createPcMeter, learnRest, parseEnergyMeter, parseNvidia, readRapl, readDrmPower, estimateCpuW, ENERGY_SCRIPT };

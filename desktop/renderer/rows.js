@@ -31,6 +31,25 @@
       });
     }
 
+    // Gdzie płynie moc (W): ac = z zasilacza, bat = przez baterię, dev = pobór komputera, rest = reszta poza CPU i GPU.
+    // est = wyliczone, a nie zmierzone.
+    function flows(d) {
+      const v = (w, est) => (w == null || !isFinite(w) ? null : { w, est });
+      if (d.pc) return { ac: v(d.pc.totalW, true), bat: null, dev: v(d.pc.totalW, true), rest: null };
+      const c = d.chips;
+      const chipsW = c && c.cpuW != null ? c.cpuW + (c.gpuW || 0) : null;
+      const batW = d.powerW == null ? null : Math.abs(d.powerW);
+      if (d.acOnline === false) {
+        const known = chipsW != null && !c.estimated && batW != null && batW >= chipsW;
+        return { ac: null, bat: v(batW, false), dev: v(batW, false), rest: known ? v(batW - chipsW, true) : null };
+      }
+      const dev = chipsW == null ? null : chipsW + (c.restW || 0);
+      const toBat = d.state === 'charging' ? batW || 0 : d.state === 'discharging' ? -(batW || 0) : 0;
+      return { ac: dev == null ? null : v(Math.max(0, dev + toBat), true), bat: v(batW, false), dev: v(dev, true),
+        rest: chipsW == null ? null : v(c.restW || 0, true) };
+    }
+    const watts = (x) => (x == null ? null : `${x.est ? '≈' : ''}${nf(x.w, x.w < 1 ? 2 : 1)} W`);
+
     // [klucz, etykieta, wartość]
     function rows(d) {
       if (d.pc) {
@@ -47,11 +66,15 @@
           ...usageRows(d.usage).map(([k, label, kwh, cost, time]) => [`u_${k}`, label, `${kwh} · ${cost} · ${time}`])
         ];
       }
-      const c = d.chips; // laptop na zasilaczu
-      const chips = !c ? [] : [
-        ['cpu', t('cpu'), c.cpuW == null ? null : c.estimated ? `≈${unit(c.cpuW, 'W', 1)} (${t('estimate')})` : unit(c.cpuW, 'W', 1)],
-        ...(c.gpuW == null ? [] : [['gpu', t('gpu'), unit(c.gpuW, 'W', 1)]])
+      // laptop: skąd dokąd płynie moc
+      const c = d.chips;
+      const f = flows(d);
+      const parts = !c || (d.acOnline === false && !f.rest) ? [] : [
+        ['cpu', t('cpu'), c.cpuW == null ? null : `${c.estimated ? '≈' : ''}${unit(c.cpuW, 'W', 1)}`],
+        ...(c.gpuW == null ? [] : [['gpu', t('gpu'), unit(c.gpuW, 'W', 1)]]),
+        ...(f.rest ? [['rest', t('rest'), watts(f.rest)]] : [])
       ];
+      const chips = c ? [['pcpower', t('pcpower'), watts(f.dev)], ...parts] : [];
       return [
         ['status', t('status'), stateText(d)],
         ['charger', t('charger'), d.acOnline == null ? null : t(d.acOnline ? 'connected' : 'disconnected')],
@@ -82,7 +105,7 @@
         ['system', t('system'), d.os]
       ];
     }
-    return { rows, usageRows, energy, nf, unit, minutes, stateText, locale };
+    return { rows, flows, watts, usageRows, energy, nf, unit, minutes, stateText, locale };
   }
   const api = { create };
   if (typeof module === 'object' && module.exports) module.exports = api;

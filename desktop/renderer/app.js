@@ -36,7 +36,7 @@
   function renderGrid(d) {
     const all = R.rows(d).filter(([k, , v]) => !k.startsWith('u_') // zużycie ma osobną tabelę
       // bez baterii: moc jest już u góry, pustych i zaślepkowych pól nie pokazujemy
-      && !(d.chips && (k === 'cpu' || k === 'gpu')) // te są w nagłówku
+      && !(d.chips && ['pcpower', 'cpu', 'gpu', 'rest'].includes(k)) // te są na schemacie
       && !(d.pc && (k === 'pcpower' || !v || /^(System Product Name|System manufacturer|To Be Filled)/i.test(v))));
     const grid = $('grid');
     grid.textContent = '';
@@ -143,6 +143,15 @@
       : ac ? t('fAc') : t('fUnknown');
   }
 
+  // waty przy każdym połączeniu i pod komputerem
+  function renderWatts(d) {
+    const f = R.flows(d);
+    const set = (id, x) => { $(id).textContent = x && x.w > 0 ? R.watts(x) : ''; };
+    set('wAc', f.ac);
+    set('wBat', d.pc ? null : f.bat);
+    set('wDev', f.dev);
+  }
+
   function drawGraph() {
     const c = $('graph');
     const dpr = window.devicePixelRatio || 1;
@@ -186,9 +195,10 @@
     $('max').textContent = max == null ? '—' : nf(max);
     renderTabs();
     renderFlow(d);
-    const chips = d.chips ? R.rows(d).filter(([k]) => k === 'cpu' || k === 'gpu') : [];
+    renderWatts(d);
+    const chips = d.chips ? R.rows(d).filter(([k]) => ['cpu', 'gpu', 'rest'].includes(k)).filter(([, , v]) => v) : [];
     $('chips').hidden = !chips.length;
-    $('chips').textContent = chips.map(([, k, v]) => `${k}: ${v}`).join('  ·  ');
+    $('chips').textContent = chips.map(([, k, v]) => `${k}: ${v}`).join('  ·  ') + (chips.some(([, , v]) => v.startsWith('≈')) ? `  (≈ ${t('estimate')})` : '');
     renderGrid(d);
     renderUsage(d);
     drawGraph();
