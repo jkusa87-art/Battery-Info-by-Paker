@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://jkusa87-art.github.io; connect-src 'self' https://jkusa87-art.github.io">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Battery Info by Paker</title>
+  <title>Battery &amp; Power Info by Paker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div class="brand">
       <img id="logo" class="logo" src="frames/f0.png" alt="">
-      <h1>Battery Info <span>by Paker</span></h1>
+      <h1>Battery &amp; Power Info <span>by Paker</span></h1>
     </div>
     <div class="actions">
       <select id="lang" aria-label="Language"></select>
@@ -53,6 +53,16 @@
       </div>
     </section>
     <div id="grid" class="params"></div>
+    <section id="usage" class="usage" hidden>
+      <table><caption data-t="uhead"></caption><tbody id="usageBody"></tbody></table>
+      <div class="chart">
+        <div class="chart-head"><span id="chartMax"></span>
+          <span class="seg"><button data-range="hours" data-t="chours"></button><button data-range="days" data-t="cdays"></button><button data-range="months" data-t="cmonths"></button></span></div>
+        <div id="bars" class="bars"></div>
+        <div class="axis"><span id="ax0"></span><span id="ax1"></span><span id="ax2"></span></div>
+      </div>
+      <p class="note"><span data-t="unote"></span> <label id="bootLabel"><input type="checkbox" id="autostartHome"> <span data-t="autostart"></span></label></p>
+    </section>
   </div>
 
   <main id="extra" hidden>
@@ -68,6 +78,9 @@
         <label><span data-t="fromcharge"></span> <input type="number" id="alHigh" min="50" max="100" step="1"> %</label>
         <label><span data-t="fromdis"></span> <input type="number" id="alLow" min="3" max="50" step="1"> %</label>
         <label id="cpuMaxRow" hidden><span data-t="cpumax"></span> <input type="number" id="cpuMax" min="5" max="500" step="1"> W</label>
+        <label class="pcset" hidden><span data-t="restw"></span> <input type="number" id="restW" min="0" max="2000" step="1"> W</label>
+        <label class="pcset" hidden><span data-t="price"></span> <input type="number" id="price" min="0" step="0.01"></label>
+        <label class="pcset" hidden><span data-t="currency"></span> <input type="text" id="currency" maxlength="6" size="4"></label>
         <label class="chk"><input type="checkbox" id="logEnabled"> <span data-t="logcsv"></span></label>
         <label><span data-t="every"></span> <select id="logInt">
           <option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option>

@@ -19,6 +19,15 @@
     const stateKey = { charging: 'charging', discharging: 'discharging', full: 'charged', ac: 'notcharging', unknown: 'unknown' };
     const stateText = (d) => t(stateKey[d.state] || 'unknown');
 
+    // zużycie i koszt: [klucz, okres, kWh, koszt, zmierzony czas]
+    function usageRows(u) {
+      if (!u) return [];
+      return [['boot', 'uboot'], ['today', 'utoday'], ['d7', 'u7'], ['d30', 'u30'], ['all', 'uall']].map(([k, label]) => {
+        const kwh = u[k].wh / 1000;
+        return [k, t(label), `${nf(kwh, kwh < 10 ? 3 : 1)} kWh`, `${nf(kwh * u.price, 2)} ${u.currency}`, minutes(u[k].sec / 60)];
+      });
+    }
+
     // [klucz, etykieta, wartość]
     function rows(d) {
       if (d.pc) {
@@ -29,10 +38,10 @@
           ['cpu', t('cpu'), approx(p.cpuW, p.estimated)],
           ['gpu', t('gpu'), unit(p.gpuW, 'W', 1)],
           ['cpuload', t('cpuload'), unit(p.loadPct, '%')],
-          ['used', t('used'), unit(p.energyWh, 'Wh', 1)],
           ['pcmaker', t('pcmaker'), d.systemManufacturer],
           ['pcmodel', t('pcmodel'), d.systemModel],
-          ['system', t('system'), d.os]
+          ['system', t('system'), d.os],
+          ...usageRows(d.usage).map(([k, label, kwh, cost, time]) => [`u_${k}`, label, `${kwh} · ${cost} · ${time}`])
         ];
       }
       return [
@@ -64,7 +73,7 @@
         ['system', t('system'), d.os]
       ];
     }
-    return { rows, nf, unit, minutes, stateText, locale };
+    return { rows, usageRows, nf, unit, minutes, stateText, locale };
   }
   const api = { create };
   if (typeof module === 'object' && module.exports) module.exports = api;

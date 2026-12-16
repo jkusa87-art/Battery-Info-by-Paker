@@ -1,4 +1,4 @@
-# Battery Info by Paker
+# Battery & Power Info by Paker
 
 *zbada każdą baterię* – aplikacja z rodziny Paker (Windows, Linux, Android), pokazuje na żywo wszystkie parametry baterii i zasilania.
 
@@ -28,6 +28,8 @@ Na Linuksie czyta `/sys/class/power_supply`.
 - Wiersz poleceń: `/stext plik.txt`, `/shtml plik.html`, `/scomma plik.csv`.
 
 **Nowości w 0.5.0 (komputer)** – na komputerze bez baterii program pokazuje pobór mocy (W) procesora i karty graficznej, wykres, min/maks i zużycie w Wh od uruchomienia. To nie jest pobór z gniazdka: bez płyty głównej, dysków, monitora i strat zasilacza. Gdy komputer nie udostępnia czujnika mocy procesora, wartość jest szacowana z obciążenia (oznaczona „≈”). Karty graficzne: NVIDIA (Windows i Linux), AMD (Linux).
+
+**Nowości w 0.6.0** – nowa nazwa: **Battery & Power Info**. Komputer bez baterii: zużycie energii i koszt od włączenia, dzisiaj, z 7 i 30 dni oraz od początku pomiaru (cena 1 kWh i waluta w ustawieniach, można doliczyć resztę zestawu w watach). Wykres słupkowy zużycia: 24 godziny, 30 dni, 12 miesięcy. Liczone tylko, gdy program działa – po zamknięciu okna zostaje w zasobniku, a opcja uruchamiania z Windows startuje go schowanego.
 
 **Poprawka w 0.2.2 (Windows)** – dane baterii czytane też bezpośrednio ze sterownika: pojemność fabryczna, stan zdrowia, technologia i progi niskiej baterii pojawiają się także na laptopach, na których WMI ich nie podaje.
 
