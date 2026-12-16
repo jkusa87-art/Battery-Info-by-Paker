@@ -1,8 +1,8 @@
 {
   "name": "battery-info-by-paker",
-  "productName": "Battery Info by Paker",
-  "version": "0.5.1",
-  "description": "Battery Info by Paker – zbada każdą baterię",
+  "productName": "Battery & Power Info by Paker",
+  "version": "0.6.0",
+  "description": "Battery & Power Info by Paker – zbada każdą baterię",
   "author": "jkusa87-art",
   "license": "GPL-3.0",
   "main": "main.js",
@@ -18,7 +18,7 @@
   },
   "build": {
     "appId": "pl.paker.batteryinfo",
-    "productName": "Battery Info by Paker",
+    "productName": "Battery & Power Info by Paker",
     "files": [
       "main.js",
       "preload.js",
@@ -27,6 +27,7 @@
       "build/icon.png"
     ],
     "win": {
+      "executableName": "Battery Info by Paker",
       "target": "nsis",
       "icon": "build/icon.png"
     },
