@@ -14,7 +14,6 @@
       <h1>Battery &amp; Power Info <span>by Paker</span></h1>
     </div>
     <div class="actions">
-      <select id="lang" aria-label="Language"></select>
       <button id="more" data-t="more"></button>
       <button id="copy" data-t="copy"></button>
       <button id="save" data-t="save"></button>
@@ -52,9 +51,10 @@
         <button id="reset" data-t="reset"></button>
       </div>
     </section>
-    <div id="grid" class="params"></div>
-    <section id="usage" class="usage" hidden>
-      <table><caption data-t="uhead"></caption><tbody id="usageBody"></tbody></table>
+    <section class="panel"><div id="grid" class="params"></div></section>
+    <section id="usage" class="panel usage" hidden>
+      <h2 data-t="uhead"></h2>
+      <table><thead><tr><th></th><th data-t="wh"></th><th data-t="cost"></th><th data-t="duration"></th></tr></thead><tbody id="usageBody"></tbody></table>
       <div class="chart">
         <div class="chart-head"><span id="chartMax"></span>
           <span class="seg"><button data-range="hours" data-t="chours"></button><button data-range="days" data-t="cdays"></button><button data-range="months" data-t="cmonths"></button></span></div>
@@ -71,34 +71,47 @@
       <canvas id="graph" width="900" height="160"></canvas>
     </section>
 
-    <section class="panel">
-      <h2 data-t="alarms"></h2>
-      <div class="form">
-        <label class="chk"><input type="checkbox" id="alEnabled"> <span data-t="notif"></span></label>
-        <label><span data-t="fromcharge"></span> <input type="number" id="alHigh" min="50" max="100" step="1"> %</label>
-        <label><span data-t="fromdis"></span> <input type="number" id="alLow" min="3" max="50" step="1"> %</label>
-        <label id="cpuMaxRow" hidden><span data-t="cpumax"></span> <input type="number" id="cpuMax" min="5" max="500" step="1"> W</label>
-        <label class="pcset" hidden><span data-t="restw"></span> <input type="number" id="restW" min="0" max="2000" step="1"> W</label>
-        <label class="pcset" hidden><span data-t="price"></span> <input type="number" id="price" min="0" step="0.01"></label>
-        <label class="pcset" hidden><span data-t="currency"></span> <input type="text" id="currency" maxlength="6" size="4"></label>
-        <label class="chk"><input type="checkbox" id="logEnabled"> <span data-t="logcsv"></span></label>
-        <label><span data-t="every"></span> <select id="logInt">
-          <option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option>
-          <option value="300">5 min</option><option value="900">15 min</option>
-        </select></label>
-        <label class="chk"><input type="checkbox" id="onTop"> <span data-t="ontop"></span></label>
-        <label class="chk"><input type="checkbox" id="autostart"> <span data-t="autostart"></span></label>
-        <label class="chk"><input type="checkbox" id="dark"> <span data-t="dark"></span></label>
-        <button id="openLog" class="dark-btn" data-t="showlog"></button>
+    <section class="panel pcset" hidden>
+      <h2 data-t="uhead"></h2>
+      <div class="opts">
+        <label><span data-t="price"></span> <span><input type="number" id="price" min="0" step="0.01"></span></label>
+        <label><span data-t="currency"></span> <span><input type="text" id="currency" maxlength="6"></span></label>
+        <label><span data-t="cpumax"></span> <span><input type="number" id="cpuMax" min="5" max="500" step="1"> W</span></label>
+        <label><span data-t="restw"></span> <span><input type="number" id="restW" min="0" max="2000" step="1"> W</span></label>
+      </div>
+    </section>
+
+    <section class="panel batonly">
+      <h2 data-t="balarms"></h2>
+      <div class="opts">
+        <label class="wide"><span data-t="notif"></span> <span><input type="checkbox" id="alEnabled"></span></label>
+        <label><span data-t="fromcharge"></span> <span><input type="number" id="alHigh" min="50" max="100" step="1"> %</span></label>
+        <label><span data-t="fromdis"></span> <span><input type="number" id="alLow" min="3" max="50" step="1"> %</span></label>
       </div>
     </section>
 
     <section class="panel">
+      <h2 data-t="prog"></h2>
+      <div class="opts">
+        <label><span data-t="language"></span> <span><select id="lang"></select></span></label>
+        <label><span data-t="autostart"></span> <span><input type="checkbox" id="autostart"></span></label>
+        <label><span data-t="ontop"></span> <span><input type="checkbox" id="onTop"></span></label>
+        <label><span data-t="dark"></span> <span><input type="checkbox" id="dark"></span></label>
+        <label><span data-t="logcsv"></span> <span><input type="checkbox" id="logEnabled"></span></label>
+        <label><span data-t="every"></span> <span><select id="logInt">
+          <option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option>
+          <option value="300">5 min</option><option value="900">15 min</option>
+        </select></span></label>
+      </div>
+      <button id="openLog" class="dark-btn" data-t="showlog"></button>
+    </section>
+
+    <section class="panel batonly">
       <h2 data-t="sessions"></h2>
       <div id="sessions" class="tbl"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel batonly">
       <h2><span data-t="healthhist"></span> (%)</h2>
       <canvas id="healthGraph" width="900" height="140"></canvas>
       <p id="healthNote" class="note"></p>
