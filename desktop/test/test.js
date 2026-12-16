@@ -286,7 +286,7 @@ const sanitize = require('../lib/store').sanitizeSettings;
   const { translator } = require('../lib/i18n');
   const R = require('../renderer/rows').create(translator('pl'), 'pl');
   const row = R.usageRows({ ...u.summary(t0), price: 1.1, currency: 'zł' })[0];
-  assert.deepStrictEqual(row.slice(1), ['Od włączenia', '0,100 kWh', '0,11 zł', '1 h 0 min']);
+  assert.deepStrictEqual(row.slice(1), ['Od włączenia', '100,0 Wh', '0,11 zł', '1 h 0 min']);
   const set = require('../lib/store').sanitizeSettings({ price: '0,95', restW: -5, currency: ' EUR ' });
   assert.deepStrictEqual([set.price, set.restW, set.currency], [0.95, 0, 'EUR']);
 }
