@@ -27,6 +27,8 @@ Na Linuksie czyta `/sys/class/power_supply`.
 - Komputer: obsługa dwóch baterii, ciemne tło, uruchamianie z Windows, wpis w dzienniku przy uśpieniu i wybudzeniu.
 - Wiersz poleceń: `/stext plik.txt`, `/shtml plik.html`, `/scomma plik.csv`.
 
+**Nowości w 0.5.0 (komputer)** – na komputerze bez baterii program pokazuje pobór mocy (W) procesora i karty graficznej, wykres, min/maks i zużycie w Wh od uruchomienia. To nie jest pobór z gniazdka: bez płyty głównej, dysków, monitora i strat zasilacza. Gdy komputer nie udostępnia czujnika mocy procesora, wartość jest szacowana z obciążenia (oznaczona „≈”). Karty graficzne: NVIDIA (Windows i Linux), AMD (Linux).
+
 **Poprawka w 0.2.2 (Windows)** – dane baterii czytane też bezpośrednio ze sterownika: pojemność fabryczna, stan zdrowia, technologia i progi niskiej baterii pojawiają się także na laptopach, na których WMI ich nie podaje.
 
 **Nowości w 0.2.1 (Android)** – alarmy poziomu baterii (przy ładowaniu i rozładowaniu, z własnymi progami) oraz dziennik do pliku CSV z wybranym interwałem (10 s – 15 min). Działają w tle dzięki usłudze z ikoną w powiadomieniach, a dziennik można skopiować do schowka lub wyczyścić.
