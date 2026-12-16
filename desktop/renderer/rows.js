@@ -21,6 +21,20 @@
 
     // [klucz, etykieta, wartość]
     function rows(d) {
+      if (d.pc) {
+        const p = d.pc;
+        const approx = (v, on) => { const s = unit(v, 'W', 1); return s && on ? `≈${s} (${t('estimate')})` : s; };
+        return [
+          ['pcpower', t('pcpower'), approx(p.totalW, p.estimated)],
+          ['cpu', t('cpu'), approx(p.cpuW, p.estimated)],
+          ['gpu', t('gpu'), unit(p.gpuW, 'W', 1)],
+          ['cpuload', t('cpuload'), unit(p.loadPct, '%')],
+          ['used', t('used'), unit(p.energyWh, 'Wh', 1)],
+          ['pcmaker', t('pcmaker'), d.systemManufacturer],
+          ['pcmodel', t('pcmodel'), d.systemModel],
+          ['system', t('system'), d.os]
+        ];
+      }
       return [
         ['status', t('status'), stateText(d)],
         ['charger', t('charger'), d.acOnline == null ? null : t(d.acOnline ? 'connected' : 'disconnected')],
