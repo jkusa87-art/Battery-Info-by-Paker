@@ -31,7 +31,7 @@
   }
 
   // Dwie kolumny jak w BatteryInfoView: po lewej to, co się zmienia, po prawej dane baterii
-  const LEFT = ['status', 'charger', 'level', 'power', 'voltage', 'energy', 'full', 'design', 'health', 'wear', 'tleft', 'tfull', 'tcharge'];
+  const LEFT = ['pcpower', 'cpu', 'gpu', 'cpuload', 'used', 'status', 'charger', 'level', 'power', 'voltage', 'energy', 'full', 'design', 'health', 'wear', 'tleft', 'tfull', 'tcharge'];
 
   function renderGrid(d) {
     const all = R.rows(d);
@@ -75,6 +75,19 @@
     const ac = d.acOnline === true;
     const mode = charging ? 'charging' : draining ? 'draining' : 'idle';
     $('flow').className = 'flow ' + mode;
+    const pc = !!d.pc;
+    $('lBat').hidden = $('nBat').hidden = pc;
+    $('pcText').textContent = t(pc ? 'computer' : 'laptop');
+    // bez baterii to zwykle komputer stacjonarny – rysujemy monitor zamiast laptopa
+    $('pcIcon').setAttribute('d', pc ? 'M10 6h44v28H10zM32 34v8M22 42h20' : 'M12 8h40v27H12zM4 40h56');
+    if (pc) {
+      $('flow').className = 'flow';
+      $('lAc').className = 'link right';
+      $('nAc').className = 'node';
+      $('acText').textContent = t('charger');
+      $('dir').textContent = t('pcnote');
+      return;
+    }
     $('lAc').className = 'link' + (ac ? ' right' : '');
     $('lBat').className = 'link' + (charging ? ' right' : draining ? ' left' : '');
     $('nAc').className = 'node' + (ac ? '' : ' off');
@@ -115,10 +128,17 @@
     if (!d || !R) return;
     last = d;
     const msg = $('msg');
-    msg.hidden = d.present;
+    const pc = d.pc;
+    msg.hidden = d.present || !!pc;
     if (!d.present) msg.textContent = t('nobattery');
-    $('state').textContent = R.stateText(d);
-    $('cur').textContent = d.currentMa == null ? '—' : `${d.currentMa < 0 ? '−' : ''}${nf(Math.abs(d.currentMa))}`;
+    $('state').textContent = pc ? t('pcpower') + (pc.estimated ? ` (${t('estimate')})` : '') : R.stateText(d);
+    $('cur').textContent = pc ? `${pc.estimated ? '≈' : ''}${nf(pc.totalW, 1)}`
+      : d.currentMa == null ? '—' : `${d.currentMa < 0 ? '−' : ''}${nf(Math.abs(d.currentMa))}`;
+    $('curUnit').textContent = pc ? 'W' : 'mA';
+    for (const el of document.querySelectorAll('.minmax .u')) el.textContent = pc ? 'W' : 'mA';
+    $('powBox').hidden = !!pc;
+    $('cpuMaxRow').hidden = !pc;
+    $('graphTitle').textContent = t(pc ? 'powergraph' : 'graph');
     $('pow').textContent = d.powerW == null ? '—' : nf(Math.abs(d.powerW), 2);
     $('min').textContent = min == null ? '—' : nf(min);
     $('max').textContent = max == null ? '—' : nf(max);
@@ -131,10 +151,11 @@
   // nowy odczyt: dolicz do min/maks i wykresu, potem narysuj
   function sample() {
     const d = batteries[selected] || batteries[0];
-    if (d && d.currentMa != null) {
-      min = min == null ? d.currentMa : Math.min(min, d.currentMa);
-      max = max == null ? d.currentMa : Math.max(max, d.currentMa);
-      history.push(d.currentMa);
+    const v = !d ? null : d.pc ? d.pc.totalW : d.currentMa; // mA baterii albo W komputera
+    if (v != null) {
+      min = min == null ? v : Math.min(min, v);
+      max = max == null ? v : Math.max(max, v);
+      history.push(v);
       if (history.length > MAX_POINTS) history.shift();
     }
     render();
@@ -161,6 +182,7 @@
       alwaysOnTop: $('onTop').checked,
       autostart: $('autostart').checked,
       dark: $('dark').checked,
+      cpuMaxW: +$('cpuMax').value,
       lang: settings ? settings.lang : ''
     };
   }
@@ -174,6 +196,7 @@
     $('onTop').checked = s.alwaysOnTop;
     $('autostart').checked = s.autostart;
     $('dark').checked = s.dark;
+    $('cpuMax').value = s.cpuMaxW;
     document.body.classList.toggle('dark', !!s.dark);
   }
   async function saveForm() { settings = await window.paker.setSettings(readForm()); fillForm(settings); }
@@ -272,7 +295,7 @@
     $('logo').src = 'frames/f' + lf + '.png';
   }, 700);
 
-  ['alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
+  ['cpuMax', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
   $('openLog').addEventListener('click', () => window.paker.showLog());
   window.addEventListener('resize', () => R && window.paker.getHealth().then(renderHealth));
 
