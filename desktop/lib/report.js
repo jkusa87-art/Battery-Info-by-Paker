@@ -23,10 +23,10 @@ function build(format, batteries, lang, when = new Date()) {
     return `<!DOCTYPE html>
 <html lang="${lang}" dir="${RTL.includes(lang) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(t('report'))}</title>
 <style>body{font:14px "Segoe UI",sans-serif;margin:32px;color:#263238}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;margin-top:14px;min-width:460px}th,td{border-bottom:1px solid #ddd;padding:4px 12px;text-align:start}th{font-weight:500;color:#607d8b}</style></head>
-<body><h1>${esc(t('report'))}</h1><div>Battery Info by Paker · ${esc(date)}</div>${tables}</body></html>
+<body><h1>${esc(t('report'))}</h1><div>Battery &amp; Power Info by Paker · ${esc(date)}</div>${tables}</body></html>
 `;
   }
-  return ['Battery Info by Paker', `${t('report')} – ${date}`, '']
+  return ['Battery & Power Info by Paker', `${t('report')} – ${date}`, '']
     .concat(blocks.flatMap((b) => [...(b.title ? [b.title] : []), ...b.list.map(([k, v]) => `${k}: ${v}`), '']))
     .join('\r\n');
 }

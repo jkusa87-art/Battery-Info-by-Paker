@@ -203,6 +203,8 @@ if (process.platform === 'win32') {
   const energy = require('../lib/pcpower').ENERGY_SCRIPT;
   const eout = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(energy, 'utf16le').toString('base64')], { encoding: 'utf8' });
   assert.ok(Array.isArray(JSON.parse(eout.trim())));
+  const boot = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(require('../lib/boottime').SCRIPT, 'utf16le').toString('base64')], { encoding: 'utf8' });
+  assert.ok(!boot.trim() || Number(boot.trim()) > 0);
 }
 
 // --- nazwa systemu z Windows ---
@@ -229,7 +231,7 @@ assert.strictEqual(m.systemModel, 'HP ENVY');
 
   const report = require('../lib/report');
   const b = normalizeWindows({ win32: [{ Name: '<x>' }], status: { Voltage: 14744, RemainingCapacity: 9265 } });
-  for (const code of Object.keys(DICT)) assert.ok(report.build('txt', [b], code).includes('Battery Info by Paker'), code);
+  for (const code of Object.keys(DICT)) assert.ok(report.build('txt', [b], code).includes('Battery & Power Info by Paker'), code);
   assert.ok(report.build('html', [b], 'pl').includes('&lt;x&gt;'));
   assert.ok(report.build('csv', [b], 'en').includes('"9,265 mWh · ≈628 mAh"'));
   assert.deepStrictEqual(report.parseArgs(['app.exe', '/sHtml', 'a.html']), { format: 'html', file: 'a.html' });
@@ -251,10 +253,42 @@ const sanitize = require('../lib/store').sanitizeSettings;
 
   const { translator } = require('../lib/i18n');
   const rows = require('../renderer/rows').create(translator('pl'), 'pl')
-    .rows({ pc: { totalW: 30, cpuW: 20, gpuW: 10, loadPct: 5, estimated: true, energyWh: 1.5 } });
+    .rows({ pc: { totalW: 30, cpuW: 20, gpuW: 10, loadPct: 5, estimated: true } });
   assert.strictEqual(rows[0][2], '≈30,0 W (szacunek)');
   assert.strictEqual(sanitize({ cpuMaxW: 9999 }).cpuMaxW, 500);
   assert.strictEqual(sanitize(null).cpuMaxW, 65);
+}
+
+// --- zużycie i koszt ---
+{
+  const { createUsage } = require('../lib/usage');
+  const u = createUsage(null);
+  const t0 = new Date(2026, 11, 16, 12, 0, 0).getTime(), boot = t0 - 3600000;
+  for (let i = 0; i <= 360; i++) u.add(100, t0 + i * 10000, boot + (i % 2) * 500); // 1 h po 100 W
+  u.add(100, t0 + 2 * 3600000, boot); // przerwa nie jest doliczana
+  let s = u.summary(t0 + 2 * 3600000);
+  assert.ok(Math.abs(s.boot.wh - 100) < 1e-6 && Math.abs(s.today.wh - 100) < 1e-6);
+  assert.strictEqual(Math.round(s.boot.sec), 3600);
+  // nowy start komputera zeruje „od włączenia”, reszta zostaje; po 40 dniach wypada z 30 dni
+  const later = t0 + 40 * 86400000;
+  const u2 = createUsage(JSON.parse(JSON.stringify(u.data())));
+  u2.add(50, later, later - 1000);
+  s = u2.summary(later);
+  assert.strictEqual(s.boot.wh, 0);
+  assert.strictEqual(s.d30.wh, 0);
+  assert.ok(Math.abs(s.all.wh - 100) < 1e-6);
+
+  const ser = u.summary(t0 + 2 * 3600000).series;
+  assert.deepStrictEqual([ser.hours.length, ser.days.length, ser.months.length], [24, 30, 12]);
+  for (const list of [ser.hours, ser.days, ser.months]) assert.ok(Math.abs(list.reduce((a, p) => a + p.wh, 0) - 100) < 1e-6);
+  assert.ok(Math.abs(ser.days[29].wh - 100) < 1e-6);
+
+  const { translator } = require('../lib/i18n');
+  const R = require('../renderer/rows').create(translator('pl'), 'pl');
+  const row = R.usageRows({ ...u.summary(t0), price: 1.1, currency: 'zł' })[0];
+  assert.deepStrictEqual(row.slice(1), ['Od włączenia', '0,100 kWh', '0,11 zł', '1 h 0 min']);
+  const set = require('../lib/store').sanitizeSettings({ price: '0,95', restW: -5, currency: ' EUR ' });
+  assert.deepStrictEqual([set.price, set.restW, set.currency], [0.95, 0, 'EUR']);
 }
 
 console.log('Wszystkie testy przeszły.');

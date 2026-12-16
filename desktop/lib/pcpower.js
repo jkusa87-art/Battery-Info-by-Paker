@@ -81,10 +81,10 @@ function cpuTimes() {
 const estimateCpuW = (loadPct, maxW) => maxW * (0.15 + 0.85 * Math.max(0, Math.min(100, loadPct)) / 100);
 
 function createPcMeter() {
-  let prevCpu = cpuTimes(), prevRapl = null, prevAt = null, energyWh = 0;
-  let nvidia = true, nvidiaMisses = 0;
+  let prevCpu = cpuTimes(), prevRapl = null, prevAt = null;
+  let nvidia = true, nvidiaMisses = 0, sensorMisses = 0;
 
-  async function read(cpuMaxW, now = Date.now()) {
+  async function read(cpuMaxW, extraW = 0, now = Date.now()) {
     const cur = cpuTimes();
     const total = cur.total - prevCpu.total;
     const loadPct = total > 0 ? Math.round(100 * (1 - (cur.idle - prevCpu.idle) / total)) : 0;
@@ -93,9 +93,11 @@ function createPcMeter() {
     let cpuW = null, gpuW = null, gpuName = null;
     const gpuJob = nvidia ? run('nvidia-smi', ['--query-gpu=name,power.draw', '--format=csv,noheader,nounits']) : Promise.resolve('');
 
-    if (process.platform === 'win32') {
+    // po 3 nieudanych próbach nie uruchamiamy już co chwilę PowerShella
+    if (process.platform === 'win32' && sensorMisses < 3) {
       const enc = Buffer.from(ENERGY_SCRIPT, 'utf16le').toString('base64');
       cpuW = parseEnergyMeter(await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc]));
+      sensorMisses = cpuW == null ? sensorMisses + 1 : 0;
     } else if (process.platform === 'linux') {
       const rapl = readRapl();
       if (prevRapl && now > prevAt) {
@@ -113,12 +115,10 @@ function createPcMeter() {
 
     const estimated = cpuW == null;
     if (estimated) cpuW = estimateCpuW(loadPct, cpuMaxW);
-    const totalW = cpuW + (gpuW || 0);
-    // przerwy (uśpienie) nie są doliczane do zużycia
-    if (prevAt != null && now - prevAt < 30000) energyWh += (totalW * (now - prevAt)) / 3600000;
+    const totalW = cpuW + (gpuW || 0) + (extraW || 0);
     prevAt = now;
 
-    return { totalW, cpuW, gpuW, gpuName, loadPct, estimated, energyWh };
+    return { totalW, cpuW, gpuW, gpuName, loadPct, estimated };
   }
 
   return { read };
