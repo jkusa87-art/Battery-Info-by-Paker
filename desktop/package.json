@@ -4,7 +4,7 @@
   "version": "0.4.2",
   "description": "Battery Info by Paker – zbada każdą baterię",
   "author": "jkusa87-art",
-  "license": "MIT",
+  "license": "GPL-3.0",
   "main": "main.js",
   "homepage": "https://jkusa87-art.github.io/",
   "scripts": {
