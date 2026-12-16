@@ -10,7 +10,7 @@ const { createSessionTracker } = require('./lib/sessions');
 const { createAlerts } = require('./lib/alerts');
 const { createStore, recordHealth } = require('./lib/store');
 const logger = require('./lib/logger');
-const { createPcMeter } = require('./lib/pcpower');
+const { createPcMeter, learnRest } = require('./lib/pcpower');
 const { createUsage } = require('./lib/usage');
 const { bootTime } = require('./lib/boottime');
 
@@ -29,7 +29,8 @@ let lang = 'en', t = i18n.translator('en');
 const tracker = createSessionTracker();
 const alerts = createAlerts();
 const pcMeter = createPcMeter();
-let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false, chips = null, chipsAt = 0;
+let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false, chips = null, chipsAt = 0, laptopRest = null;
+const REST_DEFAULT_W = 8; // dopóki laptop nie popracował na baterii z otwartym programem
 
 const withUsage = (m, s, u) => { m.usage = { ...u.summary(Date.now()), price: s.price, currency: s.currency }; return m; };
 
@@ -126,11 +127,19 @@ async function pollOnce() {
       withUsage(list[0], settings, usage);
       if (Date.now() - lastUsageSave >= 60000) { lastUsageSave = Date.now(); store.saveUsage(usage.data()); }
     }
-    // laptop na zasilaczu: Windows nie podaje poboru całości, więc pokazujemy sam procesor i grafikę.
+    // laptop: gdzie płynie prąd. Procesor i grafika z czujnika albo szacunku, reszta zmierzona na baterii.
     // Tylko przy widocznym oknie i co 10 s, żeby sam pomiar nie zużywał prądu.
-    if (!pcMode && list[0].acOnline === true && win && win.isVisible() && !win.isMinimized()) {
-      if (!chips || Date.now() - chipsAt >= 10000) { chipsAt = Date.now(); chips = await pcMeter.read(settings.cpuMaxBatW, 0); }
-      list[0].chips = chips;
+    const b = list[0];
+    if (!pcMode && b.acOnline != null && win && win.isVisible() && !win.isMinimized()) {
+      if (!chips || chips.acOnline !== b.acOnline || Date.now() - chipsAt >= 10000) {
+        chipsAt = Date.now();
+        chips = { ...(await pcMeter.read(settings.cpuMaxBatW, 0)), acOnline: b.acOnline };
+        if (b.acOnline === false && b.state === 'discharging') {
+          const next = learnRest(laptopRest, Math.abs(b.powerW || 0), chips.cpuW + (chips.gpuW || 0));
+          if (next !== laptopRest) { laptopRest = next; store.saveLaptop({ restW: next }); }
+        }
+      }
+      b.chips = { ...chips, restW: laptopRest == null ? REST_DEFAULT_W : laptopRest };
     } else chips = null;
     // wyższe okno, żeby tabela zużycia i wykres mieściły się bez przewijania
     if (pcMode && win && !grown) {
@@ -202,6 +211,7 @@ async function runCli(cli) {
       await meter.read(...args);
       await new Promise((r) => setTimeout(r, 1000)); // obciążenie i energia liczone z dwóch próbek
       list[0][desktop ? 'pc' : 'chips'] = await meter.read(...args);
+      if (!desktop) list[0].chips.restW = createStore(app.getPath('userData')).loadLaptop().restW ?? REST_DEFAULT_W;
       if (desktop) withUsage(list[0], saved, createUsage(createStore(app.getPath('userData')).loadUsage()));
     }
     fs.writeFileSync(path.resolve(cli.file), report.build(cli.format, list, i18n.pickLang(saved.lang, app.getLocale())), 'utf8');
@@ -224,6 +234,7 @@ else {
     health = store.loadHealth();
     const savedUsage = store.loadUsage();
     usage = createUsage(savedUsage);
+    laptopRest = store.loadLaptop().restW ?? null;
     applyLanguage();
     applyAutostart();
     createTray();

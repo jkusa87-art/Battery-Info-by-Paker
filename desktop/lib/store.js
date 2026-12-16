@@ -69,6 +69,8 @@ function createStore(dir) {
     saveSessions: (a) => writeJson(f('sessions.json'), a.slice(-100)),
     loadHealth: () => readJson(f('health.json'), []),
     saveHealth: (a) => writeJson(f('health.json'), a.slice(-730)),
+    loadLaptop: () => readJson(f('laptop.json'), {}),
+    saveLaptop: (v) => writeJson(f('laptop.json'), v),
     loadUsage: () => readJson(f('usage.json'), null),
     saveUsage: (u) => writeJson(f('usage.json'), u)
   };
