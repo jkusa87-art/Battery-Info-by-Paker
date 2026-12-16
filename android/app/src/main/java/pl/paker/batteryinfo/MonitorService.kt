@@ -45,7 +45,7 @@ class MonitorService : Service() {
             createChannels()
             val n = Notification.Builder(this, "monitor")
                 .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
-                .setContentTitle("Battery Info by Paker")
+                .setContentTitle("Battery & Power Info by Paker")
                 .setContentText(I18n.t(this, "monitor"))
                 .setOngoing(true)
                 .setContentIntent(openApp())

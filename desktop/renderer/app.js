@@ -31,10 +31,10 @@
   }
 
   // Dwie kolumny jak w BatteryInfoView: po lewej to, co się zmienia, po prawej dane baterii
-  const LEFT = ['pcpower', 'cpu', 'gpu', 'cpuload', 'used', 'status', 'charger', 'level', 'power', 'voltage', 'energy', 'full', 'design', 'health', 'wear', 'tleft', 'tfull', 'tcharge'];
+  const LEFT = ['pcpower', 'cpu', 'gpu', 'cpuload', 'status', 'charger', 'level', 'power', 'voltage', 'energy', 'full', 'design', 'health', 'wear', 'tleft', 'tfull', 'tcharge'];
 
   function renderGrid(d) {
-    const all = R.rows(d);
+    const all = R.rows(d).filter(([k]) => !k.startsWith('u_')); // zużycie ma osobną tabelę
     const grid = $('grid');
     grid.textContent = '';
     for (const list of [all.filter(([k]) => LEFT.includes(k)), all.filter(([k]) => !LEFT.includes(k))]) {
@@ -52,6 +52,45 @@
       }
       grid.append(col);
     }
+  }
+
+  function renderUsage(d) {
+    $('usage').hidden = !d.usage;
+    for (const el of document.querySelectorAll('.pcset')) el.hidden = !d.pc;
+    const body = $('usageBody');
+    body.textContent = '';
+    for (const [, ...cells] of R.usageRows(d.usage)) {
+      const tr = document.createElement('tr');
+      for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
+      body.append(tr);
+    }
+    renderBars(d.usage);
+  }
+
+  // Wykres słupkowy zużycia; po najechaniu na słupek: okres, kWh i koszt
+  let range = 'hours';
+  function renderBars(u) {
+    if (!u) return;
+    const fmt = { hours: { hour: '2-digit', minute: '2-digit' }, days: { day: '2-digit', month: '2-digit' }, months: { month: '2-digit', year: 'numeric' } }[range];
+    const label = (p) => new Date(p.t).toLocaleString(R.locale, fmt);
+    const kwh = (wh) => `${nf(wh / 1000, 3)} kWh · ${nf((wh / 1000) * u.price, 2)} ${u.currency}`;
+    const data = u.series[range];
+    const top = Math.max(0, ...data.map((p) => p.wh));
+    const box = $('bars');
+    box.textContent = '';
+    for (const p of data) {
+      const col = document.createElement('div');
+      col.title = `${label(p)}: ${kwh(p.wh)}`;
+      const bar = document.createElement('i');
+      bar.style.height = top ? `${(p.wh / top) * 100}%` : '0';
+      col.append(bar);
+      box.append(col);
+    }
+    $('chartMax').textContent = `${t('max')}: ${kwh(top)}`;
+    $('ax0').textContent = label(data[0]);
+    $('ax1').textContent = label(data[Math.floor(data.length / 2)]);
+    $('ax2').textContent = label(data[data.length - 1]);
+    for (const b of document.querySelectorAll('.seg button')) b.classList.toggle('on', b.dataset.range === range);
   }
 
   // Zakładki przy dwóch bateriach
@@ -145,6 +184,7 @@
     renderTabs();
     renderFlow(d);
     renderGrid(d);
+    renderUsage(d);
     drawGraph();
   }
 
@@ -165,7 +205,7 @@
 
   function report() {
     if (!last) return '';
-    const lines = ['Battery Info by Paker', new Date().toLocaleString(R.locale), ''];
+    const lines = ['Battery & Power Info by Paker', new Date().toLocaleString(R.locale), ''];
     for (const [, k, v] of R.rows(last)) lines.push(`${k}: ${v || t('nodata')}`);
     if (last.currentMa != null) lines.splice(3, 0, `${t('current')}: ${nf(last.currentMa)} mA`);
     return lines.join('\n');
@@ -183,6 +223,9 @@
       autostart: $('autostart').checked,
       dark: $('dark').checked,
       cpuMaxW: +$('cpuMax').value,
+      restW: +$('restW').value,
+      price: $('price').value,
+      currency: $('currency').value,
       lang: settings ? settings.lang : ''
     };
   }
@@ -197,6 +240,10 @@
     $('autostart').checked = s.autostart;
     $('dark').checked = s.dark;
     $('cpuMax').value = s.cpuMaxW;
+    $('restW').value = s.restW;
+    $('price').value = s.price;
+    $('currency').value = s.currency;
+    $('autostartHome').checked = s.autostart;
     document.body.classList.toggle('dark', !!s.dark);
   }
   async function saveForm() { settings = await window.paker.setSettings(readForm()); fillForm(settings); }
@@ -295,7 +342,9 @@
     $('logo').src = 'frames/f' + lf + '.png';
   }, 700);
 
-  ['cpuMax', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
+  ['cpuMax', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
+  for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => { range = b.dataset.range; render(); });
+  $('autostartHome').addEventListener('change', () => { $('autostart').checked = $('autostartHome').checked; saveForm(); });
   $('openLog').addEventListener('click', () => window.paker.showLog());
   window.addEventListener('resize', () => R && window.paker.getHealth().then(renderHealth));
 
