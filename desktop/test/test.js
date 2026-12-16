@@ -200,6 +200,9 @@ if (process.platform === 'win32') {
   const enc = Buffer.from(IOCTL_SCRIPT, 'utf16le').toString('base64');
   const out = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { encoding: 'utf8' });
   assert.ok(Array.isArray(JSON.parse(out.trim())));
+  const energy = require('../lib/pcpower').ENERGY_SCRIPT;
+  const eout = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(energy, 'utf16le').toString('base64')], { encoding: 'utf8' });
+  assert.ok(Array.isArray(JSON.parse(eout.trim())));
 }
 
 // --- nazwa systemu z Windows ---
