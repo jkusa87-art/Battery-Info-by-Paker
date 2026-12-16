@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, shell, Notification, Tray, Menu, nativeImage, dialog, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Notification, screen, Tray, Menu, nativeImage, dialog, powerMonitor } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { getBatteries } = require('./lib/battery');
@@ -11,6 +11,11 @@ const { createAlerts } = require('./lib/alerts');
 const { createStore, recordHealth } = require('./lib/store');
 const logger = require('./lib/logger');
 const { createPcMeter } = require('./lib/pcpower');
+const { createUsage } = require('./lib/usage');
+const { bootTime } = require('./lib/boottime');
+
+// Nazwa programu się zmieniła, ale ustawienia i historia zostają w tym samym folderze
+app.setPath('userData', path.join(app.getPath('appData'), 'Battery Info by Paker'));
 
 const SITE = 'https://jkusa87-art.github.io/';
 const POLL_MS = 3000;
@@ -24,6 +29,9 @@ let lang = 'en', t = i18n.translator('en');
 const tracker = createSessionTracker();
 const alerts = createAlerts();
 const pcMeter = createPcMeter();
+let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false;
+
+const withUsage = (m, s, u) => { m.usage = { ...u.summary(Date.now()), price: s.price, currency: s.currency }; return m; };
 
 function applyLanguage() {
   lang = i18n.pickLang(settings && settings.lang, app.getLocale());
@@ -41,14 +49,17 @@ function buildTrayMenu() {
 }
 
 function applyAutostart() {
-  if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!settings.autostart });
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  // wpisy autostartu spod dawnej nazwy
+  for (const name of ['electron.app.Battery Info by Paker', 'pl.paker.batteryinfo']) app.setLoginItemSettings({ openAtLogin: false, name });
+  app.setLoginItemSettings({ openAtLogin: !!settings.autostart, name: 'PakerBatteryInfo', args: ['--hidden'] });
 }
 
-function createWindow() {
+function createWindow(show = true) {
   win = new BrowserWindow({
     width: 720, height: 600, useContentSize: true, minWidth: 600, minHeight: 440,
-    backgroundColor: '#455a64',
-    title: 'Battery Info by Paker',
+    backgroundColor: '#455a64', show,
+    title: 'Battery & Power Info by Paker',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
@@ -60,7 +71,9 @@ function createWindow() {
     if (url.startsWith('https://')) shell.openExternal(url); // baner (adres z naszej listy banerów)
     return { action: 'deny' };
   });
-  win.on('closed', () => { win = null; });
+  // komputer bez baterii: zamknięcie okna chowa je do zasobnika, żeby zużycie liczyło się dalej
+  win.on('close', (e) => { if (pcMode && tray && !quitting) { e.preventDefault(); win.hide(); } });
+  win.on('closed', () => { win = null; grown = false; });
 }
 
 function showWindow() {
@@ -73,7 +86,7 @@ function createTray() {
   try {
     const img = nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 16, height: 16 });
     tray = new Tray(img);
-    tray.setToolTip('Battery Info by Paker');
+    tray.setToolTip('Battery & Power Info by Paker');
     tray.on('click', showWindow);
     buildTrayMenu();
   } catch { tray = null; }
@@ -81,7 +94,7 @@ function createTray() {
 
 function updateTray(m) {
   if (!tray) return;
-  const parts = ['Battery Info by Paker'];
+  const parts = ['Battery & Power Info by Paker'];
   if (m.present) {
     parts.push(`${m.level != null ? m.level + '%' : '—'} · ${t({ charging: 'charging', discharging: 'discharging', full: 'charged', ac: 'notcharging' }[m.state] || 'unknown')}`);
     if (m.currentMa != null) parts.push(`${m.currentMa > 0 ? '+' : ''}${Math.round(m.currentMa).toLocaleString('pl-PL')} mA`);
@@ -96,10 +109,30 @@ function notify(a) {
 
 async function pollOnce() {
   try {
-    const list = await getBatteries();
+    // bez baterii nie ma po co pytać o nią co 3 sekundy
+    let list;
+    if (noBattery && Date.now() - lastBatteryAt < 60000) list = [{ ...noBattery, time: Date.now() }];
+    else {
+      list = await getBatteries();
+      lastBatteryAt = Date.now();
+      noBattery = list[0].present ? null : { ...list[0] };
+    }
     list.forEach((b, i) => (estimators[i] || (estimators[i] = createEstimator())).apply(b));
-    // komputer bez baterii: zamiast prądu baterii pokazujemy pobór mocy
-    if (!list[0].present) list[0].pc = await pcMeter.read(settings.cpuMaxW);
+    pcMode = !list[0].present;
+    // komputer bez baterii: zamiast prądu baterii pokazujemy pobór mocy, zużycie i koszt
+    if (pcMode) {
+      list[0].pc = await pcMeter.read(settings.cpuMaxW, settings.restW);
+      usage.add(list[0].pc.totalW, Date.now(), bootAt);
+      withUsage(list[0], settings, usage);
+      if (Date.now() - lastUsageSave >= 60000) { lastUsageSave = Date.now(); store.saveUsage(usage.data()); }
+    }
+    // wyższe okno, żeby tabela zużycia i wykres mieściły się bez przewijania
+    if (pcMode && win && !grown) {
+      grown = true;
+      const [w, h] = win.getContentSize();
+      const room = screen.getDisplayMatching(win.getBounds()).workAreaSize.height - 40;
+      if (h < 780) { win.setContentSize(w, Math.min(780, room)); win.center(); }
+    }
     latest = { ok: true, data: list };
     const m = list[0]; // sesje, alarmy, dziennik i historia dotyczą pierwszej baterii
 
@@ -115,7 +148,8 @@ async function pollOnce() {
   } catch (e) {
     latest = { ok: false, error: String((e && e.message) || e) };
   }
-  setTimeout(pollOnce, POLL_MS);
+  // schowane okno: mierzymy rzadziej, żeby sam program nie zużywał prądu
+  setTimeout(pollOnce, pcMode && !(win && win.isVisible()) ? 10000 : POLL_MS);
 }
 
 ipcMain.handle('battery:get', () => latest);
@@ -157,9 +191,10 @@ async function runCli(cli) {
     const list = await getBatteries();
     if (!list[0].present) {
       const meter = createPcMeter();
-      await meter.read(saved.cpuMaxW);
+      await meter.read(saved.cpuMaxW, saved.restW);
       await new Promise((r) => setTimeout(r, 1000)); // obciążenie i energia liczone z dwóch próbek
-      list[0].pc = await meter.read(saved.cpuMaxW);
+      list[0].pc = await meter.read(saved.cpuMaxW, saved.restW);
+      withUsage(list[0], saved, createUsage(createStore(app.getPath('userData')).loadUsage()));
     }
     fs.writeFileSync(path.resolve(cli.file), report.build(cli.format, list, i18n.pickLang(saved.lang, app.getLocale())), 'utf8');
     app.exit(0);
@@ -179,10 +214,14 @@ else {
     settings = store.loadSettings();
     sessions = store.loadSessions();
     health = store.loadHealth();
+    const savedUsage = store.loadUsage();
+    usage = createUsage(savedUsage);
     applyLanguage();
     applyAutostart();
-    createWindow();
     createTray();
+    // start razem z Windows na komputerze bez baterii: od razu w zasobniku
+    pcMode = !!savedUsage;
+    createWindow(!(process.argv.includes('--hidden') && pcMode && tray));
     // wpis w dzienniku przy uśpieniu i wybudzeniu – widać, ile bateria traci we śnie
     for (const ev of ['suspend', 'resume']) {
       powerMonitor.on(ev, async () => {
@@ -193,8 +232,9 @@ else {
         } catch { /* ignoruj */ }
       });
     }
-    pollOnce();
+    bootTime().then((t) => { bootAt = t; pollOnce(); });
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
+  app.on('before-quit', () => { quitting = true; if (usage && usage.data().since) store.saveUsage(usage.data()); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

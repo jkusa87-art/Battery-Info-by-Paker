@@ -10,7 +10,10 @@ const DEFAULT_SETTINGS = {
   lang: '', // puste = język systemu
   dark: false,
   autostart: false,
-  cpuMaxW: 65 // do szacunku poboru, gdy brak czujnika (komputer bez baterii)
+  cpuMaxW: 65, // do szacunku poboru, gdy brak czujnika (komputer bez baterii)
+  restW: 0,    // reszta zestawu doliczana do poboru (płyta, dyski, monitor)
+  price: 1.1,  // cena 1 kWh
+  currency: 'zł'
 };
 
 function readJson(file, fallback) {
@@ -46,6 +49,10 @@ function sanitizeSettings(input) {
   s.dark = !!i.dark;
   s.autostart = !!i.autostart;
   s.cpuMaxW = i.cpuMaxW == null ? 65 : clampInt(i.cpuMaxW, 5, 500, 65);
+  s.restW = clampInt(i.restW == null ? 0 : i.restW, 0, 2000, 0);
+  const price = Number(String(i.price == null ? 1.1 : i.price).replace(',', '.'));
+  s.price = isFinite(price) && price >= 0 ? Math.min(price, 1000) : 1.1;
+  s.currency = typeof i.currency === 'string' && i.currency.trim() ? i.currency.trim().slice(0, 6) : 'zł';
   return s;
 }
 
@@ -59,7 +66,9 @@ function createStore(dir) {
     loadSessions: () => readJson(f('sessions.json'), []),
     saveSessions: (a) => writeJson(f('sessions.json'), a.slice(-100)),
     loadHealth: () => readJson(f('health.json'), []),
-    saveHealth: (a) => writeJson(f('health.json'), a.slice(-730))
+    saveHealth: (a) => writeJson(f('health.json'), a.slice(-730)),
+    loadUsage: () => readJson(f('usage.json'), null),
+    saveUsage: (u) => writeJson(f('usage.json'), u)
   };
 }
 
