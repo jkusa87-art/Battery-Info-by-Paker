@@ -29,7 +29,7 @@ let lang = 'en', t = i18n.translator('en');
 const tracker = createSessionTracker();
 const alerts = createAlerts();
 const pcMeter = createPcMeter();
-let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false;
+let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false, chips = null, chipsAt = 0;
 
 const withUsage = (m, s, u) => { m.usage = { ...u.summary(Date.now()), price: s.price, currency: s.currency }; return m; };
 
@@ -126,6 +126,12 @@ async function pollOnce() {
       withUsage(list[0], settings, usage);
       if (Date.now() - lastUsageSave >= 60000) { lastUsageSave = Date.now(); store.saveUsage(usage.data()); }
     }
+    // laptop na zasilaczu: Windows nie podaje poboru całości, więc pokazujemy sam procesor i grafikę.
+    // Tylko przy widocznym oknie i co 10 s, żeby sam pomiar nie zużywał prądu.
+    if (!pcMode && list[0].acOnline === true && win && win.isVisible() && !win.isMinimized()) {
+      if (!chips || Date.now() - chipsAt >= 10000) { chipsAt = Date.now(); chips = await pcMeter.read(settings.cpuMaxBatW, 0); }
+      list[0].chips = chips;
+    } else chips = null;
     // wyższe okno, żeby tabela zużycia i wykres mieściły się bez przewijania
     if (pcMode && win && !grown) {
       grown = true;
@@ -189,12 +195,14 @@ async function runCli(cli) {
     await app.whenReady();
     const saved = createStore(app.getPath('userData')).loadSettings();
     const list = await getBatteries();
-    if (!list[0].present) {
+    const desktop = !list[0].present;
+    if (desktop || list[0].acOnline === true) {
       const meter = createPcMeter();
-      await meter.read(saved.cpuMaxW, saved.restW);
+      const args = desktop ? [saved.cpuMaxW, saved.restW] : [saved.cpuMaxBatW, 0];
+      await meter.read(...args);
       await new Promise((r) => setTimeout(r, 1000)); // obciążenie i energia liczone z dwóch próbek
-      list[0].pc = await meter.read(saved.cpuMaxW, saved.restW);
-      withUsage(list[0], saved, createUsage(createStore(app.getPath('userData')).loadUsage()));
+      list[0][desktop ? 'pc' : 'chips'] = await meter.read(...args);
+      if (desktop) withUsage(list[0], saved, createUsage(createStore(app.getPath('userData')).loadUsage()));
     }
     fs.writeFileSync(path.resolve(cli.file), report.build(cli.format, list, i18n.pickLang(saved.lang, app.getLocale())), 'utf8');
     app.exit(0);
