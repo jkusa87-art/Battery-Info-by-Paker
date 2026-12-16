@@ -143,7 +143,7 @@ class MainActivity : Activity() {
         }
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleCol.addView(TextView(this).apply {
-            text = "Battery Info by Paker"
+            text = "Battery & Power Info by Paker"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             typeface = Typeface.DEFAULT_BOLD
@@ -511,7 +511,7 @@ class MainActivity : Activity() {
 
     private fun reportText(): String? {
         val d = last ?: return null
-        val sb = StringBuilder("Battery Info by Paker\n")
+        val sb = StringBuilder("Battery & Power Info by Paker\n")
         sb.append(t("report")).append(" – ")
             .append(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, loc).format(Date())).append("\n\n")
         for (r in rows) sb.append(label(r.key)).append(": ").append(r.fn(d) ?: t("nodata")).append('\n')

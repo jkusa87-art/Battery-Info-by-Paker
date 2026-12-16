@@ -42,7 +42,7 @@ object PakerAds {
         Item("pdf-editor", "PDF Editor by Paker", "przerobi każdy PDF", "reworks every PDF"),
         Item("qr", "QR by Paker", "zeskanuje i zrobi każdy kod", "scans and makes every code"),
         Item("wifi-scanner", "WiFi Scanner by Paker", "znajdzie każdą sieć", "finds every network"),
-        Item("battery-info", "Battery Info by Paker", "zbada każdą baterię", "checks every battery"),
+        Item("battery-info", "Battery & Power Info by Paker", "zbada każdą baterię", "checks every battery"),
         Item("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     )
 

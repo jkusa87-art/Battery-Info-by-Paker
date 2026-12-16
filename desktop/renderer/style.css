@@ -87,3 +87,25 @@ body.dark input, body.dark .form select { background: #171c1f; color: var(--ink)
 .params dd { direction: ltr; text-align: right; }
 [dir="rtl"] .params dd { text-align: left; }
 .tbl .empty, #sessions { color: var(--muted); }
+
+.usage { padding: 0 12px 8px; }
+.usage table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.usage caption { text-align: start; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: .4px; padding: 4px 0 2px; }
+.usage td { padding: 2px 0; line-height: 17px; border-bottom: 1px solid #e3e7e9; text-align: end; white-space: nowrap; font-weight: 600; }
+.usage td:first-child { text-align: start; color: var(--muted); font-weight: 400; }
+body.dark .usage td { border-color: #2c363b; }
+.usage .note label { margin-inline-start: 10px; white-space: nowrap; }
+.usage .note input { vertical-align: middle; }
+.form input[type=text] { padding: 3px 6px; font: inherit; }
+
+.chart { margin-top: 6px; }
+.chart-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.seg button { background: transparent; color: var(--muted); padding: 2px 8px; }
+.seg button:hover { background: rgba(96,125,139,.15); }
+.seg button.on { background: var(--teal-dark); color: #fff; }
+.bars { display: flex; align-items: stretch; gap: 2px; height: 90px; direction: ltr; border-bottom: 1px solid #cfd8dc; }
+.bars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+.bars div:hover { background: rgba(96,125,139,.15); }
+.bars i { display: block; background: var(--teal); border-radius: 2px 2px 0 0; }
+.axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); direction: ltr; }
+body.dark .bars { border-color: #2c363b; }
