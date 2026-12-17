@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Battery &amp; Power Info by Paker</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paker-theme.css">
 </head>
 <body>
   <header>
@@ -13,7 +14,7 @@
       <img id="logo" class="logo" src="frames/f0.png" alt="">
       <h1>Battery &amp; Power Info <span>by Paker</span></h1>
     </div>
-    <div class="actions">
+    <div class="actions" data-theme-slot>
       <button id="more" data-t="more"></button>
       <button id="copy" data-t="copy"></button>
       <button id="save" data-t="save"></button>
@@ -121,6 +122,7 @@
     </section>
   </main>
 
+  <script src="paker-theme.js"></script>
   <script src="rows.js"></script>
   <script src="app.js"></script>
   <script src="fit.js"></script>
