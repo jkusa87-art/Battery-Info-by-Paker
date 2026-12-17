@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/test.js",
-    "dist": "electron-builder --win nsis --publish never"
+    "dist": "electron-builder --win dir --publish never"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -28,14 +28,8 @@
     ],
     "win": {
       "executableName": "Battery Info by Paker",
-      "target": "nsis",
+      "target": "dir",
       "icon": "build/icon.png"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "artifactName": "BatteryInfo-Windows.exe",
-      "guid": "PakerBatteryInfo"
     }
   }
 }
