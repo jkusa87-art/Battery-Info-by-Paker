@@ -111,3 +111,4 @@ body.dark input, body.dark select { background: #171c1f; color: var(--ink); bord
 .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); direction: ltr; }
 body.dark .bars { border-color: #2c363b; }
 .opts label > span:last-child { white-space: nowrap; }
+html.paker-has-lang select#lang { display: inline-block !important; }
