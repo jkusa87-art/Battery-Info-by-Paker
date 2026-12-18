@@ -129,7 +129,9 @@
 "prog": "Program",
 "balarms": "Battery alarms",
 "cost": "Cost",
-"name": "English"
+"name": "English",
+"webnote": "The browser only reports the level, charging state and estimated time. Current (mA), voltage, health and cycles are in the app for Windows and Android.",
+"webnobat": "This browser does not share battery data. Open the page in Chrome or Edge, or install the app."
 },
 "pl": {
 "tag": "zbada każdą baterię",
@@ -261,7 +263,9 @@
 "prog": "Program",
 "balarms": "Alarmy baterii",
 "cost": "Koszt",
-"name": "Polski"
+"name": "Polski",
+"webnote": "Przeglądarka podaje tylko poziom, stan ładowania i szacowany czas. Prąd (mA), napięcie, zdrowie i cykle pokazuje aplikacja na Windows i Androida.",
+"webnobat": "Ta przeglądarka nie udostępnia danych baterii. Otwórz stronę w Chrome lub Edge albo zainstaluj aplikację."
 },
 "cs": {
 "tag": "prověří každou baterii",
@@ -393,7 +397,9 @@
 "prog": "Program",
 "balarms": "Alarmy baterie",
 "cost": "Cena",
-"name": "Čeština"
+"name": "Čeština",
+"webnote": "Prohlížeč hlásí jen úroveň, stav nabíjení a odhadovaný čas. Proud (mA), napětí, stav a cykly ukáže aplikace pro Windows a Android.",
+"webnobat": "Tento prohlížeč nesdílí údaje o baterii. Otevřete stránku v Chrome nebo Edge, nebo nainstalujte aplikaci."
 },
 "de": {
 "tag": "prüft jeden Akku",
@@ -525,7 +531,9 @@
 "prog": "Programm",
 "balarms": "Akku-Alarme",
 "cost": "Kosten",
-"name": "Deutsch"
+"name": "Deutsch",
+"webnote": "Der Browser meldet nur Ladestand, Ladezustand und geschätzte Zeit. Strom (mA), Spannung, Zustand und Zyklen zeigt die App für Windows und Android.",
+"webnobat": "Dieser Browser gibt keine Akkudaten frei. Öffnen Sie die Seite in Chrome oder Edge oder installieren Sie die App."
 },
 "es": {
 "tag": "examina cualquier batería",
@@ -657,7 +665,9 @@
 "prog": "Programa",
 "balarms": "Alarmas de batería",
 "cost": "Coste",
-"name": "Español"
+"name": "Español",
+"webnote": "El navegador solo indica el nivel, el estado de carga y el tiempo estimado. La corriente (mA), el voltaje, la salud y los ciclos están en la app para Windows y Android.",
+"webnobat": "Este navegador no comparte datos de la batería. Abre la página en Chrome o Edge, o instala la app."
 },
 "fr": {
 "tag": "analyse toutes les batteries",
@@ -789,7 +799,9 @@
 "prog": "Programme",
 "balarms": "Alarmes de batterie",
 "cost": "Coût",
-"name": "Français"
+"name": "Français",
+"webnote": "Le navigateur indique seulement le niveau, l’état de charge et le temps estimé. Courant (mA), tension, santé et cycles sont dans l’application Windows et Android.",
+"webnobat": "Ce navigateur ne partage pas les données de batterie. Ouvrez la page dans Chrome ou Edge, ou installez l’application."
 },
 "it": {
 "tag": "esamina ogni batteria",
@@ -921,7 +933,9 @@
 "prog": "Programma",
 "balarms": "Allarmi batteria",
 "cost": "Costo",
-"name": "Italiano"
+"name": "Italiano",
+"webnote": "Il browser fornisce solo livello, stato di carica e tempo stimato. Corrente (mA), tensione, salute e cicli sono nell’app per Windows e Android.",
+"webnobat": "Questo browser non condivide i dati della batteria. Apri la pagina in Chrome o Edge oppure installa l’app."
 },
 "nl": {
 "tag": "test elke accu",
@@ -1053,7 +1067,9 @@
 "prog": "Programma",
 "balarms": "Accu-alarmen",
 "cost": "Kosten",
-"name": "Nederlands"
+"name": "Nederlands",
+"webnote": "De browser geeft alleen niveau, laadstatus en geschatte tijd. Stroom (mA), spanning, conditie en cycli staan in de app voor Windows en Android.",
+"webnobat": "Deze browser deelt geen accugegevens. Open de pagina in Chrome of Edge, of installeer de app."
 },
 "pt": {
 "tag": "examina qualquer bateria",
@@ -1185,7 +1201,9 @@
 "prog": "Programa",
 "balarms": "Alarmes da bateria",
 "cost": "Custo",
-"name": "Português"
+"name": "Português",
+"webnote": "O navegador só informa o nível, o estado de carga e o tempo estimado. Corrente (mA), tensão, saúde e ciclos estão no app para Windows e Android.",
+"webnobat": "Este navegador não partilha dados da bateria. Abra a página no Chrome ou Edge, ou instale o app."
 },
 "ru": {
 "tag": "проверит любую батарею",
@@ -1317,7 +1335,9 @@
 "prog": "Программа",
 "balarms": "Оповещения о батарее",
 "cost": "Стоимость",
-"name": "Русский"
+"name": "Русский",
+"webnote": "Браузер сообщает только уровень, состояние зарядки и оценку времени. Ток (мА), напряжение, состояние и циклы — в приложении для Windows и Android.",
+"webnobat": "Этот браузер не передаёт данные батареи. Откройте страницу в Chrome или Edge либо установите приложение."
 },
 "sk": {
 "tag": "preverí každú batériu",
@@ -1449,7 +1469,9 @@
 "prog": "Program",
 "balarms": "Alarmy batérie",
 "cost": "Cena",
-"name": "Slovenčina"
+"name": "Slovenčina",
+"webnote": "Prehliadač hlási len úroveň, stav nabíjania a odhadovaný čas. Prúd (mA), napätie, stav a cykly ukáže aplikácia pre Windows a Android.",
+"webnobat": "Tento prehliadač nezdieľa údaje o batérii. Otvorte stránku v Chrome alebo Edge, alebo nainštalujte aplikáciu."
 },
 "tr": {
 "tag": "her pili inceler",
@@ -1581,7 +1603,9 @@
 "prog": "Program",
 "balarms": "Pil uyarıları",
 "cost": "Maliyet",
-"name": "Türkçe"
+"name": "Türkçe",
+"webnote": "Tarayıcı yalnızca seviyeyi, şarj durumunu ve tahmini süreyi bildirir. Akım (mA), voltaj, sağlık ve döngüler Windows ve Android uygulamasında.",
+"webnobat": "Bu tarayıcı pil verilerini paylaşmıyor. Sayfayı Chrome veya Edge’de açın ya da uygulamayı yükleyin."
 },
 "uk": {
 "tag": "перевірить будь-яку батарею",
@@ -1713,7 +1737,9 @@
 "prog": "Програма",
 "balarms": "Сповіщення про батарею",
 "cost": "Вартість",
-"name": "Українська"
+"name": "Українська",
+"webnote": "Браузер повідомляє лише рівень, стан заряджання й орієнтовний час. Струм (мА), напруга, стан і цикли — у застосунку для Windows і Android.",
+"webnobat": "Цей браузер не надає даних батареї. Відкрийте сторінку в Chrome або Edge чи встановіть застосунок."
 },
 "zh": {
 "tag": "检测各种电池",
@@ -1845,7 +1871,9 @@
 "prog": "程序",
 "balarms": "电池提醒",
 "cost": "费用",
-"name": "简体中文"
+"name": "简体中文",
+"webnote": "浏览器只提供电量、充电状态和预计时间。电流 (mA)、电压、健康度和循环次数请使用 Windows 和 Android 应用。",
+"webnobat": "此浏览器不提供电池数据。请在 Chrome 或 Edge 中打开本页，或安装应用。"
 },
 "ar": {
 "tag": "يفحص كل بطارية",
@@ -1977,7 +2005,9 @@
 "prog": "البرنامج",
 "balarms": "تنبيهات البطارية",
 "cost": "التكلفة",
-"name": "العربية"
+"name": "العربية",
+"webnote": "يعرض المتصفح المستوى وحالة الشحن والوقت المقدّر فقط. التيار (mA) والجهد والصحة والدورات في تطبيق Windows وAndroid.",
+"webnobat": "هذا المتصفح لا يشارك بيانات البطارية. افتح الصفحة في Chrome أو Edge أو ثبّت التطبيق."
 },
 "be": {
 "tag": "праверыць любую батарэю",
@@ -2109,7 +2139,9 @@
 "prog": "Праграма",
 "balarms": "Апавяшчэнні пра батарэю",
 "cost": "Кошт",
-"name": "Беларуская"
+"name": "Беларуская",
+"webnote": "Браўзер паведамляе толькі ўзровень, стан зарадкі і арыенцірны час. Ток (мА), напружанне, стан і цыклы — у праграме для Windows і Android.",
+"webnobat": "Гэты браўзер не дае даных батарэі. Адкрыйце старонку ў Chrome або Edge ці ўсталюйце праграму."
 },
 "bg": {
 "tag": "проверява всяка батерия",
@@ -2241,7 +2273,9 @@
 "prog": "Програма",
 "balarms": "Аларми за батерията",
 "cost": "Цена",
-"name": "Български"
+"name": "Български",
+"webnote": "Браузърът показва само ниво, състояние на зареждане и прогнозно време. Ток (mA), напрежение, състояние и цикли има в приложението за Windows и Android.",
+"webnobat": "Този браузър не споделя данни за батерията. Отворете страницата в Chrome или Edge или инсталирайте приложението."
 },
 "el": {
 "tag": "ελέγχει κάθε μπαταρία",
@@ -2373,7 +2407,9 @@
 "prog": "Πρόγραμμα",
 "balarms": "Ειδοποιήσεις μπαταρίας",
 "cost": "Κόστος",
-"name": "Ελληνικά"
+"name": "Ελληνικά",
+"webnote": "Το πρόγραμμα περιήγησης δίνει μόνο στάθμη, κατάσταση φόρτισης και εκτιμώμενο χρόνο. Ρεύμα (mA), τάση, υγεία και κύκλοι υπάρχουν στην εφαρμογή για Windows και Android.",
+"webnobat": "Αυτό το πρόγραμμα περιήγησης δεν δίνει δεδομένα μπαταρίας. Ανοίξτε τη σελίδα σε Chrome ή Edge ή εγκαταστήστε την εφαρμογή."
 },
 "fa": {
 "tag": "هر باتری را بررسی می‌کند",
@@ -2505,7 +2541,9 @@
 "prog": "برنامه",
 "balarms": "هشدارهای باتری",
 "cost": "هزینه",
-"name": "فارسی"
+"name": "فارسی",
+"webnote": "مرورگر فقط سطح، وضعیت شارژ و زمان تخمینی را نشان می‌دهد. جریان (mA)، ولتاژ، سلامت و چرخه‌ها در برنامهٔ Windows و Android است.",
+"webnobat": "این مرورگر داده‌های باتری را ارائه نمی‌کند. صفحه را در Chrome یا Edge باز کنید یا برنامه را نصب کنید."
 },
 "hr": {
 "tag": "provjerava svaku bateriju",
@@ -2637,7 +2675,9 @@
 "prog": "Program",
 "balarms": "Alarmi baterije",
 "cost": "Trošak",
-"name": "Hrvatski"
+"name": "Hrvatski",
+"webnote": "Preglednik javlja samo razinu, stanje punjenja i procijenjeno vrijeme. Struja (mA), napon, stanje i ciklusi su u aplikaciji za Windows i Android.",
+"webnobat": "Ovaj preglednik ne dijeli podatke o bateriji. Otvorite stranicu u Chromeu ili Edgeu ili instalirajte aplikaciju."
 },
 "hu": {
 "tag": "minden akkumulátort megvizsgál",
@@ -2769,7 +2809,9 @@
 "prog": "Program",
 "balarms": "Akkumulátor-riasztások",
 "cost": "Költség",
-"name": "Magyar"
+"name": "Magyar",
+"webnote": "A böngésző csak a szintet, a töltés állapotát és a becsült időt adja meg. Áram (mA), feszültség, állapot és ciklusok a Windows- és Android-alkalmazásban.",
+"webnobat": "Ez a böngésző nem ad akkumulátoradatokat. Nyissa meg az oldalt Chrome-ban vagy Edge-ben, vagy telepítse az alkalmazást."
 },
 "id": {
 "tag": "memeriksa semua baterai",
@@ -2901,7 +2943,9 @@
 "prog": "Program",
 "balarms": "Alarm baterai",
 "cost": "Biaya",
-"name": "Bahasa Indonesia"
+"name": "Bahasa Indonesia",
+"webnote": "Browser hanya memberi level, status pengisian, dan perkiraan waktu. Arus (mA), tegangan, kesehatan, dan siklus ada di aplikasi Windows dan Android.",
+"webnobat": "Browser ini tidak membagikan data baterai. Buka halaman di Chrome atau Edge, atau pasang aplikasinya."
 },
 "ja": {
 "tag": "あらゆるバッテリーを診断",
@@ -3033,7 +3077,9 @@
 "prog": "プログラム",
 "balarms": "バッテリー通知",
 "cost": "料金",
-"name": "日本語"
+"name": "日本語",
+"webnote": "ブラウザーが提供するのは残量、充電状態、推定時間だけです。電流 (mA)、電圧、健康度、サイクル数は Windows・Android アプリで確認できます。",
+"webnobat": "このブラウザーはバッテリー情報を提供しません。Chrome か Edge で開くか、アプリをインストールしてください。"
 },
 "ko": {
 "tag": "모든 배터리를 검사",
@@ -3165,7 +3211,9 @@
 "prog": "프로그램",
 "balarms": "배터리 알림",
 "cost": "요금",
-"name": "한국어"
+"name": "한국어",
+"webnote": "브라우저는 잔량, 충전 상태, 예상 시간만 제공합니다. 전류(mA), 전압, 상태, 사이클은 Windows·Android 앱에서 볼 수 있습니다.",
+"webnobat": "이 브라우저는 배터리 정보를 제공하지 않습니다. Chrome이나 Edge에서 열거나 앱을 설치하세요."
 },
 "ro": {
 "tag": "verifică orice baterie",
@@ -3297,7 +3345,9 @@
 "prog": "Program",
 "balarms": "Alarme baterie",
 "cost": "Cost",
-"name": "Română"
+"name": "Română",
+"webnote": "Browserul raportează doar nivelul, starea de încărcare și timpul estimat. Curentul (mA), tensiunea, starea și ciclurile sunt în aplicația pentru Windows și Android.",
+"webnobat": "Acest browser nu oferă date despre baterie. Deschideți pagina în Chrome sau Edge ori instalați aplicația."
 },
 "sl": {
 "tag": "preveri vsako baterijo",
@@ -3429,7 +3479,9 @@
 "prog": "Program",
 "balarms": "Opozorila baterije",
 "cost": "Strošek",
-"name": "Slovenščina"
+"name": "Slovenščina",
+"webnote": "Brskalnik sporoča le raven, stanje polnjenja in ocenjeni čas. Tok (mA), napetost, stanje in cikli so v aplikaciji za Windows in Android.",
+"webnobat": "Ta brskalnik ne deli podatkov o bateriji. Odprite stran v Chromu ali Edgeu ali namestite aplikacijo."
 },
 "sv": {
 "tag": "kontrollerar alla batterier",
@@ -3561,7 +3613,9 @@
 "prog": "Program",
 "balarms": "Batterilarm",
 "cost": "Kostnad",
-"name": "Svenska"
+"name": "Svenska",
+"webnote": "Webbläsaren visar bara nivå, laddningsstatus och beräknad tid. Ström (mA), spänning, hälsa och cykler finns i appen för Windows och Android.",
+"webnobat": "Den här webbläsaren delar inte batteridata. Öppna sidan i Chrome eller Edge, eller installera appen."
 },
 "th": {
 "tag": "ตรวจสอบได้ทุกแบตเตอรี่",
@@ -3693,7 +3747,9 @@
 "prog": "โปรแกรม",
 "balarms": "การแจ้งเตือนแบตเตอรี่",
 "cost": "ค่าใช้จ่าย",
-"name": "ไทย"
+"name": "ไทย",
+"webnote": "เบราว์เซอร์แสดงเพียงระดับแบตเตอรี่ สถานะการชาร์จ และเวลาโดยประมาณ กระแส (mA) แรงดัน สุขภาพ และรอบการชาร์จ ดูได้ในแอป Windows และ Android",
+"webnobat": "เบราว์เซอร์นี้ไม่ให้ข้อมูลแบตเตอรี่ เปิดหน้าใน Chrome หรือ Edge หรือติดตั้งแอป"
 },
 "vi": {
 "tag": "kiểm tra mọi loại pin",
@@ -3825,7 +3881,9 @@
 "prog": "Chương trình",
 "balarms": "Cảnh báo pin",
 "cost": "Chi phí",
-"name": "Tiếng Việt"
+"name": "Tiếng Việt",
+"webnote": "Trình duyệt chỉ cho biết mức pin, trạng thái sạc và thời gian ước tính. Dòng điện (mA), điện áp, độ chai và số chu kỳ có trong ứng dụng Windows và Android.",
+"webnobat": "Trình duyệt này không cung cấp dữ liệu pin. Hãy mở trang trong Chrome hoặc Edge, hoặc cài ứng dụng."
 },
 "zh-TW": {
 "tag": "檢測各種電池",
@@ -3957,7 +4015,9 @@
 "prog": "程式",
 "balarms": "電池提醒",
 "cost": "費用",
-"name": "繁體中文"
+"name": "繁體中文",
+"webnote": "瀏覽器只提供電量、充電狀態和預估時間。電流 (mA)、電壓、健康度和循環次數請使用 Windows 和 Android 應用程式。",
+"webnobat": "此瀏覽器不提供電池資料。請在 Chrome 或 Edge 中開啟本頁，或安裝應用程式。"
 },
 "ca": {
 "tag": "examina qualsevol bateria",
@@ -4089,6 +4149,8 @@
 "prog": "Programa",
 "balarms": "Alarmes de bateria",
 "cost": "Cost",
-"name": "Valencià"
+"name": "Valencià",
+"webnote": "El navegador només indica el nivell, l’estat de càrrega i el temps estimat. El corrent (mA), la tensió, la salut i els cicles són a l’aplicació per a Windows i Android.",
+"webnobat": "Aquest navegador no comparteix dades de la bateria. Obriu la pàgina a Chrome o Edge, o instal·leu l’aplicació."
 }
 }
