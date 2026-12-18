@@ -3,6 +3,10 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def appVersion = System.getenv('APP_VERSION') ?: '0.6.10'
+def vp = appVersion.tokenize('.').collect { it.toInteger() }
+def appVersionCode = vp[0] * 10000 + (vp.size() > 1 ? vp[1] : 0) * 100 + (vp.size() > 2 ? vp[2] : 0)
+
 android {
     namespace 'pl.paker.batteryinfo'
     compileSdk 35
@@ -11,8 +15,8 @@ android {
         applicationId 'pl.paker.batteryinfo'
         minSdk 26
         targetSdk 35
-        versionCode 16
-        versionName '0.6.4'
+        versionCode appVersionCode
+        versionName appVersion
     }
 
     // wspólny plik tłumaczeń z wersją na komputer
