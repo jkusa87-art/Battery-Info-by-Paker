@@ -1,0 +1,5 @@
+/* Wersja online: bez elementów, które działają tylko w programie */
+html.web #more, html.web .minmax, html.web #powBox, html.web #usage { display: none !important; }
+.webnote { margin: 10px 16px; padding: 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.4;
+  background: rgba(0, 191, 165, .10); color: inherit; border: 1px solid rgba(0, 191, 165, .35); }
+html.web #grid dl > div:has(> dd.na) { display: none; }

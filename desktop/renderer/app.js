@@ -184,9 +184,12 @@
     msg.hidden = d.present || !!pc;
     if (!d.present) msg.textContent = t('nobattery');
     $('state').textContent = pc ? t('pcpower') + (pc.estimated ? ` (${t('estimate')})` : '') : R.stateText(d);
+    // wersja online nie zna prądu – na środku pokazuje poziom baterii
+    const web = d.web && d.present;
     $('cur').textContent = pc ? `${pc.estimated ? '≈' : ''}${nf(pc.totalW, 1)}`
+      : web ? nf(d.level)
       : d.currentMa == null ? '—' : `${d.currentMa < 0 ? '−' : ''}${nf(Math.abs(d.currentMa))}`;
-    $('curUnit').textContent = pc ? 'W' : 'mA';
+    $('curUnit').textContent = pc ? 'W' : web ? '%' : 'mA';
     for (const el of document.querySelectorAll('.minmax .u')) el.textContent = pc ? 'W' : 'mA';
     $('powBox').hidden = !!pc;
     $('graphTitle').textContent = t(pc ? 'powergraph' : 'graph');
