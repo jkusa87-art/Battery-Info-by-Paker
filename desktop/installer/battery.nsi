@@ -236,6 +236,22 @@ Section "Program" SecMain
   ; zamknij działającą wersję (aktualizacja)
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   Sleep 400
+  ; stara wersja (do 0.6.3) była instalowana tylko dla użytkownika – jej wpis w HKCU
+  ; przesłaniał nową wersję w Menedżerze („instalator nie zmienił wersji”); usuń ją po cichu
+  ReadRegStr $1 HKCU "${UNINSTKEY}" "InstallLocation"
+  ReadRegStr $2 HKCU "${UNINSTKEY}" "QuietUninstallString"
+  ${If} $2 != ""
+    ExecWait '$2' $3
+  ${EndIf}
+  DeleteRegKey HKCU "${UNINSTKEY}"
+  ${If} $1 != ""
+  ${AndIf} ${FileExists} "$1\Battery Info by Paker.exe"
+    RMDir /r "$1"
+  ${EndIf}
+  SetShellVarContext current
+  Delete "$SMPROGRAMS\Battery & Power Info by Paker.lnk"
+  Delete "$DESKTOP\Battery & Power Info by Paker.lnk"
+  SetShellVarContext all
   ; folder instalacji zawsze kończy się na „Battery Info by Paker” – odinstalowanie nie usunie cudzych plików
   ${GetFileName} "$INSTDIR" $0
   ${If} $0 != "Battery Info by Paker"
