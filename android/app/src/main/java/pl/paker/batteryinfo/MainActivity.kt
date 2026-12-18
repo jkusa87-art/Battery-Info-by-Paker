@@ -26,8 +26,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
-import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -269,27 +267,17 @@ class MainActivity : Activity() {
 
         addSettings(content)
 
+        // raport: trzy równe, zaokrąglone przyciski w jednym rzędzie
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(18), 0, 0)
+            setPadding(0, dp(14), 0, 0)
         }
-        val copy = Button(this).apply {
-            text = t("copy")
-            setOnClickListener { copyReport() }
-        }
-        val www = Button(this).apply {
-            text = t("website")
-            setOnClickListener {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site)))
-            }
-        }
-        buttons.addView(copy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(www, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.addView(pill(t("copy"), true) { copyReport() }, rowLp(0))
+        buttons.addView(pill(t("save"), true) { saveReport() }, rowLp(dp(8)))
+        buttons.addView(pill(t("website"), false) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site)))
+        }, rowLp(dp(8)))
         content.addView(buttons)
-        content.addView(Button(this).apply {
-            text = t("save")
-            setOnClickListener { saveReport() }
-        })
 
         root.addView(PakerAds.view(this, "battery-info"))
 
@@ -325,102 +313,201 @@ class MainActivity : Activity() {
         ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
+    private val ink = Color.parseColor("#263238")
+    private val inkSoft = Color.parseColor("#607D8B")
+
+    private fun rounded(fill: Int, stroke: Int = 0, r: Int = 12): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(r).toFloat()
+            setColor(fill)
+            if (stroke != 0) setStroke(dp(1), stroke)
+        }
+
+    private fun rowLp(start: Int) = LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = start }
+
+    /** Zaokrąglony przycisk: wypełniony (turkus) albo obrysowany. */
+    private fun pill(label: String, filled: Boolean, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        gravity = Gravity.CENTER
+        maxLines = 2
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(6), 0, dp(6), 0)
+        setTextColor(if (filled) Color.WHITE else tealDark)
+        val shape = if (filled) rounded(tealDark, r = 24) else rounded(Color.WHITE, tealDark, 24)
+        background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(Color.parseColor("#3300BFA5")), shape, null
+        )
+        isClickable = true
+        setOnClickListener { onClick() }
+    }
+
     private fun numField(value: Int, onChange: (Int) -> Unit): EditText = EditText(this).apply {
         inputType = InputType.TYPE_CLASS_NUMBER
         setText(value.toString())
         setSingleLine()
-        gravity = Gravity.END
-        minWidth = dp(70)
+        gravity = Gravity.CENTER
+        setTextColor(ink)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        typeface = Typeface.DEFAULT_BOLD
+        background = rounded(Color.parseColor("#ECEFF1"), r = 10)
+        setPadding(dp(8), dp(6), dp(8), dp(6))
+        minWidth = dp(64)
+        filters = arrayOf(android.text.InputFilter.LengthFilter(3))
         addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
-                s?.toString()?.toIntOrNull()?.let(onChange)
+                s?.toString()?.toIntOrNull()?.takeIf { it in 1..100 }?.let(onChange)
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
     }
 
-    private fun labeled(text: String, field: View): LinearLayout = LinearLayout(this).apply {
+    /** Wiersz: tekst po lewej, kontrolka po prawej (ciemny tekst na białym – czytelny w każdym motywie telefonu). */
+    private fun line(text: String, field: View, sub: Boolean = false): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(Color.WHITE)
-        setPadding(dp(12), dp(4), dp(12), dp(4))
+        minimumHeight = dp(52)
+        setPadding(dp(if (sub) 28 else 14), dp(4), dp(14), dp(4))
         addView(TextView(this@MainActivity).apply {
             this.text = text
-            setTextColor(Color.parseColor("#455A64"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            setTextColor(if (sub) inkSoft else ink)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (sub) 14f else 15f)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(10) })
         addView(field)
     }
 
+    private fun toggle(on: Boolean, onChange: (Boolean) -> Unit): android.widget.Switch = android.widget.Switch(this).apply {
+        isChecked = on
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        thumbTintList = android.content.res.ColorStateList(states, intArrayOf(teal, Color.parseColor("#FAFAFA")))
+        trackTintList = android.content.res.ColorStateList(states, intArrayOf(Color.parseColor("#8000BFA5"), Color.parseColor("#B0BEC5")))
+        setOnCheckedChangeListener { _, v -> onChange(v) }
+    }
+
+    private fun divider(): View = View(this).apply { setBackgroundColor(Color.parseColor("#ECEFF1")) }
+
+    private fun dim(views: List<View>, on: Boolean) = views.forEach { it.alpha = if (on) 1f else 0.4f; setEnabledDeep(it, on) }
+
+    private fun setEnabledDeep(v: View, on: Boolean) {
+        v.isEnabled = on
+        if (v is ViewGroup) for (i in 0 until v.childCount) setEnabledDeep(v.getChildAt(i), on)
+    }
+
+    /** Alarmy i dziennik: zwijana karta, domyślnie zwinięta – na telefonie nie zajmuje miejsca, gdy niepotrzebna. */
     private fun addSettings(content: LinearLayout) {
-        content.addView(TextView(this).apply {
-            text = t("alarms").uppercase(loc)
-            setTextColor(Color.WHITE)
-            setBackgroundColor(tealDark)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setPadding(dp(12), dp(5), dp(12), dp(5))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.WHITE, Color.parseColor("#E0E0E0"))
+            clipToOutline = true
+        }
+        content.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(14)
         })
 
-        content.addView(CheckBox(this).apply {
-            text = t("notif")
-            isChecked = prefs.alertsEnabled
-            setBackgroundColor(Color.WHITE)
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            setOnCheckedChangeListener { _, on ->
-                prefs.alertsEnabled = on
-                if (on) askNotifications()
-                applyMonitor()
-            }
-        })
-        content.addView(labeled("${t("fromcharge")} (%)", numField(prefs.highPct) { prefs.highPct = it }))
-        content.addView(labeled("${t("fromdis")} (%)", numField(prefs.lowPct) { prefs.lowPct = it }))
-
-        content.addView(CheckBox(this).apply {
-            text = t("logcsv")
-            isChecked = prefs.logEnabled
-            setBackgroundColor(Color.WHITE)
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            setOnCheckedChangeListener { _, on ->
-                prefs.logEnabled = on
-                if (on) askNotifications()
-                applyMonitor()
-            }
-        })
-        val intervalBtn = Button(this).apply {
-            text = intervalLabel(prefs.logIntervalSec)
-            setOnClickListener {
-                val idx = intervals.indexOf(prefs.logIntervalSec)
-                prefs.logIntervalSec = intervals[(idx + 1) % intervals.size]
-                text = intervalLabel(prefs.logIntervalSec)
-            }
+        val summary = TextView(this).apply {
+            setTextColor(tealDark)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = Typeface.DEFAULT_BOLD
         }
-        content.addView(labeled(t("every"), intervalBtn))
+        val chevron = TextView(this).apply {
+            text = "▾"
+            setTextColor(inkSoft)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setPadding(dp(10), 0, 0, 0)
+        }
+        val headRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(52)
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            addView(TextView(this@MainActivity).apply {
+                text = "🔔  " + t("alarms")
+                setTextColor(ink)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                typeface = Typeface.DEFAULT_BOLD
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(summary)
+            addView(chevron)
+        }
+        card.addView(headRow)
 
-        val logButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        logButtons.addView(Button(this).apply {
-            text = t("copylog")
-            setOnClickListener {
-                val log = LogStore.readTail(this@MainActivity)
-                if (log == null) {
-                    Toast.makeText(this@MainActivity, t("logempty"), Toast.LENGTH_SHORT).show()
-                } else {
-                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("battery-log", log))
-                    Toast.makeText(this@MainActivity, t("logcopied"), Toast.LENGTH_SHORT).show()
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+        card.addView(body)
+
+        fun refreshSummary() {
+            val parts = ArrayList<String>()
+            if (prefs.alertsEnabled) parts.add("${prefs.highPct}% · ${prefs.lowPct}%")
+            if (prefs.logEnabled) parts.add("CSV")
+            summary.text = parts.joinToString("  ·  ")
+        }
+        refreshSummary()
+        headRow.setOnClickListener {
+            val open = body.visibility != View.VISIBLE
+            body.visibility = if (open) View.VISIBLE else View.GONE
+            chevron.text = if (open) "▴" else "▾"
+        }
+
+        // powiadomienia o poziomie baterii
+        body.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+        val high = line("${t("fromcharge")} (%)", numField(prefs.highPct) { prefs.highPct = it; refreshSummary() }, sub = true)
+        val low = line("${t("fromdis")} (%)", numField(prefs.lowPct) { prefs.lowPct = it; refreshSummary() }, sub = true)
+        body.addView(line(t("notif"), toggle(prefs.alertsEnabled) { on ->
+            prefs.alertsEnabled = on
+            if (on) askNotifications()
+            applyMonitor()
+            dim(listOf(high, low), on)
+            refreshSummary()
+        }))
+        body.addView(high)
+        body.addView(low)
+        dim(listOf(high, low), prefs.alertsEnabled)
+
+        // dziennik CSV
+        body.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(6) })
+        val intervalChip = pill(intervalLabel(prefs.logIntervalSec) + "  ▾", false) {}.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+        }
+        intervalChip.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(t("every"))
+                .setSingleChoiceItems(intervals.map { intervalLabel(it) }.toTypedArray(), intervals.indexOf(prefs.logIntervalSec)) { d, i ->
+                    prefs.logIntervalSec = intervals[i]
+                    intervalChip.text = intervalLabel(prefs.logIntervalSec) + "  ▾"
+                    d.dismiss()
                 }
+                .show()
+        }
+        val every = line(t("every"), intervalChip, sub = true)
+        val logButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(14), dp(6), dp(14), dp(14))
+        }
+        logButtons.addView(pill(t("copylog"), false) {
+            val log = LogStore.readTail(this@MainActivity)
+            if (log == null) {
+                Toast.makeText(this@MainActivity, t("logempty"), Toast.LENGTH_SHORT).show()
+            } else {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("battery-log", log))
+                Toast.makeText(this@MainActivity, t("logcopied"), Toast.LENGTH_SHORT).show()
             }
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        logButtons.addView(Button(this).apply {
-            text = t("clearlog")
-            setOnClickListener {
-                LogStore.clear(this@MainActivity)
-                Toast.makeText(this@MainActivity, t("logcleared"), Toast.LENGTH_SHORT).show()
-            }
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        content.addView(logButtons)
+        }, rowLp(0))
+        logButtons.addView(pill(t("clearlog"), false) {
+            LogStore.clear(this@MainActivity)
+            Toast.makeText(this@MainActivity, t("logcleared"), Toast.LENGTH_SHORT).show()
+        }, rowLp(dp(8)))
+        body.addView(line(t("logcsv"), toggle(prefs.logEnabled) { on ->
+            prefs.logEnabled = on
+            if (on) askNotifications()
+            applyMonitor()
+            dim(listOf(every), on)
+            refreshSummary()
+        }))
+        body.addView(every)
+        body.addView(logButtons)
+        dim(listOf(every), prefs.logEnabled)
     }
 
     override fun onResume() {
