@@ -6,3 +6,4 @@ android/app/build/
 android/build/
 local.properties
 _site/
+/desktop/installer/uninstall-files.nsh

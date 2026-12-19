@@ -18,8 +18,20 @@ const DEFAULT_SETTINGS = {
 };
 
 function readJson(file, fallback) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+  try {
+    if (fs.statSync(file).size > 8 * 1024 * 1024) return fallback;
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch { return fallback; }
 }
+const validObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const history = (file, limit, predicate) => {
+  const raw = readJson(file, []);
+  // Accept the existing bare arrays and the new versioned format.
+  const entries = Array.isArray(raw) ? raw : raw && raw.version === 1 ? raw.entries : null;
+  return Array.isArray(entries) ? entries.filter(predicate).slice(-limit) : [];
+};
+const sessionValid = x => validObj(x) && typeof x.start === 'string' && Number.isFinite(Date.parse(x.start)) && Number.isFinite(x.minutes) && x.minutes >= 0;
+const healthValid = x => validObj(x) && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Number.isFinite(x.healthPct) && x.healthPct >= 0 && x.healthPct <= 100;
 function writeJson(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + '.tmp';
@@ -65,11 +77,11 @@ function createStore(dir) {
     logFile: f('battery-log.csv'),
     loadSettings: () => sanitizeSettings(readJson(f('settings.json'), {})),
     saveSettings: (s) => { const c = sanitizeSettings(s); writeJson(f('settings.json'), c); return c; },
-    loadSessions: () => readJson(f('sessions.json'), []),
-    saveSessions: (a) => writeJson(f('sessions.json'), a.slice(-100)),
-    loadHealth: () => readJson(f('health.json'), []),
-    saveHealth: (a) => writeJson(f('health.json'), a.slice(-730)),
-    loadLaptop: () => readJson(f('laptop.json'), {}),
+    loadSessions: () => history(f('sessions.json'), 100, sessionValid),
+    saveSessions: (a) => writeJson(f('sessions.json'), { version: 1, entries: a.filter(sessionValid).slice(-100) }),
+    loadHealth: () => history(f('health.json'), 730, healthValid),
+    saveHealth: (a) => writeJson(f('health.json'), { version: 1, entries: a.filter(healthValid).slice(-730) }),
+    loadLaptop: () => { const v = readJson(f('laptop.json'), {}); return validObj(v) ? v : {}; },
     saveLaptop: (v) => writeJson(f('laptop.json'), v),
     loadUsage: () => readJson(f('usage.json'), null),
     saveUsage: (u) => writeJson(f('usage.json'), u)
@@ -78,7 +90,7 @@ function createStore(dir) {
 
 // Jeden wpis zdrowia dziennie (data lokalna)
 function recordHealth(list, m, now) {
-  if (!m.present || m.healthPct == null) return false;
+  if (!m.present || !Number.isFinite(m.healthPct) || m.healthPct < 0 || m.healthPct > 100) return false;
   const d = new Date(now == null ? Date.now() : now);
   const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const last = list[list.length - 1];

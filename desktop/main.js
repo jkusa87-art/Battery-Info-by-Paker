@@ -118,6 +118,7 @@ async function pollOnce() {
       lastBatteryAt = Date.now();
       noBattery = list[0].present ? null : { ...list[0] };
     }
+    estimators.length = Math.min(estimators.length, list.length);
     list.forEach((b, i) => (estimators[i] || (estimators[i] = createEstimator())).apply(b));
     pcMode = !list[0].present;
     // komputer bez baterii: zamiast prądu baterii pokazujemy pobór mocy, zużycie i koszt
@@ -152,15 +153,18 @@ async function pollOnce() {
     const m = list[0]; // sesje, alarmy, dziennik i historia dotyczą pierwszej baterii
 
     const done = tracker.update(m);
-    if (done) { sessions.push(done); store.saveSessions(sessions); }
+    if (done) { sessions.push(done); sessions = sessions.slice(-100); store.saveSessions(sessions); }
     for (const a of alerts.check(m, settings.alerts)) notify(a);
-    if (recordHealth(health, m)) store.saveHealth(health);
+    if (recordHealth(health, m)) { health = health.slice(-730); store.saveHealth(health); }
     if (settings.log.enabled && (m.present || m.pc) && Date.now() - lastLogAt >= settings.log.intervalSec * 1000) {
       lastLogAt = Date.now();
       logger.append(store.logFile, m.present ? m : { ...m, state: 'pc', powerW: -m.pc.totalW });
     }
     updateTray(m);
   } catch (e) {
+    noBattery = null;
+    estimators.forEach(e => e?.reset());
+    tracker.reset();
     latest = { ok: false, error: String((e && e.message) || e) };
   }
   // schowane okno: mierzymy rzadziej, żeby sam program nie zużywał prądu
