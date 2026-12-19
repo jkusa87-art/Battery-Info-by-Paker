@@ -17,14 +17,20 @@ object LogStore {
     private fun f(v: Double?, digits: Int): String =
         if (v == null) "" else String.format(Locale.US, "%.${digits}f", v)
 
+    @Synchronized
     fun append(ctx: Context, d: BatteryData) {
         try {
             val file = file(ctx)
-            if (file.exists() && file.length() > MAX_BYTES) file.renameTo(File(file.parentFile, "battery-log.old.csv"))
+            if (file.exists() && file.length() >= MAX_BYTES) {
+                val old = File(file.parentFile, "battery-log.old.csv")
+                // renameTo can fail on some filesystems when the destination exists.
+                if (old.exists() && !old.delete()) return
+                if (!file.renameTo(old)) return
+            }
             val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
             fmt.timeZone = TimeZone.getTimeZone("UTC")
             val line = listOf(
-                fmt.format(Date()), d.status, d.levelPct.toString(), f(d.currentMa, 0),
+                fmt.format(Date()), d.status, d.levelPct?.toString() ?: "", f(d.currentMa, 0),
                 f(d.powerW, 2), f(d.voltageV, 3), f(d.tempC?.toDouble(), 1)
             ).joinToString(",") + "\n"
             val fresh = !file.exists() || file.length() == 0L
@@ -35,17 +41,25 @@ object LogStore {
     }
 
     /** Ostatnie ~100 KB dziennika (z nagłówkiem), do schowka. */
+    @Synchronized
     fun readTail(ctx: Context): String? = try {
         val file = file(ctx)
         if (!file.exists()) null else {
-            val text = file.readText()
-            if (text.length <= 100_000) text else HEADER + text.substring(text.length - 100_000).substringAfter('\n')
+            java.io.RandomAccessFile(file, "r").use { input ->
+                val from = (input.length() - 100_000).coerceAtLeast(0)
+                input.seek(from)
+                val bytes = ByteArray((input.length() - from).toInt())
+                input.readFully(bytes)
+                val text = bytes.toString(Charsets.UTF_8)
+                if (from == 0L) text else HEADER + text.substringAfter('\n', "")
+            }
         }
     } catch (e: Exception) {
         null
     }
 
+    @Synchronized
     fun clear(ctx: Context) {
-        try { file(ctx).delete() } catch (e: Exception) { /* ignoruj */ }
+        try { val current = file(ctx); current.delete(); File(current.parentFile, "battery-log.old.csv").delete() } catch (e: Exception) { /* ignoruj */ }
     }
 }

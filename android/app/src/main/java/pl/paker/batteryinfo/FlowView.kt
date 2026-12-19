@@ -17,7 +17,7 @@ class FlowView(context: Context) : View(context) {
     private var deviceLabel = ""
     private var batteryLabel = ""
     private var batteryDir = 0 // 1 = do baterii, -1 = z baterii, 0 = bez przepływu
-    private var level = 0
+    private var level: Int? = null
     private var accent = Color.parseColor("#80CBC4")
 
     private val dp = resources.displayMetrics.density
@@ -33,13 +33,13 @@ class FlowView(context: Context) : View(context) {
         textSize = 12f * resources.displayMetrics.scaledDensity
     }
 
-    fun set(plugged: Boolean, batteryDir: Int, level: Int, accent: Int, charger: String, device: String, battery: String) {
+    fun set(plugged: Boolean, batteryDir: Int, level: Int?, accent: Int, charger: String, device: String, battery: String) {
         chargerLabel = charger
         deviceLabel = device
         batteryLabel = battery
         this.plugged = plugged
         this.batteryDir = batteryDir
-        this.level = level.coerceIn(0, 100)
+        this.level = level?.coerceIn(0, 100)
         this.accent = accent
         invalidate()
     }
@@ -76,7 +76,7 @@ class FlowView(context: Context) : View(context) {
 
         // bateria z poziomem
         fill.color = Color.parseColor("#00BFA5")
-        canvas.drawRect(xBat - 17 * dp, cy - 8 * dp, xBat - 17 * dp + 30 * dp * level / 100f, cy + 8 * dp, fill)
+        level?.let { canvas.drawRect(xBat - 17 * dp, cy - 8 * dp, xBat - 17 * dp + 30 * dp * it / 100f, cy + 8 * dp, fill) }
         canvas.drawRoundRect(xBat - 20 * dp, cy - 11 * dp, xBat + 16 * dp, cy + 11 * dp, 3 * dp, 3 * dp, icon)
         canvas.drawLine(xBat + 20 * dp, cy - 5 * dp, xBat + 20 * dp, cy + 5 * dp, icon)
         label(canvas, batteryLabel, xBat, cy, Color.WHITE)

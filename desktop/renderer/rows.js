@@ -51,6 +51,8 @@
     const watts = (x) => (x == null ? null : `${x.est ? '≈' : ''}${nf(x.w, x.w < 1 ? 2 : 1)} W`);
 
     // [klucz, etykieta, wartość]
+    const estimateMinutes = v => v == null ? null : '≈' + minutes(v);
+    const capacity = (d, value) => value == null ? null : (d.capacityEstimated ? '≈' : '') + cap(value, d.voltageV);
     function rows(d) {
       if (d.pc) {
         const p = d.pc;
@@ -82,17 +84,17 @@
         ['power', t('power'), d.powerW == null ? null : `${d.powerW > 0 ? '+' : ''}${nf(d.powerW, 2)} W`],
         ...chips,
         ['voltage', t('voltage'), unit(d.voltageV, 'V', 3)],
-        ['energy', t('energy'), cap(d.remainingMwh, d.voltageV)],
-        ['full', t('full'), cap(d.fullMwh, d.voltageV)],
-        ['design', t('design'), cap(d.designMwh, d.voltageV)],
+        ['energy', t('energy'), capacity(d, d.remainingMwh)],
+        ['full', t('full'), capacity(d, d.fullMwh)],
+        ['design', t('design'), capacity(d, d.designMwh)],
         ['health', t('health'), unit(d.healthPct, '%', 1)],
         ['wear', t('wear'), unit(d.wearPct, '%', 1)],
-        ['tleft', t('tleft'), minutes(d.remainingTimeMin != null ? d.remainingTimeMin : d.runtimeMin)],
-        ['tfull', t('tfull'), minutes(d.fullTimeMin)],
-        ['tcharge', t('tcharge'), minutes(d.chargeRemainingMin)],
+        ['tleft', t('tleft'), estimateMinutes(d.remainingTimeMin != null ? d.remainingTimeMin : d.runtimeMin)],
+        ['tfull', t('tfull'), estimateMinutes(d.fullTimeMin)],
+        ['tcharge', t('tcharge'), estimateMinutes(d.chargeRemainingMin)],
         ['cycles', t('cycles'), d.cycles == null ? null : String(d.cycles)],
         ['tech', t('tech'), d.chemistry],
-        ['tchargetot', t('tchargetot'), minutes(d.chargeTotalMin)],
+        ['tchargetot', t('tchargetot'), estimateMinutes(d.chargeTotalMin)],
         ['low1', `${t('lowlvl')} (1)`, unit(d.lowCapacity1Mwh, 'mWh')],
         ['low2', `${t('lowlvl')} (2)`, unit(d.lowCapacity2Mwh, 'mWh')],
         ['bias', 'Critical Bias', d.criticalBias == null ? null : String(d.criticalBias)],

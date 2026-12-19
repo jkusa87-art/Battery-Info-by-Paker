@@ -323,7 +323,17 @@
   async function tick() {
     try {
       const r = await window.paker.getBattery();
-      if (r.ok) { batteries = r.data; sample(); }
+      if (r.ok) {
+        const previous = batteries[selected]?.batteryId;
+        batteries = r.data;
+        if (previous != null) {
+          const index = batteries.findIndex(b => b.batteryId === previous);
+          if (index >= 0) selected = index;
+          else { selected = 0; resetStats(); }
+        }
+        if (selected >= batteries.length) { selected = 0; resetStats(); }
+        sample();
+      }
       else { $('msg').hidden = false; $('msg').textContent = r.error; }
     } catch (e) {
       $('msg').hidden = false; $('msg').textContent = String(e.message || e);

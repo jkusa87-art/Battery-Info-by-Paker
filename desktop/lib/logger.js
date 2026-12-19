@@ -14,10 +14,16 @@ function toCsvLine(m, when) {
   ].join(',') + '\n';
 }
 
+const MAX_BYTES = 2_000_000;
 function append(file, m, when) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  const line = toCsvLine(m, when);
+  if (fs.existsSync(file) && fs.statSync(file).size + Buffer.byteLength(line) > MAX_BYTES) {
+    const old = file.replace(/\.csv$/i, '') + '.old.csv';
+    fs.renameSync(file, old);
+  }
   const fresh = !fs.existsSync(file) || fs.statSync(file).size === 0;
-  fs.appendFileSync(file, (fresh ? HEADER : '') + toCsvLine(m, when), 'utf8');
+  fs.appendFileSync(file, (fresh ? HEADER : '') + line, 'utf8');
 }
 
 module.exports = { toCsvLine, append, HEADER };
