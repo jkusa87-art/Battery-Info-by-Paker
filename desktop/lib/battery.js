@@ -53,10 +53,44 @@ function parseDate(x) {
   }
   return /[1-9]/.test(t) ? t : null;
 }
-const posOrNull = (x) => (num(x) != null && x > 0 ? x : null);
+// Windows uses ULONG_MAX for an unavailable value; do not report it as a measurement.
+const nonneg = x => num(x) != null && x >= 0 && x < 0xffffffff ? x : null;
+const posOrNull = x => nonneg(x) > 0 ? x : null;
+const percent = x => num(x) != null && x >= 0 && x <= 100 ? x : null;
+const bool = x => typeof x === 'boolean' ? x : null;
+function instanceKey(x) {
+  const value = text(x && (x.InstanceName || x.DevicePath || x.DeviceID));
+  if (!value) return null;
+  return value.toLowerCase().replace(/^\\\\\?\\/, '').replace(/#\{[^}]+\}$/, '').replace(/#/g, '\\').replace(/_\d+$/, '');
+}
+function alignWindows(raw) {
+  const groups = Object.fromEntries(['win32','status','full','static','cycle','ioctl'].map(k => [k, toArray(raw && raw[k]).filter(x => x && typeof x === 'object')]));
+  const anchorGroup = groups.status.length ? 'status' : 'win32';
+  const anchors = groups[anchorGroup].slice().sort((a,b) => (instanceKey(a)||'').localeCompare(instanceKey(b)||''));
+  const multi = Object.values(groups).some(a => a.length > 1);
+  if (!anchors.length) return [{ system: raw && raw.system }];
+  return anchors.map(anchor => {
+    const row = { system: raw && raw.system };
+    const id = instanceKey(anchor);
+    for (const [k, list] of Object.entries(groups)) {
+      if (k === anchorGroup) { row[k] = anchor; continue; }
+      const matches = id ? list.filter(x => instanceKey(x) === id) : [];
+      if (matches.length === 1) row[k] = matches[0];
+      // Legacy single battery readings lacking IDs can still be paired. Never pair by
+      // array position when there is more than one device or conflicting IDs.
+      else if (!multi && list.length === 1 && (!id || !instanceKey(list[0]))) row[k] = list[0];
+    }
+    row.batteryId = id || (multi ? null : 'single');
+    return row;
+  });
+}
 
 // ---- Windows: normalizacja surowych danych WMI -------------------------------
 function normalizeWindows(raw, index = 0) {
+  return normalizeWindowsRow(alignWindows(raw)[index] || {});
+}
+function normalizeWindowsRow(raw) {
+  const index = 0;
   const m = emptyModel();
   m.source = 'windows-wmi';
   const w = toArray(raw && raw.win32)[index];
@@ -80,6 +114,7 @@ function normalizeWindows(raw, index = 0) {
   if (!w && !s) return m; // brak baterii (np. komputer stacjonarny)
 
   m.present = true;
+  m.batteryId = raw.batteryId;
   m.name = text(w && w.Name) || text(st && st.DeviceName);
   m.manufacturer = text(st && st.ManufactureName);
   m.serial = text(st && st.SerialNumber);
@@ -90,38 +125,42 @@ function normalizeWindows(raw, index = 0) {
   const wc = num(w && w.Chemistry);
   m.chemistry = chemistryName(st && st.Chemistry) || CHEMISTRY[wc] || null;
   // temperatura ze sterownika jest w dziesiątych częściach kelwina
-  if (st && num(st.Temperature) > 0) m.temperatureC = Math.round(st.Temperature - 2731.5) / 10;
-  m.cycles = c && num(c.CycleCount) != null ? c.CycleCount : num(st && st.CycleCount);
+  if (st && num(st.Temperature) >= 1732 && st.Temperature <= 4232) m.temperatureC = Math.round(st.Temperature - 2731.5) / 10;
+  m.cycles = nonneg(c && c.CycleCount) ?? nonneg(st && st.CycleCount);
 
   m.fullMwh = posOrNull(f && f.FullChargedCapacity) || posOrNull(st && st.FullChargedCapacity);
-  m.designMwh = st && num(st.DesignedCapacity) > 0 ? st.DesignedCapacity : null;
-  m.remainingMwh = s && num(s.RemainingCapacity) != null && s.RemainingCapacity >= 0 ? s.RemainingCapacity : null;
+  m.designMwh = posOrNull(st && st.DesignedCapacity);
+  m.remainingMwh = nonneg(s && s.RemainingCapacity);
+  const relative = st && num(st.Capabilities) != null && (st.Capabilities & 0x40000000) !== 0;
+  if (relative) {
+    // Relative-capacity batteries report dimensionless units, not mWh.
+    m.remainingMwh = m.fullMwh = m.designMwh = m.lowCapacity1Mwh = m.lowCapacity2Mwh = null;
+  }
 
   const mv = s && num(s.Voltage) > 0 && s.Voltage < 100000 ? s.Voltage : null;
   m.voltageV = mv != null ? mv / 1000 : null;
 
-  let rateMw = 0;
-  if (s) {
-    const ch = num(s.ChargeRate) > 0 ? s.ChargeRate : 0;
-    const dis = num(s.DischargeRate) > 0 ? s.DischargeRate : 0;
-    if (s.Charging && ch > 0) rateMw = ch;
-    else if (s.Discharging && dis > 0) rateMw = -dis;
-    else rateMw = ch > 0 ? ch : dis > 0 ? -dis : 0;
+  let rateMw = null;
+  if (s && !relative) {
+    if (s.Charging === true && s.Discharging !== true) rateMw = nonneg(s.ChargeRate);
+    else if (s.Discharging === true && s.Charging !== true) {
+      const rate = nonneg(s.DischargeRate); if (rate != null) rateMw = -rate;
+    } else if (s.Charging === false && s.Discharging === false && s.ChargeRate === 0 && s.DischargeRate === 0) rateMw = 0;
   }
-  m.powerW = s ? rateMw / 1000 : null;
-  m.currentMa = s && mv ? (rateMw * 1000) / mv : null; // mW / V = mA
-
-  m.acOnline = s ? !!s.PowerOnline : null;
-  if (w && num(w.EstimatedChargeRemaining) != null) m.level = Math.min(100, w.EstimatedChargeRemaining);
-  else if (m.remainingMwh != null && m.fullMwh) m.level = Math.min(100, Math.round((m.remainingMwh / m.fullMwh) * 100));
+  m.powerW = rateMw == null ? null : rateMw / 1000;
+  m.currentMa = rateMw != null && mv ? (rateMw * 1000) / mv : null;
+  m.acOnline = bool(s && s.PowerOnline);
+  m.level = percent(w && w.EstimatedChargeRemaining);
+  if (m.level == null && m.remainingMwh != null && m.fullMwh) m.level = percent(Math.round(m.remainingMwh / m.fullMwh * 100));
 
   if (m.fullMwh && m.designMwh) {
     m.healthPct = Math.min(100, (m.fullMwh / m.designMwh) * 100);
     m.wearPct = Math.max(0, 100 - m.healthPct);
   }
 
-  if (s && s.Charging) m.state = 'charging';
-  else if (s && s.Discharging) m.state = 'discharging';
+  if (s && s.Charging === true && s.Discharging !== true) m.state = 'charging';
+  else if (s && s.Discharging === true && s.Charging !== true) m.state = 'discharging';
+  else if (s && s.Charging === true && s.Discharging === true) m.state = 'unknown';
   else if (m.level === 100 || (w && w.BatteryStatus === 3)) m.state = 'full';
   else if (m.acOnline) m.state = 'ac';
   else m.state = 'unknown';
@@ -144,12 +183,12 @@ function readLinux(baseDir, index = 0) {
   const m = emptyModel();
   m.source = 'linux-sysfs';
   let entries = [];
-  try { entries = fs.readdirSync(base); } catch { return m; }
+  try { entries = fs.readdirSync(base); } catch (e) { throw new Error('sysfs: ' + e.code); }
 
   const bats = [];
   for (const e of entries) {
     const type = readFileStr(path.join(base, e, 'type'));
-    if (type === 'Battery' && readFileStr(path.join(base, e, 'scope')) !== 'Device') bats.push(path.join(base, e));
+    if (type === 'Battery' && readFileStr(path.join(base, e, 'scope')) !== 'Device' && readFileNum(path.join(base, e, 'present')) !== 0) bats.push(path.join(base, e));
   }
   const bat = bats.sort()[index];
   m.batteryCount = bats.length;
@@ -164,6 +203,7 @@ function readLinux(baseDir, index = 0) {
 
   m.present = true;
   m.name = path.basename(bat);
+  m.batteryId = m.name;
   m.manufacturer = readFileStr(path.join(bat, 'manufacturer'));
   m.serial = readFileStr(path.join(bat, 'serial_number'));
   m.chemistry = readFileStr(path.join(bat, 'technology'));
@@ -176,17 +216,18 @@ function readLinux(baseDir, index = 0) {
   m.voltageV = vUv != null && vUv > 0 ? vUv / 1e6 : null;
   const vDesignUv = readFileNum(path.join(bat, 'voltage_min_design')) || readFileNum(path.join(bat, 'voltage_max_design'));
 
+  const referenceV = vDesignUv > 0 ? vDesignUv / 1e6 : m.voltageV;
   const toMwh = (energyUwh, chargeUah) => {
-    if (energyUwh != null) return energyUwh / 1000;
-    const v = m.voltageV || (vDesignUv ? vDesignUv / 1e6 : null);
-    return chargeUah != null && v ? (chargeUah / 1000) * v : null;
+    if (energyUwh != null && energyUwh >= 0) return energyUwh / 1000;
+    return chargeUah != null && chargeUah >= 0 && referenceV ? (chargeUah / 1000) * referenceV : null;
   };
+  m.capacityEstimated = readFileNum(path.join(bat, 'energy_full')) == null || readFileNum(path.join(bat, 'energy_full_design')) == null || readFileNum(path.join(bat, 'energy_now')) == null;
   m.fullMwh = toMwh(readFileNum(path.join(bat, 'energy_full')), readFileNum(path.join(bat, 'charge_full')));
   m.designMwh = toMwh(readFileNum(path.join(bat, 'energy_full_design')), readFileNum(path.join(bat, 'charge_full_design')));
   m.remainingMwh = toMwh(readFileNum(path.join(bat, 'energy_now')), readFileNum(path.join(bat, 'charge_now')));
 
-  m.level = readFileNum(path.join(bat, 'capacity'));
-  if (m.level == null && m.remainingMwh != null && m.fullMwh) m.level = Math.round((m.remainingMwh / m.fullMwh) * 100);
+  m.level = percent(readFileNum(path.join(bat, 'capacity')));
+  if (m.level == null && m.remainingMwh != null && m.fullMwh) m.level = percent(Math.round((m.remainingMwh / m.fullMwh) * 100));
   if (m.fullMwh && m.designMwh) {
     m.healthPct = Math.min(100, (m.fullMwh / m.designMwh) * 100);
     m.wearPct = Math.max(0, 100 - m.healthPct);
@@ -204,8 +245,8 @@ function readLinux(baseDir, index = 0) {
   else if (status === 'full') m.state = 'full';
   else if (status === 'not charging') m.state = 'ac';
   const sign = m.state === 'charging' ? 1 : m.state === 'discharging' ? -1 : 0;
-  m.powerW = mw != null ? (sign * mw) / 1000 : null;
-  m.currentMa = mw != null && m.voltageV ? (sign * mw) / m.voltageV : null;
+  m.powerW = mw != null && (sign !== 0 || mw === 0) ? (sign * mw) / 1000 : null;
+  m.currentMa = m.powerW != null && m.voltageV ? m.powerW * 1000 / m.voltageV : null;
 
   if (m.state === 'discharging' && mw && m.remainingMwh) m.runtimeMin = Math.round((m.remainingMwh / mw) * 60);
   return m;
@@ -230,8 +271,7 @@ async function getBatteries() {
 }
 
 function allWindows(raw) {
-  const count = Math.max(1, toArray(raw && raw.status).length, toArray(raw && raw.win32).length);
-  return Array.from({ length: count }, (_, i) => normalizeWindows(raw, i));
+  return alignWindows(raw).map(normalizeWindowsRow);
 }
 
 module.exports = { getBatteries, allWindows, normalizeWindows, readLinux, emptyModel };

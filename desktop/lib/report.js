@@ -4,7 +4,8 @@ const rowsLib = require('../renderer/rows');
 const { translator, RTL } = require('./i18n');
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const csv = (s) => `"${String(s).replace(/"/g, '""')}"`;
+const safeCell = s => /^[\s]*[=+@-]/.test(String(s)) ? "'" + s : s;
+const csv = (s) => `"${String(safeCell(s)).replace(/"/g, '""')}"`;
 
 function build(format, batteries, lang, when = new Date()) {
   const t = translator(lang);

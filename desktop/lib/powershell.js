@@ -1,19 +1,26 @@
 'use strict';
 // Odczyt danych baterii w Windows przez WMI (PowerShell), tak jak robi to BatteryInfoView / BatteryInfo.
 const { execFile } = require('child_process');
+const path = require('path');
 
 const SCRIPT = `
-$ErrorActionPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $o = [ordered]@{}
-$o.win32 = @(Get-CimInstance -ClassName Win32_Battery | Select-Object Name,DeviceID,EstimatedChargeRemaining,EstimatedRunTime,BatteryStatus,Chemistry,DesignVoltage)
-$o.status = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryStatus | Select-Object Voltage,ChargeRate,DischargeRate,RemainingCapacity,PowerOnline,Charging,Discharging,Critical)
-$o.full = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryFullChargedCapacity | Select-Object FullChargedCapacity)
-$o.static = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryStaticData | Select-Object DesignedCapacity,ManufactureName,DeviceName,SerialNumber,Chemistry,UniqueID,CriticalBias,DefaultAlert1,DefaultAlert2,@{n='ManufactureDate';e={ if ($_.ManufactureDate -is [datetime]) { $_.ManufactureDate.ToString('yyyy-MM-dd') } elseif ($_.ManufactureDate) { [string]$_.ManufactureDate } else { $null } }})
-$o.cycle = @(Get-CimInstance -Namespace root\\wmi -ClassName BatteryCycleCount | Select-Object CycleCount)
-$cs = Get-CimInstance -ClassName Win32_ComputerSystem
-$os = Get-CimInstance -ClassName Win32_OperatingSystem
+$errors = @()
+function Read-Class($ns, $class) {
+    try { Get-CimInstance -Namespace $ns -ClassName $class -ErrorAction Stop }
+    catch { $script:errors += $class }
+}
+$o.win32 = @(Read-Class 'root/cimv2' 'Win32_Battery' | Select-Object Name,DeviceID,EstimatedChargeRemaining,EstimatedRunTime,BatteryStatus,Chemistry,DesignVoltage)
+$o.status = @(Read-Class 'root/wmi' 'BatteryStatus' | Select-Object InstanceName,Voltage,ChargeRate,DischargeRate,RemainingCapacity,PowerOnline,Charging,Discharging,Critical)
+$o.full = @(Read-Class 'root/wmi' 'BatteryFullChargedCapacity' | Select-Object InstanceName,FullChargedCapacity)
+$o.static = @(Read-Class 'root/wmi' 'BatteryStaticData' | Select-Object InstanceName,Capabilities,DesignedCapacity,ManufactureName,DeviceName,SerialNumber,Chemistry,UniqueID,CriticalBias,DefaultAlert1,DefaultAlert2,@{n='ManufactureDate';e={ if ($_.ManufactureDate -is [datetime]) { $_.ManufactureDate.ToString('yyyy-MM-dd') } elseif ($_.ManufactureDate) { [string]$_.ManufactureDate } else { $null } }})
+$o.cycle = @(Read-Class 'root/wmi' 'BatteryCycleCount' | Select-Object InstanceName,CycleCount)
+$cs = Read-Class 'root/cimv2' 'Win32_ComputerSystem'
+$os = Read-Class 'root/cimv2' 'Win32_OperatingSystem'
 $o.system = [ordered]@{ Manufacturer = $cs.Manufacturer; Model = $cs.Model; Os = $os.Caption; Build = $os.BuildNumber }
+$o.errors = @($errors)
 $o | ConvertTo-Json -Depth 4 -Compress
 `;
 
@@ -66,8 +73,10 @@ public static class PakerBattery {
         uint tag = BitConverter.ToUInt32(t, 0);
         if (tag == 0) continue;
         var d = new Dictionary<string, object>();
+        d["DevicePath"] = path;
         byte[] i = Query(h, tag, 0, out n);
         if (i != null && n >= 36) {
+          d["Capabilities"] = BitConverter.ToUInt32(i, 0);
           d["Chemistry"] = Encoding.ASCII.GetString(i, 8, 4).TrimEnd('\0').Trim();
           d["DesignedCapacity"] = BitConverter.ToUInt32(i, 12);
           d["FullChargedCapacity"] = BitConverter.ToUInt32(i, 16);
@@ -76,8 +85,7 @@ public static class PakerBattery {
           d["CriticalBias"] = BitConverter.ToUInt32(i, 28);
           d["CycleCount"] = BitConverter.ToUInt32(i, 32);
         }
-        byte[] c = Query(h, tag, 2, out n);
-        if (c != null && n >= 4) d["Temperature"] = BitConverter.ToUInt32(c, 0);
+        // Temperature is dynamic; never cache it as static device information.
         byte[] m = Query(h, tag, 5, out n);
         if (m != null && n >= 4) d["ManufactureDate"] = String.Format("{0:D4}-{1:D2}-{2:D2}", BitConverter.ToUInt16(m, 2), m[1], m[0]);
         d["DeviceName"] = Text(h, tag, 4);
@@ -99,11 +107,11 @@ const encode = (s) => Buffer.from(s, 'utf16le').toString('base64');
 function run(script) {
   return new Promise((resolve, reject) => {
     execFile(
-      'powershell.exe',
+      path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encode(script)],
       { windowsHide: true, timeout: 15000, maxBuffer: 4 * 1024 * 1024 },
       (err, stdout) => {
-        if (err && !stdout) return reject(err);
+        if (err) return reject(err);
         try {
           resolve(JSON.parse(String(stdout).trim()));
         } catch (e) {
@@ -127,6 +135,9 @@ async function readStatic() {
 
 async function readWindowsRaw() {
   const [raw, ioctl] = await Promise.all([run(SCRIPT), readStatic()]);
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.win32) || !Array.isArray(raw.status)) throw new Error('WMI: invalid response');
+  // No battery only if at least Win32 successfully confirmed there is none.
+  if (!raw.win32.length && !raw.status.length && (raw.errors || []).includes('Win32_Battery')) throw new Error('WMI: battery status unavailable');
   raw.ioctl = ioctl;
   return raw;
 }

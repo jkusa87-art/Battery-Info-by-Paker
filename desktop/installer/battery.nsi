@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Battery Info by Paker"
 !define EXE "Battery Info by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.1.0"
+  !define VERSION "0.6.13"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -32,6 +32,9 @@ VIAddVersionKey "CompanyName" "Paker"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
+!include "StrFunc.nsh"
+${StrStr}
+${UnStrStr}
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -233,21 +236,19 @@ FunctionEnd
 Section "Program" SecMain
   SectionIn RO
   SetShellVarContext all
-  ; zamknij działającą wersję (aktualizacja)
-  nsExec::Exec 'taskkill /im "${EXE}" /f'
-  Sleep 400
-  ; stara wersja (do 0.6.3) była instalowana tylko dla użytkownika – jej wpis w HKCU
-  ; przesłaniał nową wersję w Menedżerze („instalator nie zmienił wersji”); usuń ją po cichu
-  ReadRegStr $1 HKCU "${UNINSTKEY}" "InstallLocation"
-  ReadRegStr $2 HKCU "${UNINSTKEY}" "QuietUninstallString"
-  ${If} $2 != ""
-    ExecWait '$2' $3
+  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${EXE}" /FO CSV /NH'
+  Pop $0
+  Pop $1
+  ${StrStr} $2 $1 "${EXE}"
+  ${If} $0 != "0"
+  ${OrIf} $2 != ""
+    IfSilent +2
+    MessageBox MB_ICONSTOP "Close Battery Info (also in the tray) / Zamknij Battery Info (także w zasobniku)."
+    SetErrorLevel 2
+    Quit
   ${EndIf}
-  DeleteRegKey HKCU "${UNINSTKEY}"
-  ${If} $1 != ""
-  ${AndIf} ${FileExists} "$1\Battery Info by Paker.exe"
-    RMDir /r "$1"
-  ${EndIf}
+  ; Nigdy nie wykonuj polecenia HKCU jako administrator i nie kasuj ścieżki z HKCU.
+  ; Stare pliki wersji użytkownika pozostają do ręcznego odinstalowania.
   SetShellVarContext current
   Delete "$SMPROGRAMS\Battery & Power Info by Paker.lnk"
   Delete "$DESKTOP\Battery & Power Info by Paker.lnk"
@@ -268,6 +269,7 @@ Section "Program" SecMain
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}" "" "$INSTDIR\${EXE}"
   CreateShortCut "$SMPROGRAMS\Battery Info by Paker.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0 SW_SHOWNORMAL "" "$(M_SHORTCUT)"
 
+  DeleteRegKey HKCU "${UNINSTKEY}"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
@@ -309,19 +311,24 @@ FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext all
-  nsExec::Exec 'taskkill /im "${EXE}" /f'
-  Sleep 300
+  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${EXE}" /FO CSV /NH'
+  Pop $0
+  Pop $1
+  ${UnStrStr} $2 $1 "${EXE}"
+  ${If} $0 != "0"
+  ${OrIf} $2 != ""
+    IfSilent +2
+    MessageBox MB_ICONSTOP "Close Battery Info (also in the tray) / Zamknij Battery Info (także w zasobniku)."
+    SetErrorLevel 2
+    Quit
+  ${EndIf}
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\BatteryInfo"
   Delete "$SMPROGRAMS\Battery Info by Paker.lnk"
-  ${un.GetFileName} "$INSTDIR" $0
-  ${If} $0 == "Battery Info by Paker"
-    RMDir /r "$INSTDIR"
-  ${Else}
-    Delete "$INSTDIR\${EXE}"
-    Delete "$INSTDIR\Odinstaluj.exe"
-    RMDir "$INSTDIR"
-  ${EndIf}
+  !include "uninstall-files.nsh"
+  Delete "$INSTDIR\license.txt"
+  Delete "$INSTDIR\Odinstaluj.exe"
+  RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINSTKEY}"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd

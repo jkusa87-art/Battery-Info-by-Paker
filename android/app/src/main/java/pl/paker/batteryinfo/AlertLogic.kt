@@ -13,6 +13,7 @@ class AlertLogic {
             lowFired = false
             return out
         }
+        if (d.levelPct == null) return out
         val pluggedIn = d.plugged != null
         if (pluggedIn) {
             if (d.levelPct >= high && !highFired) {

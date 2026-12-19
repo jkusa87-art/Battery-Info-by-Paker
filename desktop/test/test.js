@@ -197,6 +197,8 @@ assert.strictEqual(Math.round(m.currentMa), 2179);
 
 // --- na Windows (CI) skrypt IOCTL musi się skompilować i uruchomić ---
 if (process.platform === 'win32') {
+  const wmi = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(SCRIPT, 'utf16le').toString('base64')], { encoding: 'utf8' });
+  assert.ok(Array.isArray(JSON.parse(wmi.trim()).status));
   const enc = Buffer.from(IOCTL_SCRIPT, 'utf16le').toString('base64');
   const out = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { encoding: 'utf8' });
   assert.ok(Array.isArray(JSON.parse(out.trim())));
@@ -215,7 +217,7 @@ assert.strictEqual(m.systemModel, 'HP ENVY');
 // --- dwie baterie, tłumaczenia, raporty ---
 {
   const { allWindows } = require('../lib/battery');
-  const two = allWindows({ status: [{ Voltage: 12000 }, { Voltage: 11000 }], full: [{ FullChargedCapacity: 1000 }, { FullChargedCapacity: 2000 }] });
+  const two = allWindows({ status: [{ InstanceName: 'BAT0_0', Voltage: 12000 }, { InstanceName: 'BAT1_0', Voltage: 11000 }], full: [{ InstanceName: 'BAT1_0', FullChargedCapacity: 2000 }, { InstanceName: 'BAT0_0', FullChargedCapacity: 1000 }] });
   assert.strictEqual(two.length, 2);
   assert.strictEqual(two[1].fullMwh, 2000);
 
@@ -312,6 +314,45 @@ const sanitize = require('../lib/store').sanitizeSettings;
   assert.deepStrictEqual(row.slice(1), ['Od włączenia', '100,0 Wh', '0,11 zł', '1 h 0 min']);
   const set = require('../lib/store').sanitizeSettings({ price: '0,95', restW: -5, currency: ' EUR ' });
   assert.deepStrictEqual([set.price, set.restW, set.currency], [0.95, 0, 'EUR']);
+}
+
+// --- regresje: brak czujnika, sentinel, kolejność WMI, względna pojemność ---
+{
+  const { allWindows } = require('../lib/battery');
+  const unknown = normalizeWindows({ status: { Voltage: 12000, Charging: true, RemainingCapacity: 0xffffffff }, win32: { EstimatedChargeRemaining: 255 } });
+  assert.strictEqual(unknown.powerW, null);
+  assert.strictEqual(unknown.currentMa, null);
+  assert.strictEqual(unknown.level, null);
+  assert.strictEqual(unknown.acOnline, null);
+  assert.strictEqual(unknown.remainingMwh, null);
+  const zero = normalizeWindows({ status: { Voltage: 12000, Charging: false, Discharging: false, ChargeRate: 0, DischargeRate: 0, RemainingCapacity: 0 } });
+  assert.strictEqual(zero.powerW, 0);
+  assert.strictEqual(zero.remainingMwh, 0);
+  const relative = normalizeWindows({ status: { Charging: true, ChargeRate: 300, RemainingCapacity: 70 }, static: { Capabilities: 0x40000000, DesignedCapacity: 100, FullChargedCapacity: 100 } });
+  assert.strictEqual(relative.designMwh, null);
+  assert.strictEqual(relative.powerW, null);
+  const unknownIds = allWindows({ status: [{ Voltage: 12000 }, { Voltage: 9000 }], full: [{ FullChargedCapacity: 1000 }, { FullChargedCapacity: 2000 }] });
+  assert.ok(unknownIds.every(x => x.fullMwh === null));
+  const est = createEstimator();
+  const b = (id, remainingMwh) => ({ present: true, state: 'discharging', batteryId: id, remainingMwh, fullMwh: 50000, powerW: -12 });
+  est.apply(b('one', 30000), 0);
+  assert.strictEqual(est.apply(b('two', 10000), 31000).estimateSource, 'power');
+  assert.strictEqual(est.apply(b('two', 9000), 300000).estimateSource, 'power');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'paker-history-'));
+  try {
+    const st = createStore(dir);
+    fs.writeFileSync(path.join(dir, 'sessions.json'), '{"bad": true}');
+    assert.deepStrictEqual(st.loadSessions(), []);
+    fs.writeFileSync(path.join(dir, 'health.json'), '[null, {"date":"2026-12-19","healthPct":90}]');
+    assert.strictEqual(st.loadHealth().length, 1);
+    st.saveHealth(st.loadHealth());
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'health.json'))).version, 1);
+    assert.strictEqual(st.loadHealth().length, 1);
+    fs.writeFileSync(st.logFile, Buffer.alloc(2_000_000));
+    logger.append(st.logFile, { state: 'unknown' });
+    assert.ok(fs.existsSync(path.join(dir, 'battery-log.old.csv')));
+    assert.ok(fs.readFileSync(st.logFile, 'utf8').startsWith(logger.HEADER));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
 console.log('Wszystkie testy przeszły.');

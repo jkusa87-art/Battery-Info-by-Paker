@@ -1,6 +1,6 @@
 # Battery & Power Info by Paker
 
-*zbada każdą baterię* – aplikacja z rodziny Paker (Windows, Linux, Android), pokazuje na żywo wszystkie parametry baterii i zasilania.
+*zbada każdą baterię* – aplikacja z rodziny Paker (instalatory Windows i Android, wersja web, Linux ze źródeł), pokazuje na żywo wszystkie parametry baterii i zasilania.
 
 ## Co pokazuje
 
@@ -35,14 +35,15 @@ Na Linuksie czyta `/sys/class/power_supply`.
 
 **Nowości w 0.2.1 (Android)** – alarmy poziomu baterii (przy ładowaniu i rozładowaniu, z własnymi progami) oraz dziennik do pliku CSV z wybranym interwałem (10 s – 15 min). Działają w tle dzięki usłudze z ikoną w powiadomieniach, a dziennik można skopiować do schowka lub wyczyścić.
 
-Prąd w mA na laptopie jest wyliczany z mocy i napięcia (Windows nie podaje go wprost).
+Prąd w mA na laptopie jest wyliczany z mocy i napięcia (Windows nie podaje go wprost). Brak danych nie oznacza zera. Przy wielu bateriach niełączone rekordy pozostawiają brakujące pola puste. Czas pracy i ładowania jest przybliżony (≈), z trendu pojemności lub chwilowej mocy; na Linuksie przeliczenie z µAh używa napięcia referencyjnego, więc mWh mogą być przybliżone. Historia zdrowia i sesji dotyczy pierwszej baterii. Pliki CSV są rotowane do jednego poprzedniego pliku przy ok. 2 MB; zapisy sesji i historii zdrowia mają ograniczoną retencję.
 
 ## Budowanie
 
 Wszystko buduje GitHub Actions (`.github/workflows/build.yml`):
 
-- push na `main` → artefakty `BatteryInfo-Android.apk` i `BatteryInfo-Windows.exe`
-- tag `v0.1.0` → dodatkowo wydanie (release) z oboma plikami, z którego mogą aktualizować się aplikacje i Menedżer Paker
+- Pull request i gałęzie testowe → testy oraz artefakty Windows/Android.
+- Tag `vX.Y.Z` lub gałąź `wydaj-vX.Y.Z` zgodna z wersją w pakietach → wydanie obu plików i SHA256SUMS po zaliczeniu testów oraz sprawdzeniu podpisu APK względem poprzedniego wydania.
+- W przypadku aktualizacji uruchomionej aplikacji zamknij ją również w zasobniku. Starsze instalacje per-user mogą wymagać ręcznego usunięcia aplikacji; nie wykonujemy już ich polecenia z rejestru jako administrator.
 
 Lokalnie:
 
