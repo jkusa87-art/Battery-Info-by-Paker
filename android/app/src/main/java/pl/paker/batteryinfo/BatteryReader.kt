@@ -10,7 +10,7 @@ import kotlin.math.abs
 
 /** Wszystkie odczyty baterii w jednym obiekcie. Prąd/moc: plus = ładowanie, minus = rozładowanie. */
 data class BatteryData(
-    val levelPct: Int,
+    val levelPct: Int?,
     val status: String, // klucz tłumaczenia: charging, discharging, charged, notcharging, unknown
     val charging: Boolean,
     val plugged: String?, // klucz tłumaczenia albo "USB"; null = zasilacz odłączony
@@ -41,7 +41,7 @@ object BatteryReader {
 
         val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-        val levelPct = if (level >= 0 && scale > 0) level * 100 / scale else bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val levelPct = (if (level >= 0 && scale > 0 && level <= scale) (level.toLong() * 100 / scale).toInt() else bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)).takeIf { it in 0..100 }
 
         val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
         val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
@@ -93,22 +93,22 @@ object BatteryReader {
             if (v in 1..100) soh = v
         }
 
-        val currentMa = signedMa(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW), status, plugged != 0)
-        val avgMa = signedMa(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE), status, plugged != 0)
+        val currentMa = signedMa(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW))
+        val avgMa = signedMa(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE))
         val powerW = if (voltageV != null && currentMa != null) voltageV * currentMa / 1000.0 else null
 
         val counter = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
-        val chargeNowMah = if (counter != Long.MIN_VALUE && counter > 0) counter / 1000.0 else null
+        val chargeNowMah = if (counter != Long.MIN_VALUE && counter >= 0) counter / 1000.0 else null
 
         val energy = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
-        val energyWh = if (energy != Long.MIN_VALUE && energy > 0) energy / 1.0e9 else null
+        val energyWh = if (energy != Long.MIN_VALUE && energy >= 0) energy / 1.0e9 else null
 
         // Pojemność: najpierw sysfs (jeśli system pozwala), potem szacunek z licznika ładunku i poziomu
         val fullSys = readLong(SYSFS + "charge_full")?.takeIf { it > 0 }?.let { it / 1000.0 }
         val designSys = readLong(SYSFS + "charge_full_design")?.takeIf { it > 0 }?.let { it / 1000.0 }
         var fullMah = fullSys
         var estimate = false
-        if (fullMah == null && chargeNowMah != null && levelPct >= 5) {
+        if (fullMah == null && chargeNowMah != null && levelPct != null && levelPct >= 5) {
             fullMah = chargeNowMah * 100.0 / levelPct
             estimate = true
         }
@@ -142,17 +142,10 @@ object BatteryReader {
         )
     }
 
-    /** Producenci raportują prąd z różnym znakiem (a czasem w mA zamiast µA) – ujednolicamy. */
-    private fun signedMa(raw: Long, status: Int, plugged: Boolean): Double? {
-        if (raw == Long.MIN_VALUE) return null
-        val a = abs(raw)
-        val ma = if (a in 1..999) a.toDouble() else a / 1000.0
-        return when {
-            status == BatteryManager.BATTERY_STATUS_CHARGING -> ma
-            status == BatteryManager.BATTERY_STATUS_DISCHARGING -> -ma
-            plugged -> ma
-            else -> -ma
-        }
+    /** Android BatteryManager reports signed microamperes, including a valid zero. */
+    private fun signedMa(raw: Long): Double? {
+        if (raw == Long.MIN_VALUE || raw == Int.MIN_VALUE.toLong()) return null
+        return raw / 1000.0
     }
 
     private fun readLong(path: String): Long? = try {

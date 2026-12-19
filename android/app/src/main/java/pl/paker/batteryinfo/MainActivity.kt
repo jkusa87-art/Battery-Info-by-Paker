@@ -97,7 +97,7 @@ class MainActivity : Activity() {
         Row("wh") { d -> d.energyWh?.let { "${n2(it)} Wh" } },
 
         Row("status") { d -> t(d.status) },
-        Row("level") { d -> "${d.levelPct}%" },
+        Row("level") { d -> d.levelPct?.let { "$it%" } },
         Row("cond") { d -> t(d.health) },
         Row("health") { d -> d.stateOfHealthPct?.let { "$it%" } },
         Row("cycles") { d -> d.cycles?.toString() },
@@ -527,6 +527,7 @@ class MainActivity : Activity() {
 
         tvState.text = t(d.status).uppercase(loc)
         logoFrame = if (d.charging) (logoFrame + 1) % 4 else when {
+            d.levelPct == null -> 0
             d.levelPct < 25 -> 0
             d.levelPct < 50 -> 1
             d.levelPct < 75 -> 2
@@ -567,7 +568,7 @@ class MainActivity : Activity() {
         val accent = Color.parseColor(if (d.charging) "#1DE9B6" else if (draining) "#FFA726" else "#80CBC4")
         flow.set(
             plugged, dir, d.levelPct, accent,
-            t(if (plugged) "charger" else "disconnected"), t("phone"), "${t("battery")} \u2066${d.levelPct}%\u2069"
+            t(if (plugged) "charger" else "disconnected"), t("phone"), "${t("battery")} \u2066${d.levelPct?.let { "$it%" } ?: "—"}\u2069"
         )
         tvState.setTextColor(accent)
         tvCurrent.setTextColor(accent)

@@ -19,20 +19,24 @@ function createEstimator() {
   function apply(m, now) {
     now = now == null ? Date.now() : now;
     m.remainingTimeMin = m.fullTimeMin = m.chargeRemainingMin = m.chargeTotalMin = null;
+    m.estimateSource = null;
     if (!m.present) { samples = []; return m; }
 
     const last = samples[samples.length - 1];
-    if (last && (last.state !== m.state)) samples = []; // zmiana stanu zeruje pomiar
-    if (m.remainingMwh != null) {
-      samples.push({ t: now, mwh: m.remainingMwh, state: m.state });
+    if (last && (last.state !== m.state || last.id !== m.batteryId || now <= last.t || now - last.t > WINDOW_MS)) samples = []; // zmiana stanu zeruje pomiar
+    if (m.remainingMwh == null || m.capacityEstimated || m.batteryId === null) samples = [];
+    if (m.remainingMwh != null && !m.capacityEstimated && m.batteryId !== null) {
+      samples.push({ t: now, mwh: m.remainingMwh, state: m.state, id: m.batteryId });
       samples = samples.filter((s) => now - s.t <= WINDOW_MS);
     }
 
     let perMin = rate(now);                              // mWh/min ze zmiany pojemności
-    if (perMin == null || perMin === 0) {
+    if (perMin == null || perMin === 0 || (m.state === 'charging' && perMin < 0) || (m.state === 'discharging' && perMin > 0)) {
       perMin = m.powerW != null && m.powerW !== 0 ? (m.powerW * 1000) / 60 : null; // z chwilowej mocy
     }
+    else m.estimateSource = 'capacity';
     if (perMin == null || perMin === 0) return m;
+    if (!m.estimateSource) m.estimateSource = 'power';
 
     if (m.state === 'discharging' && perMin < 0) {
       const use = -perMin;
@@ -43,7 +47,7 @@ function createEstimator() {
       if (m.fullMwh != null) m.chargeTotalMin = m.fullMwh / perMin;
     }
     for (const k of ['remainingTimeMin', 'fullTimeMin', 'chargeRemainingMin', 'chargeTotalMin']) {
-      if (m[k] != null && (!isFinite(m[k]) || m[k] > 60 * 99)) m[k] = null;
+      if (m[k] != null && (!isFinite(m[k]) || m[k] < 0 || m[k] > 60 * 99)) m[k] = null;
     }
     return m;
   }
