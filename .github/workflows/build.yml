@@ -54,7 +54,6 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          PREVIOUS: ${{ needs.android.outputs.previous }}
         run: |
           if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           node desktop/installer/generate-uninstall.js
@@ -177,6 +176,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
+          PREVIOUS: ${{ needs.android.outputs.previous }}
         shell: bash
         run: |
           set -euo pipefail
