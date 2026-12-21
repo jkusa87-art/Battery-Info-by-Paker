@@ -1,4 +1,4 @@
-// Paker – wspólny baner na dole aplikacji. GPL-3.0, (C) 2026 jkusa87-art
+// Paker – wspólny baner na dole aplikacji. GPL-3.0, (C) 2026 PakerSoft (pakersoft.com)
 // Lista i grafiki: banners.json na stronie (zmiana tam działa we wszystkich programach), kopia w pamięci aplikacji.
 // Bez internetu (albo bez uprawnienia do niego) – lista wbudowana. Jedna pozycja na uruchomienie, bez śledzenia.
 package pl.paker.batteryinfo
