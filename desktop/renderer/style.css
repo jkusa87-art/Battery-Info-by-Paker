@@ -112,3 +112,7 @@ body.dark input, body.dark select { background: #171c1f; color: var(--ink); bord
 body.dark .bars { border-color: #2c363b; }
 .opts label > span:last-child { white-space: nowrap; }
 html.paker-has-lang select#lang { display: inline-block !important; }
+
+/* PakerSoft: kontrast i czytelność sterowania */
+:root { --muted:#455a64; --head:#263746; }
+.flow { --c:#b2f5ea; }
