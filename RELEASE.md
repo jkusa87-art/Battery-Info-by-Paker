@@ -1,5 +1,5 @@
-## battery-info 0.6.18
+## battery-info 0.6.19
 
-Android: w prawym górnym rogu jest jedna ikona ustawień. W ustawieniach wybiera się tryb (jak w systemie, jasny, ciemny) i język. Program ma teraz ciemny motyw.
+Ikona ustawień w prawym górnym rogu jest dobrze widoczna na każdym tle, w jasnym i ciemnym motywie.
 
-Android: a single settings icon in the top right corner. Theme (follow system, light, dark) and language are chosen in settings. The app now has a dark theme.
+The settings icon in the top right corner is clearly visible on any background, in light and dark themes.
