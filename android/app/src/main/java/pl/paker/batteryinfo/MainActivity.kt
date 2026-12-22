@@ -45,7 +45,7 @@ class MainActivity : Activity() {
     private val tealDark = Color.parseColor("#00A692")
     private val head = Color.parseColor("#455A64")
     private val bg = Color.parseColor("#F4F4F4")
-    private val site = "https://jkusa87-art.github.io/"
+    private val site = "https://pakersoft.com/"
     private lateinit var loc: Locale
     private val saveRequest = 7
 

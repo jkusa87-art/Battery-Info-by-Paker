@@ -30,7 +30,7 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 object PakerAds {
-    private const val SITE = "https://jkusa87-art.github.io/"
+    private const val SITE = "https://pakersoft.com/"
 
     private class Item(val id: String, val title: String, val pl: String, val en: String,
                        val url: String = SITE, val icon: String = "", val image: String = "")
@@ -66,8 +66,42 @@ object PakerAds {
         show()
         val main = Handler(Looper.getMainLooper())
         thread(isDaemon = true) { if (refresh(dir, me)) main.post { show() } }
-        return bar
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            setBackgroundColor(if (dark) Color.parseColor("#1c1f26") else Color.WHITE)
+            addView(bar, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(feedbackButton(context, me, dark), LinearLayout.LayoutParams(dp48(context), dp48(context)))
+        }
     }
+
+    private fun dp48(context: Context) = (48 * context.resources.displayMetrics.density).toInt()
+
+    /** „Prześlij uwagi”: Centrum zgłoszeń, skąd e-mail idzie na pakersoft@gmail.com. Przekazujemy tylko program, wersję, platformę i język. */
+    fun feedbackButton(context: Context, me: String, dark: Boolean): View {
+        val lang = Locale.getDefault().language
+        val title = FEEDBACK[lang] ?: FEEDBACK.getValue("en")
+        fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
+        return TextView(context).apply {
+            text = "✉"
+            gravity = Gravity.CENTER
+            contentDescription = title
+            setTextColor(if (dark) Color.WHITE else Color.parseColor("#1d1d1f"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            isClickable = true
+            isFocusable = true
+            minimumWidth = dp(48)
+            minimumHeight = dp(48)
+            if (android.os.Build.VERSION.SDK_INT >= 26) tooltipText = title
+            setOnClickListener {
+                val version = try { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+                val url = "https://pakersoft.com/feedback/index.html#app=$me&version=${Uri.encode(version)}&platform=Android&lang=${if (lang == "pl") "pl" else "en"}"
+                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
+            }
+        }
+    }
+
+    private val FEEDBACK = mapOf("pl" to "Prześlij uwagi", "en" to "Send feedback", "de" to "Feedback senden", "fr" to "Envoyer un avis", "es" to "Enviar comentarios", "it" to "Invia feedback", "pt" to "Enviar comentários", "nl" to "Feedback sturen", "cs" to "Poslat připomínky", "sk" to "Poslať pripomienky", "uk" to "Надіслати відгук", "ru" to "Отправить отзыв", "tr" to "Geri bildirim gönder", "zh" to "发送反馈")
 
     private fun render(bar: LinearLayout, dir: File, item: Item, dark: Boolean) {
         val context = bar.context
@@ -127,7 +161,7 @@ object PakerAds {
 
     // obrazki tylko z naszej strony: ścieżka względem niej
     private fun own(url: String): String {
-        val path = url.removePrefix(SITE)
+        val path = url.removePrefix("https://jkusa87-art.github.io/").removePrefix(SITE)
         return if (path.contains("://") || path.contains("..")) "" else path.trimStart('/')
     }
 

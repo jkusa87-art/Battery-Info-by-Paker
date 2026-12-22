@@ -17,7 +17,7 @@ const { bootTime } = require('./lib/boottime');
 // Nazwa programu się zmieniła, ale ustawienia i historia zostają w tym samym folderze
 app.setPath('userData', path.join(app.getPath('appData'), 'Battery Info by Paker'));
 
-const SITE = 'https://jkusa87-art.github.io/';
+const SITE = 'https://pakersoft.com/';
 const POLL_MS = 3000;
 
 let win = null, tray = null, store = null, settings = null;
