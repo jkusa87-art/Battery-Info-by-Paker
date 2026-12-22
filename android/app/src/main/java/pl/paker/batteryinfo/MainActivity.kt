@@ -161,11 +161,7 @@ class MainActivity : Activity() {
         titleRow.addView(logo, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(8) })
         titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val icon = dp(36)
-        for (b in listOf(
-            corner(PakerIcons.flag(I18n.lang(this), icon, Color.WHITE), t("language")) { chooseLanguage() },
-            corner(PakerIcons.theme(prefs.theme, icon, Color.WHITE), x("theme") + ": " + x(prefs.theme)) { chooseTheme() },
-            corner(PakerIcons.gear(icon, Color.WHITE), x("settings")) { showSettings() }
-        )) titleRow.addView(b, LinearLayout.LayoutParams(icon, icon).apply { marginStart = dp(8) })
+        titleRow.addView(corner(PakerIcons.gear(icon, Color.WHITE), x("settings")) { showSettings() }, LinearLayout.LayoutParams(icon, icon).apply { marginStart = dp(8) })
         header.addView(titleRow)
         tvState = TextView(this).apply {
             setTextColor(Color.parseColor("#B2DFDB"))
@@ -597,7 +593,8 @@ class MainActivity : Activity() {
     private val codes = listOf("pl", "en", "zh", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr")
     private val extra = mapOf(
         "settings" to listOf("Ustawienia", "Settings", "设置", "Einstellungen", "Paramètres", "Ajustes", "Impostazioni", "Definições", "Instellingen", "Nastavení", "Nastavenia", "Налаштування", "Настройки", "Ayarlar"),
-        "theme" to listOf("Motyw", "Theme", "主题", "Design", "Thème", "Tema", "Tema", "Tema", "Thema", "Motiv", "Motív", "Тема", "Тема", "Tema"),
+        "close" to listOf("Zamknij", "Close", "关闭", "Schließen", "Fermer", "Cerrar", "Chiudi", "Fechar", "Sluiten", "Zavřít", "Zavrieť", "Закрити", "Закрыть", "Kapat"),
+        "system" to listOf("Język systemu", "System language", "系统语言", "Systemsprache", "Langue du système", "Idioma del sistema", "Lingua di sistema", "Idioma do sistema", "Systeemtaal", "Jazyk systému", "Jazyk systému", "Мова системи", "Язык системы", "Sistem dili"),
         "auto" to listOf("Jak w systemie", "Follow system", "跟随系统", "Wie System", "Comme le système", "Seguir sistema", "Come il sistema", "Seguir sistema", "Systeem volgen", "Podle systému", "Podľa systému", "Як у системі", "Как в системе", "Sistemi izle"),
         "light" to listOf("Jasny", "Light", "浅色", "Hell", "Clair", "Claro", "Chiaro", "Claro", "Licht", "Světlý", "Svetlý", "Світла", "Светлая", "Açık"),
         "dark" to listOf("Ciemny", "Dark", "深色", "Dunkel", "Sombre", "Oscuro", "Scuro", "Escuro", "Donker", "Tmavý", "Tmavý", "Темна", "Тёмная", "Koyu")
@@ -612,23 +609,12 @@ class MainActivity : Activity() {
         setOnClickListener { onClick() }
     }
 
-    private fun chooseTheme() {
-        val modes = listOf("auto", "light", "dark")
-        dialog().setTitle(x("theme")).setSingleChoiceItems(modes.map { x(it) }.toTypedArray(), modes.indexOf(prefs.theme)) { d, i ->
-            prefs.theme = modes[i]; d.dismiss(); recreate()
-        }.show()
-    }
-
     private fun showSettings() {
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
-        dialog().setTitle(x("settings")).setItems(arrayOf(t("language"), x("theme"), t("alarms"), "${t("website")} · pakersoft.com", "Battery & Power Info by Paker $version · GPL v3")) { _, i ->
-            when (i) {
-                0 -> chooseLanguage()
-                1 -> chooseTheme()
-                2 -> openAlarms()
-                3 -> try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site))) } catch (_: Exception) { }
-            }
-        }.show()
+        val modes = listOf("auto", "light", "dark")
+        PakerSettings(this, dark).show(x("settings"), x("close"), modes.map { x(it) }, modes.indexOf(prefs.theme), t("language"), x("system"), I18n.languages(this), prefs.lang.ifEmpty { null },
+            listOf<Pair<String, () -> Unit>>(t("alarms") to { openAlarms() }, "${t("website")} · v$version" to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site))) } catch (_: Exception) { } }),
+            onTheme = { prefs.theme = modes[it]; recreate() }, onLanguage = { prefs.lang = it ?: ""; applyMonitor(); recreate() })
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
@@ -636,20 +622,6 @@ class MainActivity : Activity() {
         if (prefs.theme == "auto" && systemDark(newConfig) != dark) recreate()
     }
     private fun systemDark(c: android.content.res.Configuration) = c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
-
-    private fun chooseLanguage() {
-        val list = I18n.languages(this)
-        val current = list.indexOfFirst { it.first == I18n.lang(this) }
-        dialog()
-            .setTitle(t("language"))
-            .setSingleChoiceItems(list.map { it.second }.toTypedArray(), current) { dialog, i ->
-                prefs.lang = list[i].first
-                dialog.dismiss()
-                applyMonitor() // nazwy powiadomień w nowym języku
-                recreate()
-            }
-            .show()
-    }
 
     private fun reportText(): String? {
         val d = last ?: return null

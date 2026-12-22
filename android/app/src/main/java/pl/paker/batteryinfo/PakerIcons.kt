@@ -61,10 +61,10 @@ internal object PakerIcons {
         return true
     }
 
-    private fun button(size: Int, draw: (Canvas, Float) -> Unit): Bitmap {
+    private fun button(size: Int, ring: Boolean = true, draw: (Canvas, Float) -> Unit): Bitmap {
         val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888); val c = Canvas(b); val s = size / 36f
         draw(c, s)
-        c.drawCircle(size / 2f, size / 2f, 17f * s, pen(Color.argb(150, 127, 127, 127), 2f * s))
+        if (ring) c.drawCircle(size / 2f, size / 2f, 17f * s, pen(Color.argb(150, 127, 127, 127), 2f * s))
         return b
     }
 
@@ -76,8 +76,8 @@ internal object PakerIcons {
     }
 
     /** "auto" = pół koła (jak system), "light" = słońce, "dark" = księżyc. */
-    fun theme(mode: String, size: Int, ink: Int): Bitmap = button(size) { c, s ->
-        c.save(); c.translate(8f * s, 8f * s); val k = s * 20f / 24f; val f = fill(ink); val p = pen(ink, max(1.6f, 2f * k))
+    fun theme(mode: String, size: Int, ink: Int, ring: Boolean = true): Bitmap = button(size, ring) { c, s ->
+        val m = if (ring) 8f else 3f; c.save(); c.translate(m * s, m * s); val k = s * (36f - 2 * m) / 24f; val f = fill(ink); val p = pen(ink, max(1.6f, 2f * k))
         when (mode) {
             "light" -> { c.drawCircle(12 * k, 12 * k, 4.5f * k, f); for (i in 0 until 8) { val a = i * Math.PI / 4; c.drawLine((12 * k + cos(a) * 7.5 * k).toFloat(), (12 * k + sin(a) * 7.5 * k).toFloat(), (12 * k + cos(a) * 10 * k).toFloat(), (12 * k + sin(a) * 10 * k).toFloat(), p) } }
             "dark" -> { val l = c.saveLayer(0f, 0f, 24 * k, 24 * k, null); c.drawCircle(12 * k, 12 * k, 8.5f * k, f); c.drawCircle(16.5f * k, 9 * k, 7.5f * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }); c.restoreToCount(l) }
