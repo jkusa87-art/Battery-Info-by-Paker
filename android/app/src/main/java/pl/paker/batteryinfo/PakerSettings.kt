@@ -36,7 +36,7 @@ internal class PakerSettings(private val a: Activity, private val dark: Boolean)
         setPadding(dp(9), dp(4), dp(7), dp(4)); isClickable = true; isFocusable = true; isSelected = chosen
         setOnFocusChangeListener { v, f -> v.background = box(if (chosen) on else Color.TRANSPARENT, if (f || chosen) blue else edge, 8) }
         addView(ImageView(a).apply { setImageBitmap(icon) }, LinearLayout.LayoutParams(dp(24), dp(24)))
-        addView(label(name, 14f, ink, chosen).apply { maxLines = 2; setPadding(dp(8), 0, 0, 0) })
+        addView(label(name, 14f, ink, chosen).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(8), 0, 0, 0) })
         setOnClickListener { dialog.dismiss(); act() }
     }
 
@@ -51,7 +51,7 @@ internal class PakerSettings(private val a: Activity, private val dark: Boolean)
         })
         val seg = LinearLayout(a)
         listOf("auto", "light", "dark").forEachIndexed { i, m ->
-            seg.addView(option(PakerIcons.theme(m, dp(24), ink, false), themes[i], i == theme, true) { onTheme(i) }, LinearLayout.LayoutParams(0, dp(54), 1f).apply { if (i > 0) marginStart = dp(6) })
+            seg.addView(option(PakerIcons.theme(m, dp(24), ink, false), themes[i], i == theme, true) { onTheme(i) }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { if (i > 0) marginStart = dp(6) })
         }
         col.addView(seg)
         col.addView(label(languageTitle, 15f, soft, true).apply { setPadding(0, dp(14), 0, dp(8)) })

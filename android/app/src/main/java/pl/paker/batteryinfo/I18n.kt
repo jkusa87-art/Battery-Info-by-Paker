@@ -18,6 +18,12 @@ object I18n {
         return a.keys().asSequence().map { it to a.getJSONObject(it).getString("name") }.toList()
     }
 
+    /** Języki do wyboru w ustawieniach: 14 standardowych języków Paker, wszędzie w tej samej kolejności. Pozostałe tłumaczenia działają przy „Automatycznie”. */
+    fun standard(ctx: Context): List<Pair<String, String>> {
+        val names = languages(ctx).toMap()
+        return listOf("pl", "en", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr", "zh").mapNotNull { c -> names[c]?.let { c to (if (c == "zh") "中文" else it) } }
+    }
+
     /** Wybrany język albo język telefonu; gdy go nie mamy – angielski. */
     fun lang(ctx: Context): String {
         val a = all(ctx)
