@@ -46,12 +46,12 @@ object PakerAds {
         Item("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     )
 
-    fun view(context: Context, me: String): View {
+    fun view(context: Context, me: String, darkMode: Boolean? = null): View {
         val prefs = context.getSharedPreferences("paker-ads", Context.MODE_PRIVATE)
         val turn = prefs.getInt("turn", 0)
         prefs.edit().putInt("turn", turn + 1).apply()
         val dir = File(context.filesDir, "paker-banners")
-        val dark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val dark = darkMode ?: ((context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
         val bar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER

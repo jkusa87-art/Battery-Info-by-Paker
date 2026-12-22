@@ -44,7 +44,12 @@ class MainActivity : Activity() {
     private val teal = Color.parseColor("#00BFA5")
     private val tealDark = Color.parseColor("#00A692")
     private val head = Color.parseColor("#455A64")
-    private val bg = Color.parseColor("#F4F4F4")
+    private var dark = false
+    private var openAlarms: () -> Unit = {}
+    private val bg get() = Color.parseColor(if (dark) "#15191C" else "#F4F4F4")
+    private val card get() = if (dark) Color.parseColor("#21282C") else Color.WHITE
+    private val edge get() = Color.parseColor(if (dark) "#37474F" else "#E0E0E0")
+    private val hair get() = Color.parseColor(if (dark) "#303A3F" else "#ECEFF1")
     private val site = "https://pakersoft.com/"
     private lateinit var loc: Locale
     private val saveRequest = 7
@@ -119,9 +124,11 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        dark = when (prefs.theme) { "dark" -> true; "light" -> false; else -> systemDark(resources.configuration) }
         loc = I18n.locale(this)
         window.statusBarColor = head
         window.navigationBarColor = bg
+        if (!dark && Build.VERSION.SDK_INT >= 26) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -143,24 +150,22 @@ class MainActivity : Activity() {
         titleCol.addView(TextView(this).apply {
             text = "Battery & Power Info by Paker"
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            maxLines = 2
             typeface = Typeface.DEFAULT_BOLD
         })
         logo = ImageView(this).apply {
             setImageResource(R.drawable.anim_f0)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
+        titleRow.addView(logo, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(8) })
         titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val langBtn = TextView(this).apply {
-            text = "🌐 ${I18n.lang(this@MainActivity).uppercase(Locale.US)}"
-            contentDescription = t("language")
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            setOnClickListener { chooseLanguage() }
-        }
-        titleRow.addView(langBtn)
-        titleRow.addView(logo, LinearLayout.LayoutParams(dp(40), dp(40)))
+        val icon = dp(36)
+        for (b in listOf(
+            corner(PakerIcons.flag(I18n.lang(this), icon, Color.WHITE), t("language")) { chooseLanguage() },
+            corner(PakerIcons.theme(prefs.theme, icon, Color.WHITE), x("theme") + ": " + x(prefs.theme)) { chooseTheme() },
+            corner(PakerIcons.gear(icon, Color.WHITE), x("settings")) { showSettings() }
+        )) titleRow.addView(b, LinearLayout.LayoutParams(icon, icon).apply { marginStart = dp(8) })
         header.addView(titleRow)
         tvState = TextView(this).apply {
             setTextColor(Color.parseColor("#B2DFDB"))
@@ -236,7 +241,7 @@ class MainActivity : Activity() {
             }
             cell.addView(TextView(this).apply {
                 text = label(r.key)
-                setTextColor(Color.parseColor("#607D8B"))
+                setTextColor(inkSoft)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 maxLines = 2
             })
@@ -259,7 +264,7 @@ class MainActivity : Activity() {
 
         content.addView(TextView(this).apply {
             text = t("graph")
-            setTextColor(Color.parseColor("#607D8B"))
+            setTextColor(inkSoft)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         })
         graph = GraphView(this)
@@ -279,7 +284,7 @@ class MainActivity : Activity() {
         }, rowLp(dp(8)))
         content.addView(buttons)
 
-        root.addView(PakerAds.view(this, "battery-info"))
+        root.addView(PakerAds.view(this, "battery-info", dark))
 
         // Android 15+ rysuje aplikację pod paskami systemowymi – dodajemy marginesy
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -313,8 +318,8 @@ class MainActivity : Activity() {
         ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
-    private val ink = Color.parseColor("#263238")
-    private val inkSoft = Color.parseColor("#607D8B")
+    private val ink get() = Color.parseColor(if (dark) "#ECEFF1" else "#263238")
+    private val inkSoft get() = Color.parseColor(if (dark) "#90A4AE" else "#607D8B")
 
     private fun rounded(fill: Int, stroke: Int = 0, r: Int = 12): android.graphics.drawable.GradientDrawable =
         android.graphics.drawable.GradientDrawable().apply {
@@ -334,7 +339,7 @@ class MainActivity : Activity() {
         typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(6), 0, dp(6), 0)
         setTextColor(if (filled) Color.WHITE else tealDark)
-        val shape = if (filled) rounded(tealDark, r = 24) else rounded(Color.WHITE, tealDark, 24)
+        val shape = if (filled) rounded(tealDark, r = 24) else rounded(card, tealDark, 24)
         background = android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf(Color.parseColor("#3300BFA5")), shape, null
         )
@@ -350,7 +355,7 @@ class MainActivity : Activity() {
         setTextColor(ink)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         typeface = Typeface.DEFAULT_BOLD
-        background = rounded(Color.parseColor("#ECEFF1"), r = 10)
+        background = rounded(hair, r = 10)
         setPadding(dp(8), dp(6), dp(8), dp(6))
         minWidth = dp(64)
         filters = arrayOf(android.text.InputFilter.LengthFilter(3))
@@ -385,7 +390,7 @@ class MainActivity : Activity() {
         setOnCheckedChangeListener { _, v -> onChange(v) }
     }
 
-    private fun divider(): View = View(this).apply { setBackgroundColor(Color.parseColor("#ECEFF1")) }
+    private fun divider(): View = View(this).apply { setBackgroundColor(hair) }
 
     private fun dim(views: List<View>, on: Boolean) = views.forEach { it.alpha = if (on) 1f else 0.4f; setEnabledDeep(it, on) }
 
@@ -396,9 +401,10 @@ class MainActivity : Activity() {
 
     /** Alarmy i dziennik: zwijana karta, domyślnie zwinięta – na telefonie nie zajmuje miejsca, gdy niepotrzebna. */
     private fun addSettings(content: LinearLayout) {
+        val surface = card
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(Color.WHITE, Color.parseColor("#E0E0E0"))
+            background = rounded(surface, edge)
             clipToOutline = true
         }
         content.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -442,6 +448,10 @@ class MainActivity : Activity() {
             summary.text = parts.joinToString("  ·  ")
         }
         refreshSummary()
+        openAlarms = {
+            if (body.visibility != View.VISIBLE) headRow.performClick()
+            card.post { card.requestRectangleOnScreen(android.graphics.Rect(0, 0, card.width, card.height)) }
+        }
         headRow.setOnClickListener {
             val open = body.visibility != View.VISIBLE
             body.visibility = if (open) View.VISIBLE else View.GONE
@@ -470,7 +480,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(8), dp(16), dp(8))
         }
         intervalChip.setOnClickListener {
-            AlertDialog.Builder(this)
+            dialog()
                 .setTitle(t("every"))
                 .setSingleChoiceItems(intervals.map { intervalLabel(it) }.toTypedArray(), intervals.indexOf(prefs.logIntervalSec)) { d, i ->
                     prefs.logIntervalSec = intervals[i]
@@ -557,7 +567,7 @@ class MainActivity : Activity() {
         for ((row, tv) in valueViews) {
             val s = row.fn(d)
             tv.text = s ?: "—"
-            tv.setTextColor(if (s == null) Color.parseColor("#B0BEC5") else tealDark)
+            tv.setTextColor(if (s == null) Color.parseColor(if (dark) "#546E7A" else "#B0BEC5") else tealDark)
         }
     }
 
@@ -583,10 +593,54 @@ class MainActivity : Activity() {
         )
     }
 
+    // kolejność: pl, en, zh, de, fr, es, it, pt, nl, cs, sk, uk, ru, tr; inne języki dostają angielski
+    private val codes = listOf("pl", "en", "zh", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr")
+    private val extra = mapOf(
+        "settings" to listOf("Ustawienia", "Settings", "设置", "Einstellungen", "Paramètres", "Ajustes", "Impostazioni", "Definições", "Instellingen", "Nastavení", "Nastavenia", "Налаштування", "Настройки", "Ayarlar"),
+        "theme" to listOf("Motyw", "Theme", "主题", "Design", "Thème", "Tema", "Tema", "Tema", "Thema", "Motiv", "Motív", "Тема", "Тема", "Tema"),
+        "auto" to listOf("Jak w systemie", "Follow system", "跟随系统", "Wie System", "Comme le système", "Seguir sistema", "Come il sistema", "Seguir sistema", "Systeem volgen", "Podle systému", "Podľa systému", "Як у системі", "Как в системе", "Sistemi izle"),
+        "light" to listOf("Jasny", "Light", "浅色", "Hell", "Clair", "Claro", "Chiaro", "Claro", "Licht", "Světlý", "Svetlý", "Світла", "Светлая", "Açık"),
+        "dark" to listOf("Ciemny", "Dark", "深色", "Dunkel", "Sombre", "Oscuro", "Scuro", "Escuro", "Donker", "Tmavý", "Tmavý", "Темна", "Тёмная", "Koyu")
+    )
+    private fun x(key: String): String = extra.getValue(key).let { it[codes.indexOf(I18n.lang(this)).takeIf { i -> i >= 0 } ?: 1] }
+
+    private fun dialog() = AlertDialog.Builder(this, if (dark) android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert)
+
+    /** Okrągły przycisk 36 dp w prawym górnym rogu, wspólny dla programów Paker. */
+    private fun corner(icon: android.graphics.Bitmap, label: String, onClick: () -> Unit) = ImageView(this).apply {
+        setImageBitmap(icon); contentDescription = label; isClickable = true; isFocusable = true
+        setOnClickListener { onClick() }
+    }
+
+    private fun chooseTheme() {
+        val modes = listOf("auto", "light", "dark")
+        dialog().setTitle(x("theme")).setSingleChoiceItems(modes.map { x(it) }.toTypedArray(), modes.indexOf(prefs.theme)) { d, i ->
+            prefs.theme = modes[i]; d.dismiss(); recreate()
+        }.show()
+    }
+
+    private fun showSettings() {
+        val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
+        dialog().setTitle(x("settings")).setItems(arrayOf(t("language"), x("theme"), t("alarms"), "${t("website")} · pakersoft.com", "Battery & Power Info by Paker $version · GPL v3")) { _, i ->
+            when (i) {
+                0 -> chooseLanguage()
+                1 -> chooseTheme()
+                2 -> openAlarms()
+                3 -> try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site))) } catch (_: Exception) { }
+            }
+        }.show()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (prefs.theme == "auto" && systemDark(newConfig) != dark) recreate()
+    }
+    private fun systemDark(c: android.content.res.Configuration) = c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
     private fun chooseLanguage() {
         val list = I18n.languages(this)
         val current = list.indexOfFirst { it.first == I18n.lang(this) }
-        AlertDialog.Builder(this)
+        dialog()
             .setTitle(t("language"))
             .setSingleChoiceItems(list.map { it.second }.toTypedArray(), current) { dialog, i ->
                 prefs.lang = list[i].first

@@ -11,6 +11,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("lang", "") ?: ""
         set(v) { sp.edit().putString("lang", v).apply() }
 
+    /** "auto" (jak system), "light" albo "dark". */
+    var theme: String
+        get() = sp.getString("theme", "auto")?.takeIf { it == "light" || it == "dark" } ?: "auto"
+        set(v) { sp.edit().putString("theme", v).apply() }
+
     var alertsEnabled: Boolean
         get() = sp.getBoolean("al_on", false)
         set(v) { sp.edit().putBoolean("al_on", v).apply() }
