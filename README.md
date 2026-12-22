@@ -1,5 +1,7 @@
 # Battery & Power Info by Paker
 
+[English](README.en.md)
+
 *zbada każdą baterię* – aplikacja z rodziny Paker (instalatory Windows i Android, wersja web, Linux ze źródeł), pokazuje na żywo wszystkie parametry baterii i zasilania.
 
 ## Co pokazuje
