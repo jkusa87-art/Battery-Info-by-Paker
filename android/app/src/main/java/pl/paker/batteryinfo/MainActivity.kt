@@ -594,7 +594,7 @@ class MainActivity : Activity() {
     private val extra = mapOf(
         "settings" to listOf("Ustawienia", "Settings", "设置", "Einstellungen", "Paramètres", "Ajustes", "Impostazioni", "Definições", "Instellingen", "Nastavení", "Nastavenia", "Налаштування", "Настройки", "Ayarlar"),
         "close" to listOf("Zamknij", "Close", "关闭", "Schließen", "Fermer", "Cerrar", "Chiudi", "Fechar", "Sluiten", "Zavřít", "Zavrieť", "Закрити", "Закрыть", "Kapat"),
-        "system" to listOf("Automatycznie", "Automatic", "自动", "Automatisch", "Automatique", "Automático", "Automatico", "Automático", "Automatisch", "Automaticky", "Automaticky", "Автоматично", "Автоматически", "Otomatik"),
+        "system" to listOf("Język systemu", "System language", "系统语言", "Systemsprache", "Langue du système", "Idioma del sistema", "Lingua di sistema", "Idioma do sistema", "Systeemtaal", "Jazyk systému", "Jazyk systému", "Мова системи", "Язык системы", "Sistem dili"),
         "auto" to listOf("System", "System", "系统", "System", "Système", "Sistema", "Sistema", "Sistema", "Systeem", "Systém", "Systém", "Система", "Система", "Sistem"),
         "light" to listOf("Jasny", "Light", "浅色", "Hell", "Clair", "Claro", "Chiaro", "Claro", "Licht", "Světlý", "Svetlý", "Світла", "Светлая", "Açık"),
         "dark" to listOf("Ciemny", "Dark", "深色", "Dunkel", "Sombre", "Oscuro", "Scuro", "Escuro", "Donker", "Tmavý", "Tmavý", "Темна", "Тёмная", "Koyu")
