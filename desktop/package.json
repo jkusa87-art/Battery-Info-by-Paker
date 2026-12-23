@@ -21,7 +21,7 @@
     "productName": "Battery & Power Info by Paker",
     "files": [
       "main.js",
-      "preload.js",
+      "paker-folder.js", "preload.js",
       "lib/**",
       "renderer/**",
       "build/icon.png"

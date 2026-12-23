@@ -2,6 +2,7 @@
 const { app, BrowserWindow, ipcMain, shell, Notification, screen, Tray, Menu, nativeImage, dialog, powerMonitor } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const saveDir = require('./paker-folder')('Bateria i zasilanie', 'Battery Info'); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
 const { getBatteries } = require('./lib/battery');
 const i18n = require('./lib/i18n');
 const report = require('./lib/report');
@@ -186,7 +187,7 @@ ipcMain.handle('report:save', async () => {
   if (!latest.ok) return false;
   const r = await dialog.showSaveDialog(win, {
     title: t('save'),
-    defaultPath: path.join(app.getPath('documents'), `battery-report-${new Date().toISOString().slice(0, 10)}.html`),
+    defaultPath: path.join(saveDir(), `battery-report-${new Date().toISOString().slice(0, 10)}.html`),
     filters: [{ name: 'HTML', extensions: ['html'] }, { name: 'TXT', extensions: ['txt'] }, { name: 'CSV', extensions: ['csv'] }]
   });
   if (r.canceled || !r.filePath) return false;

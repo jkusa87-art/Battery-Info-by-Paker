@@ -12,3 +12,4 @@ contextBridge.exposeInMainWorld('paker', {
   getHealth: () => ipcRenderer.invoke('health:get'),
   showLog: () => ipcRenderer.invoke('log:show')
 });
+contextBridge.exposeInMainWorld('pakerFolder', (a) => ipcRenderer.invoke('paker-folder', a));
