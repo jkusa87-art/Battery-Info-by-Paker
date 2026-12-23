@@ -105,7 +105,6 @@ object PakerAds {
 
     private fun render(bar: LinearLayout, dir: File, item: Item, dark: Boolean) {
         val context = bar.context
-        val pl = Locale.getDefault().language == "pl"
         val ink = if (dark) Color.WHITE else Color.parseColor("#1d1d1f")
         fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         fun label(value: String, color: Int) = TextView(context).apply {
@@ -116,8 +115,8 @@ object PakerAds {
             ellipsize = TextUtils.TruncateAt.END
         }
         bar.removeAllViews()
-        bar.setPadding(dp(12), dp(4), dp(12), dp(4))
-        bar.contentDescription = "${item.title} – ${if (pl) item.pl else item.en}"
+        bar.setPadding(dp(8), dp(4), dp(4), dp(4))
+        bar.contentDescription = "${item.title} – ${seeAt()}"
         bar.setOnClickListener {
             try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url))) } catch (_: Exception) { }
         }
@@ -130,18 +129,26 @@ object PakerAds {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40)))
             return
         }
-        (bitmap(dir, item.icon) ?: builtIn(item.id))?.let { icon ->
-            bar.addView(ImageView(context).apply { setImageBitmap(icon) },
-                LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(8) })
-        }
-        bar.addView(label(item.title, ink).apply { typeface = Typeface.DEFAULT_BOLD })
-        bar.addView(label(if (pl) item.pl else item.en, ink).apply { alpha = 0.7f; setPadding(dp(8), 0, dp(8), 0) },
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(label(seeAt(), ink).apply {
+        val title = label(item.title, ink).apply { typeface = Typeface.DEFAULT_BOLD }
+        val open = label("", ink).apply {
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(12), dp(4), dp(12), dp(4))
+            setPadding(dp(10), dp(4), dp(10), dp(4))
             background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), Color.parseColor("#f08a24")) }
-        })
+        }
+        val picto = (bitmap(dir, item.icon) ?: builtIn(item.id))?.let { b -> ImageView(context).apply { setImageBitmap(b) } }
+        // ikona, nazwa i „Zobacz na PakerSoft.com” razem na środku; gdy ciasno: mniejsze litery, bez „by Paker”, bez ikony, na końcu sam adres
+        val room = context.resources.displayMetrics.widthPixels - dp(48 + 16)
+        val short = item.title.removeSuffix(" by Paker")
+        val fits = listOf(Triple(14f, item.title, true), Triple(13f, item.title, true), Triple(12f, item.title, true), Triple(13f, short, true),
+            Triple(12f, short, true), Triple(12f, short, false), Triple(11f, short, false)).firstOrNull { (size, name, icon) ->
+            title.text = name; open.text = seeAt()
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, size); open.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            title.paint.measureText(name) + open.paint.measureText(open.text.toString()) + dp(8 + 20 + 4) + (if (icon) dp(40) else 0) <= room
+        }
+        if (fits == null) open.text = "PakerSoft.com"
+        if (picto != null && fits?.third != false) bar.addView(picto, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(8) })
+        bar.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
+        bar.addView(open)
     }
 
     private fun builtIn(id: String): Bitmap? = ICONS[id]?.let {
@@ -215,9 +222,8 @@ object PakerAds {
         "hardcheck" to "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",
     )
 
-    /** „Zobacz na PakerSoft.com” w języku systemu; na wąskim ekranie sam adres. */
+    /** „Zobacz na PakerSoft.com” w języku systemu. */
     private fun seeAt(): String {
-        if (android.content.res.Resources.getSystem().configuration.screenWidthDp < 560) return "PakerSoft.com"
         val all = mapOf("pl" to "Zobacz na PakerSoft.com", "en" to "See on PakerSoft.com", "de" to "Auf PakerSoft.com ansehen", "fr" to "Voir sur PakerSoft.com", "es" to "Ver en PakerSoft.com", "it" to "Vedi su PakerSoft.com", "pt" to "Ver em PakerSoft.com", "nl" to "Bekijk op PakerSoft.com", "cs" to "Zobrazit na PakerSoft.com", "sk" to "Zobraziť na PakerSoft.com", "uk" to "Переглянути на PakerSoft.com", "ru" to "Открыть на PakerSoft.com", "tr" to "PakerSoft.com’da gör", "zh" to "在 PakerSoft.com 查看")
         return all[java.util.Locale.getDefault().language] ?: all.getValue("en")
     }

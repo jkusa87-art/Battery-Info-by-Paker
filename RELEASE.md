@@ -1,5 +1,5 @@
-## battery-info 0.6.21
+## battery-info 0.6.22
 
-Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
+Pasek na dole: ikona, nazwa programu i „Zobacz na PakerSoft.com” razem na środku, bez opisu, tak samo w pionie i w poziomie.
 
-The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
+The bar at the bottom shows the icon, the program name and “See on PakerSoft.com” together in the centre, without a description, both upright and sideways.
