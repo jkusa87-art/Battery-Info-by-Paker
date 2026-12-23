@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, shell, Notification, screen, Tray, Menu, nativeImage, dialog, powerMonitor } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const saveDir = require('./paker-folder')('Bateria i zasilanie', 'Battery Info'); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
+const saveDir = require('./paker-folder')('Bateria i zasilanie', 'Battery Info'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const { getBatteries } = require('./lib/battery');
 const i18n = require('./lib/i18n');
 const report = require('./lib/report');
