@@ -1,5 +1,7 @@
 {
 "en": {
+"wait": "Please wait, reading the battery…",
+"waitlong": "The first reading can take up to a minute.",
 "tag": "checks every battery",
 "status": "Status",
 "charger": "Charger",
@@ -134,6 +136,8 @@
 "webnobat": "This browser does not share battery data. Open the page in Chrome or Edge, or install the app."
 },
 "pl": {
+"wait": "Czekaj, trwa odczyt…",
+"waitlong": "Pierwszy odczyt może potrwać do minuty.",
 "tag": "zbada każdą baterię",
 "status": "Status",
 "charger": "Zasilacz",
@@ -268,6 +272,8 @@
 "webnobat": "Ta przeglądarka nie udostępnia danych baterii. Otwórz stronę w Chrome lub Edge albo zainstaluj aplikację."
 },
 "cs": {
+"wait": "Čekejte, probíhá čtení…",
+"waitlong": "První čtení může trvat až minutu.",
 "tag": "prověří každou baterii",
 "status": "Stav",
 "charger": "Nabíječka",
@@ -402,6 +408,8 @@
 "webnobat": "Tento prohlížeč nesdílí údaje o baterii. Otevřete stránku v Chrome nebo Edge, nebo nainstalujte aplikaci."
 },
 "de": {
+"wait": "Bitte warten, Akku wird ausgelesen…",
+"waitlong": "Das erste Auslesen kann bis zu einer Minute dauern.",
 "tag": "prüft jeden Akku",
 "status": "Status",
 "charger": "Netzteil",
@@ -536,6 +544,8 @@
 "webnobat": "Dieser Browser gibt keine Akkudaten frei. Öffnen Sie die Seite in Chrome oder Edge oder installieren Sie die App."
 },
 "es": {
+"wait": "Espera, leyendo la batería…",
+"waitlong": "La primera lectura puede tardar hasta un minuto.",
 "tag": "examina cualquier batería",
 "status": "Estado",
 "charger": "Cargador",
@@ -670,6 +680,8 @@
 "webnobat": "Este navegador no comparte datos de la batería. Abre la página en Chrome o Edge, o instala la app."
 },
 "fr": {
+"wait": "Patientez, lecture en cours…",
+"waitlong": "La première lecture peut prendre jusqu’à une minute.",
 "tag": "analyse toutes les batteries",
 "status": "État",
 "charger": "Chargeur",
@@ -804,6 +816,8 @@
 "webnobat": "Ce navigateur ne partage pas les données de batterie. Ouvrez la page dans Chrome ou Edge, ou installez l’application."
 },
 "it": {
+"wait": "Attendi, lettura in corso…",
+"waitlong": "La prima lettura può richiedere fino a un minuto.",
 "tag": "esamina ogni batteria",
 "status": "Stato",
 "charger": "Alimentatore",
@@ -938,6 +952,8 @@
 "webnobat": "Questo browser non condivide i dati della batteria. Apri la pagina in Chrome o Edge oppure installa l’app."
 },
 "nl": {
+"wait": "Even geduld, bezig met uitlezen…",
+"waitlong": "De eerste keer kan tot een minuut duren.",
 "tag": "test elke accu",
 "status": "Status",
 "charger": "Oplader",
@@ -1072,6 +1088,8 @@
 "webnobat": "Deze browser deelt geen accugegevens. Open de pagina in Chrome of Edge, of installeer de app."
 },
 "pt": {
+"wait": "Aguarde, a ler a bateria…",
+"waitlong": "A primeira leitura pode demorar até um minuto.",
 "tag": "examina qualquer bateria",
 "status": "Estado",
 "charger": "Carregador",
@@ -1206,6 +1224,8 @@
 "webnobat": "Este navegador não partilha dados da bateria. Abra a página no Chrome ou Edge, ou instale o app."
 },
 "ru": {
+"wait": "Подождите, идёт чтение…",
+"waitlong": "Первое чтение может занять до минуты.",
 "tag": "проверит любую батарею",
 "status": "Состояние",
 "charger": "Зарядное устройство",
@@ -1340,6 +1360,8 @@
 "webnobat": "Этот браузер не передаёт данные батареи. Откройте страницу в Chrome или Edge либо установите приложение."
 },
 "sk": {
+"wait": "Čakajte, prebieha čítanie…",
+"waitlong": "Prvé čítanie môže trvať až minútu.",
 "tag": "preverí každú batériu",
 "status": "Stav",
 "charger": "Nabíjačka",
@@ -1474,6 +1496,8 @@
 "webnobat": "Tento prehliadač nezdieľa údaje o batérii. Otvorte stránku v Chrome alebo Edge, alebo nainštalujte aplikáciu."
 },
 "tr": {
+"wait": "Bekleyin, okunuyor…",
+"waitlong": "İlk okuma bir dakika kadar sürebilir.",
 "tag": "her pili inceler",
 "status": "Durum",
 "charger": "Şarj aleti",
@@ -1608,6 +1632,8 @@
 "webnobat": "Bu tarayıcı pil verilerini paylaşmıyor. Sayfayı Chrome veya Edge’de açın ya da uygulamayı yükleyin."
 },
 "uk": {
+"wait": "Зачекайте, триває читання…",
+"waitlong": "Перше читання може тривати до хвилини.",
 "tag": "перевірить будь-яку батарею",
 "status": "Стан",
 "charger": "Зарядний пристрій",
@@ -1742,6 +1768,8 @@
 "webnobat": "Цей браузер не надає даних батареї. Відкрийте сторінку в Chrome або Edge чи встановіть застосунок."
 },
 "zh": {
+"wait": "请稍候，正在读取…",
+"waitlong": "首次读取可能需要一分钟。",
 "tag": "检测各种电池",
 "status": "状态",
 "charger": "充电器",
@@ -1876,6 +1904,8 @@
 "webnobat": "此浏览器不提供电池数据。请在 Chrome 或 Edge 中打开本页，或安装应用。"
 },
 "ar": {
+"wait": "يرجى الانتظار، جارٍ القراءة…",
+"waitlong": "قد تستغرق القراءة الأولى دقيقة.",
 "tag": "يفحص كل بطارية",
 "status": "الحالة",
 "charger": "الشاحن",
@@ -2010,6 +2040,8 @@
 "webnobat": "هذا المتصفح لا يشارك بيانات البطارية. افتح الصفحة في Chrome أو Edge أو ثبّت التطبيق."
 },
 "be": {
+"wait": "Пачакайце, ідзе чытанне…",
+"waitlong": "Першае чытанне можа заняць да хвіліны.",
 "tag": "праверыць любую батарэю",
 "status": "Стан",
 "charger": "Зарадная прылада",
@@ -2144,6 +2176,8 @@
 "webnobat": "Гэты браўзер не дае даных батарэі. Адкрыйце старонку ў Chrome або Edge ці ўсталюйце праграму."
 },
 "bg": {
+"wait": "Изчакайте, чете се…",
+"waitlong": "Първото четене може да отнеме до минута.",
 "tag": "проверява всяка батерия",
 "status": "Състояние",
 "charger": "Зарядно",
@@ -2278,6 +2312,8 @@
 "webnobat": "Този браузър не споделя данни за батерията. Отворете страницата в Chrome или Edge или инсталирайте приложението."
 },
 "el": {
+"wait": "Περιμένετε, γίνεται ανάγνωση…",
+"waitlong": "Η πρώτη ανάγνωση μπορεί να διαρκέσει έως ένα λεπτό.",
 "tag": "ελέγχει κάθε μπαταρία",
 "status": "Κατάσταση",
 "charger": "Φορτιστής",
@@ -2412,6 +2448,8 @@
 "webnobat": "Αυτό το πρόγραμμα περιήγησης δεν δίνει δεδομένα μπαταρίας. Ανοίξτε τη σελίδα σε Chrome ή Edge ή εγκαταστήστε την εφαρμογή."
 },
 "fa": {
+"wait": "لطفاً صبر کنید، در حال خواندن…",
+"waitlong": "اولین خواندن ممکن است تا یک دقیقه طول بکشد.",
 "tag": "هر باتری را بررسی می‌کند",
 "status": "وضعیت",
 "charger": "شارژر",
@@ -2546,6 +2584,8 @@
 "webnobat": "این مرورگر داده‌های باتری را ارائه نمی‌کند. صفحه را در Chrome یا Edge باز کنید یا برنامه را نصب کنید."
 },
 "hr": {
+"wait": "Pričekajte, čitanje u tijeku…",
+"waitlong": "Prvo čitanje može potrajati do minute.",
 "tag": "provjerava svaku bateriju",
 "status": "Stanje",
 "charger": "Punjač",
@@ -2680,6 +2720,8 @@
 "webnobat": "Ovaj preglednik ne dijeli podatke o bateriji. Otvorite stranicu u Chromeu ili Edgeu ili instalirajte aplikaciju."
 },
 "hu": {
+"wait": "Várjon, olvasás folyamatban…",
+"waitlong": "Az első olvasás akár egy percig is tarthat.",
 "tag": "minden akkumulátort megvizsgál",
 "status": "Állapot",
 "charger": "Töltő",
@@ -2814,6 +2856,8 @@
 "webnobat": "Ez a böngésző nem ad akkumulátoradatokat. Nyissa meg az oldalt Chrome-ban vagy Edge-ben, vagy telepítse az alkalmazást."
 },
 "id": {
+"wait": "Tunggu, sedang membaca…",
+"waitlong": "Pembacaan pertama bisa memakan waktu hingga satu menit.",
 "tag": "memeriksa semua baterai",
 "status": "Status",
 "charger": "Pengisi daya",
@@ -2948,6 +2992,8 @@
 "webnobat": "Browser ini tidak membagikan data baterai. Buka halaman di Chrome atau Edge, atau pasang aplikasinya."
 },
 "ja": {
+"wait": "お待ちください。読み取り中…",
+"waitlong": "最初の読み取りには1分ほどかかることがあります。",
 "tag": "あらゆるバッテリーを診断",
 "status": "状態",
 "charger": "充電器",
@@ -3082,6 +3128,8 @@
 "webnobat": "このブラウザーはバッテリー情報を提供しません。Chrome か Edge で開くか、アプリをインストールしてください。"
 },
 "ko": {
+"wait": "잠시 기다려 주세요. 읽는 중…",
+"waitlong": "첫 읽기는 최대 1분이 걸릴 수 있습니다.",
 "tag": "모든 배터리를 검사",
 "status": "상태",
 "charger": "충전기",
@@ -3216,6 +3264,8 @@
 "webnobat": "이 브라우저는 배터리 정보를 제공하지 않습니다. Chrome이나 Edge에서 열거나 앱을 설치하세요."
 },
 "ro": {
+"wait": "Așteptați, se citește…",
+"waitlong": "Prima citire poate dura până la un minut.",
 "tag": "verifică orice baterie",
 "status": "Stare",
 "charger": "Încărcător",
@@ -3350,6 +3400,8 @@
 "webnobat": "Acest browser nu oferă date despre baterie. Deschideți pagina în Chrome sau Edge ori instalați aplicația."
 },
 "sl": {
+"wait": "Počakajte, branje poteka…",
+"waitlong": "Prvo branje lahko traja do minute.",
 "tag": "preveri vsako baterijo",
 "status": "Stanje",
 "charger": "Polnilnik",
@@ -3484,6 +3536,8 @@
 "webnobat": "Ta brskalnik ne deli podatkov o bateriji. Odprite stran v Chromu ali Edgeu ali namestite aplikacijo."
 },
 "sv": {
+"wait": "Vänta, läser av…",
+"waitlong": "Den första avläsningen kan ta upp till en minut.",
 "tag": "kontrollerar alla batterier",
 "status": "Status",
 "charger": "Laddare",
@@ -3618,6 +3672,8 @@
 "webnobat": "Den här webbläsaren delar inte batteridata. Öppna sidan i Chrome eller Edge, eller installera appen."
 },
 "th": {
+"wait": "โปรดรอ กำลังอ่านข้อมูล…",
+"waitlong": "การอ่านครั้งแรกอาจใช้เวลาถึงหนึ่งนาที",
 "tag": "ตรวจสอบได้ทุกแบตเตอรี่",
 "status": "สถานะ",
 "charger": "ที่ชาร์จ",
@@ -3752,6 +3808,8 @@
 "webnobat": "เบราว์เซอร์นี้ไม่ให้ข้อมูลแบตเตอรี่ เปิดหน้าใน Chrome หรือ Edge หรือติดตั้งแอป"
 },
 "vi": {
+"wait": "Vui lòng chờ, đang đọc…",
+"waitlong": "Lần đọc đầu tiên có thể mất đến một phút.",
 "tag": "kiểm tra mọi loại pin",
 "status": "Trạng thái",
 "charger": "Bộ sạc",
@@ -3886,6 +3944,8 @@
 "webnobat": "Trình duyệt này không cung cấp dữ liệu pin. Hãy mở trang trong Chrome hoặc Edge, hoặc cài ứng dụng."
 },
 "zh-TW": {
+"wait": "請稍候，正在讀取…",
+"waitlong": "首次讀取可能需要一分鐘。",
 "tag": "檢測各種電池",
 "status": "狀態",
 "charger": "充電器",
@@ -4020,6 +4080,8 @@
 "webnobat": "此瀏覽器不提供電池資料。請在 Chrome 或 Edge 中開啟本頁，或安裝應用程式。"
 },
 "ca": {
+"wait": "Espereu, s’està llegint…",
+"waitlong": "La primera lectura pot tardar fins a un minut.",
 "tag": "examina qualsevol bateria",
 "status": "Estat",
 "charger": "Carregador",

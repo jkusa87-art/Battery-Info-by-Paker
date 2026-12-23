@@ -1,5 +1,5 @@
-## battery-info 0.6.19
+## battery-info 0.6.20
 
-Ikona ustawień w prawym górnym rogu jest dobrze widoczna na każdym tle, w jasnym i ciemnym motywie.
+**Podczas pierwszego odczytu widać teraz „Czekaj, trwa odczyt…”** z animacją, zamiast pustego okna z kropkami.
 
-The settings icon in the top right corner is clearly visible on any background, in light and dark themes.
+**The first reading now shows “Please wait, reading the battery…”** with an animation instead of an empty window with dots.

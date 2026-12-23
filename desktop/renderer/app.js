@@ -320,9 +320,18 @@
     } catch { /* ignoruj */ }
   }
 
+  /* pierwszy odczyt trwa czasem kilkanaście sekund: pokazujemy, że program pracuje, a nie wisi */
+  let waitAt = 0;
+  function waiting(on) {
+    if (on && !waitAt) waitAt = Date.now(); if (!on) waitAt = 0;
+    $('wait').hidden = !on; document.body.classList.toggle('reading', on);
+    if (on) { $('waitText').textContent = t('wait'); $('waitLong').textContent = t('waitlong'); $('waitLong').hidden = Date.now() - waitAt < 5000; }
+  }
+
   async function tick() {
     try {
       const r = await window.paker.getBattery();
+      waiting(!!r.waiting);
       if (r.ok) {
         const previous = batteries[selected]?.batteryId;
         batteries = r.data;
@@ -334,7 +343,7 @@
         if (selected >= batteries.length) { selected = 0; resetStats(); }
         sample();
       }
-      else { $('msg').hidden = false; $('msg').textContent = r.error; }
+      else if (!r.waiting) { $('msg').hidden = false; $('msg').textContent = r.error; }
     } catch (e) {
       $('msg').hidden = false; $('msg').textContent = String(e.message || e);
     }

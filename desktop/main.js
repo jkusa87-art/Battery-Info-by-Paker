@@ -22,7 +22,7 @@ const POLL_MS = 3000;
 
 let win = null, tray = null, store = null, settings = null;
 let sessions = [], health = [];
-let latest = { ok: false, error: '…' };
+let latest = { ok: false, waiting: true, error: '' }; // do pierwszego odczytu okno pokazuje, że program pracuje
 let lastLogAt = 0;
 const estimators = [];
 let lang = 'en', t = i18n.translator('en');
