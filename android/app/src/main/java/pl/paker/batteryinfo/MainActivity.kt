@@ -56,6 +56,7 @@ class MainActivity : Activity() {
 
     private class Row(val key: String, val fn: (BatteryData) -> String?)
 
+    private var arrange: () -> Unit = {}
     private lateinit var tvState: TextView
     private lateinit var logo: ImageView
     private var logoFrame = 0
@@ -142,6 +143,10 @@ class MainActivity : Activity() {
             setBackgroundColor(head)
             setPadding(dp(14), dp(8), dp(14), dp(8))
         }
+        val flowBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(head)
+        }
         val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -169,28 +174,28 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         }
-        header.addView(tvState)
+        flowBox.addView(tvState)
         tvCurrent = TextView(this).apply {
             setTextColor(teal)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
-        header.addView(tvCurrent)
+        flowBox.addView(tvCurrent)
         tvPower = TextView(this).apply {
             setTextColor(Color.parseColor("#80CBC4"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             gravity = Gravity.CENTER
         }
-        header.addView(tvPower)
+        flowBox.addView(tvPower)
         flow = FlowView(this)
-        header.addView(flow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(68)).apply { topMargin = dp(6) })
+        flowBox.addView(flow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(68)).apply { topMargin = dp(6) })
         tvDir = TextView(this).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             gravity = Gravity.CENTER
         }
-        header.addView(tvDir)
+        flowBox.addView(tvDir)
 
         val mm = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -216,8 +221,11 @@ class MainActivity : Activity() {
         mm.addView(tvMin, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         mm.addView(reset)
         mm.addView(tvMax, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(mm)
+        flowBox.addView(mm)
         root.addView(header)
+        val body = LinearLayout(this)
+        body.addView(flowBox)
+        root.addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         // ---- treść ----
         val content = LinearLayout(this).apply {
@@ -226,7 +234,20 @@ class MainActivity : Activity() {
         }
         val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
         scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        body.addView(scroll)
+        // pionowo: wskaźniki nad parametrami; bokiem: cienka belka, po lewej wskaźniki, po prawej parametry
+        arrange = {
+            val side = PakerAds.sideways(this)
+            val match = ViewGroup.LayoutParams.MATCH_PARENT
+            header.setPadding(dp(14), dp(if (side) 3 else 8), dp(14), dp(if (side) 3 else 4))
+            logo.layoutParams = logo.layoutParams.apply { width = dp(if (side) 30 else 38); height = width }
+            body.orientation = if (side) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            flowBox.gravity = if (side) Gravity.CENTER_VERTICAL else Gravity.TOP
+            flowBox.setPadding(dp(14), 0, dp(14), dp(if (side) 4 else 8))
+            flowBox.layoutParams = if (side) LinearLayout.LayoutParams(0, match, 1f) else LinearLayout.LayoutParams(match, ViewGroup.LayoutParams.WRAP_CONTENT)
+            scroll.layoutParams = if (side) LinearLayout.LayoutParams(0, match, 1.15f) else LinearLayout.LayoutParams(match, 0, 1f)
+        }
+        arrange()
 
         // parametry w dwóch kolumnach: mała etykieta, pod nią wartość
         var line: LinearLayout? = null
@@ -280,21 +301,27 @@ class MainActivity : Activity() {
         }, rowLp(dp(8)))
         content.addView(buttons)
 
-        root.addView(PakerAds.view(this, "battery-info", dark))
+        val ads = PakerAds.view(this, "battery-info", dark)
+        root.addView(ads)
+        root.clipToPadding = false
 
         // Android 15+ rysuje aplikację pod paskami systemowymi – dodajemy marginesy
         root.setOnApplyWindowInsetsListener { v, insets ->
             val top: Int
             val bottom: Int
+            var left = insets.systemWindowInsetLeft
+            var right = insets.systemWindowInsetRight
             if (Build.VERSION.SDK_INT >= 30) {
-                val b = insets.getInsets(WindowInsets.Type.systemBars())
+                val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                left = b.left; right = b.right
                 top = b.top
                 bottom = b.bottom
             } else {
                 top = insets.systemWindowInsetTop
                 bottom = insets.systemWindowInsetBottom
             }
-            v.setPadding(0, top, 0, bottom)
+            v.setPadding(left, top, right, bottom)
+            PakerAds.edge(ads, left, right)
             insets
         }
 
@@ -619,6 +646,7 @@ class MainActivity : Activity() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        arrange()
         if (prefs.theme == "auto" && systemDark(newConfig) != dark) recreate()
     }
     private fun systemDark(c: android.content.res.Configuration) = c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES

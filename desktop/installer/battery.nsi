@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Battery Info by Paker"
 !define EXE "Battery Info by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.6.22"
+  !define VERSION "0.6.23"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"

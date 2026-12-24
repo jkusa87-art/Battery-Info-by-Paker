@@ -46,6 +46,17 @@ object PakerAds {
         Item("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     )
 
+    /** Telefon trzymany bokiem: cienkie paski i dwie kolumny. */
+    fun sideways(c: Context) = c.resources.configuration.let { it.screenHeightDp < 480 && it.screenWidthDp >= 560 }
+
+    /** Tło paska sięga krawędzi ekranu (także pod wycięcie aparatu), a treść zostaje w bezpiecznym polu. */
+    fun edge(bar: View, left: Int, right: Int) {
+        val lp = bar.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return
+        if (lp.leftMargin == -left && lp.rightMargin == -right) return
+        bar.setPadding(bar.paddingLeft + lp.leftMargin + left, bar.paddingTop, bar.paddingRight + lp.rightMargin + right, bar.paddingBottom)
+        lp.leftMargin = -left; lp.rightMargin = -right; bar.layoutParams = lp
+    }
+
     fun view(context: Context, me: String, darkMode: Boolean? = null): View {
         val prefs = context.getSharedPreferences("paker-ads", Context.MODE_PRIVATE)
         val turn = prefs.getInt("turn", 0)
@@ -55,7 +66,6 @@ object PakerAds {
         val bar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            minimumHeight = (48 * context.resources.displayMetrics.density).toInt()
             setBackgroundColor(if (dark) Color.parseColor("#1c1f26") else Color.WHITE)
         }
         fun show() {
@@ -64,6 +74,7 @@ object PakerAds {
             if (list.isNotEmpty()) render(bar, dir, list[Math.floorMod(turn, list.size)], dark)
         }
         show()
+        val feedback = feedbackButton(context, me, dark)
         val main = Handler(Looper.getMainLooper())
         thread(isDaemon = true) { if (refresh(dir, me)) main.post { show() } }
         return LinearLayout(context).apply {
@@ -71,7 +82,18 @@ object PakerAds {
             gravity = Gravity.CENTER_VERTICAL or Gravity.END
             setBackgroundColor(if (dark) Color.parseColor("#1c1f26") else Color.WHITE)
             addView(bar, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(feedbackButton(context, me, dark), LinearLayout.LayoutParams(dp48(context), dp48(context)))
+            addView(feedback, LinearLayout.LayoutParams(dp48(context), dp48(context)))
+            fun height() { // cienki pasek na telefonie trzymanym bokiem
+                val h = if (sideways(context)) dp48(context) * 2 / 3 else dp48(context) * 11 / 12
+                bar.minimumHeight = h
+                feedback.layoutParams = feedback.layoutParams.apply { this.height = h }
+            }
+            height()
+            var shown = context.resources.configuration.screenWidthDp
+            addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                val now = context.resources.configuration.screenWidthDp
+                if (now != shown) { shown = now; post { height(); show() } }
+            }
         }
     }
 
@@ -115,7 +137,8 @@ object PakerAds {
             ellipsize = TextUtils.TruncateAt.END
         }
         bar.removeAllViews()
-        bar.setPadding(dp(8), dp(4), dp(4), dp(4))
+        val slim = sideways(context)
+        bar.setPadding(dp(8), 0, dp(4), 0)
         bar.contentDescription = "${item.title} – ${seeAt()}"
         bar.setOnClickListener {
             try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url))) } catch (_: Exception) { }
@@ -132,7 +155,7 @@ object PakerAds {
         val title = label(item.title, ink).apply { typeface = Typeface.DEFAULT_BOLD }
         val open = label("", ink).apply {
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setPadding(dp(10), dp(if (slim) 2 else 4), dp(10), dp(if (slim) 2 else 4))
             background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), Color.parseColor("#f08a24")) }
         }
         val picto = (bitmap(dir, item.icon) ?: builtIn(item.id))?.let { b -> ImageView(context).apply { setImageBitmap(b) } }
@@ -146,7 +169,7 @@ object PakerAds {
             title.paint.measureText(name) + open.paint.measureText(open.text.toString()) + dp(8 + 20 + 4) + (if (icon) dp(40) else 0) <= room
         }
         if (fits == null) open.text = "PakerSoft.com"
-        if (picto != null && fits?.third != false) bar.addView(picto, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(8) })
+        if (picto != null && fits?.third != false) bar.addView(picto, LinearLayout.LayoutParams(dp(if (slim) 26 else 32), dp(if (slim) 26 else 32)).apply { marginEnd = dp(8) })
         bar.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
         bar.addView(open)
     }
