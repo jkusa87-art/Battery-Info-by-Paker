@@ -153,7 +153,7 @@ class MainActivity : Activity() {
         }
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleCol.addView(TextView(this).apply {
-            text = x("app")
+            text = PakerIcons.named(x("app"))
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END

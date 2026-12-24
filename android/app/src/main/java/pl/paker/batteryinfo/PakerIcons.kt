@@ -1,5 +1,6 @@
 package pl.paker.batteryinfo
 
+import android.graphics.Typeface
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -14,6 +15,17 @@ import kotlin.math.sin
 
 /** Standardowe przyciski Paker w prawym górnym rogu: okrągła flaga, tryb, ustawienia. Rysowane kodem, tak samo jak w innych programach Paker. */
 internal object PakerIcons {
+    /** Nazwa w górnej belce: „by Paker” obok, mniejszą i jaśniejszą czcionką (wzór: Czytnik PDF by Paker). */
+    fun named(full: String): CharSequence {
+        val at = full.lastIndexOf(" by Paker"); if (at < 1) return full
+        return android.text.SpannableString(full).apply {
+            val f = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            setSpan(android.text.style.RelativeSizeSpan(0.76f), at, full.length, f)
+            setSpan(android.text.style.TypefaceSpan("sans-serif"), at, full.length, f)
+            setSpan(object : android.text.style.CharacterStyle() { override fun updateDrawState(p: android.text.TextPaint) { p.isFakeBoldText = false; p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); p.alpha = p.alpha * 7 / 10 } }, at, full.length, f)
+        }
+    }
+
     private fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.FILL }
     private fun pen(color: Int, w: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.STROKE; strokeWidth = w; strokeCap = Paint.Cap.ROUND }
     private fun hex(s: String) = Color.parseColor(s)
