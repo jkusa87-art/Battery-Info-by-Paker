@@ -66,7 +66,7 @@ object PakerAds {
         val bar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setBackgroundColor(if (dark) Color.parseColor("#1c1f26") else Color.WHITE)
+            /* tło daje program */
         }
         fun show() {
             val list = cached(dir, me) ?: ITEMS.filter { it.id != me }
@@ -80,13 +80,15 @@ object PakerAds {
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL or Gravity.END
-            setBackgroundColor(if (dark) Color.parseColor("#1c1f26") else Color.WHITE)
+            /* tło daje program */
             addView(bar, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(feedback, LinearLayout.LayoutParams(dp48(context), dp48(context)))
             fun height() { // cienki pasek na telefonie trzymanym bokiem
-                val h = if (sideways(context)) dp48(context) * 2 / 3 else dp48(context) * 11 / 12
+                val h = if (sideways(context)) dp48(context) * 2 / 3 else dp48(context)
                 bar.minimumHeight = h
                 feedback.layoutParams = feedback.layoutParams.apply { this.height = h }
+                val v = (if (sideways(context)) 2 else 9) * dp48(context) / 48; val side = 9 * dp48(context) / 48
+                feedback.background = android.graphics.drawable.InsetDrawable(GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(dp48(context) / 48, Color.argb(150, 128, 128, 128)) }, side, v, side, v)
             }
             height()
             var shown = context.resources.configuration.screenWidthDp
@@ -109,7 +111,8 @@ object PakerAds {
             gravity = Gravity.CENTER
             contentDescription = title
             setTextColor(if (dark) Color.WHITE else Color.parseColor("#1d1d1f"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(0, 0, 0, dp(1))
             isClickable = true
             isFocusable = true
             minimumWidth = dp(48)
@@ -159,11 +162,11 @@ object PakerAds {
             background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), Color.parseColor("#f08a24")) }
         }
         val picto = (bitmap(dir, item.icon) ?: builtIn(item.id))?.let { b -> ImageView(context).apply { setImageBitmap(b) } }
-        // ikona, nazwa i „Zobacz na PakerSoft.com” razem na środku; gdy ciasno: mniejsze litery, bez „by Paker”, bez ikony, na końcu sam adres
+        // ikona, nazwa i „Zobacz na PakerSoft.com” razem na środku; gdy ciasno: mniejsze litery, bez „by Paker”, na końcu sam adres
         val room = context.resources.displayMetrics.widthPixels - dp(48 + 16)
         val short = item.title.removeSuffix(" by Paker")
         val fits = listOf(Triple(14f, item.title, true), Triple(13f, item.title, true), Triple(12f, item.title, true), Triple(13f, short, true),
-            Triple(12f, short, true), Triple(12f, short, false), Triple(11f, short, false)).firstOrNull { (size, name, icon) ->
+            Triple(12f, short, true), Triple(11f, short, true), Triple(10.5f, short, true)).firstOrNull { (size, name, icon) ->
             title.text = name; open.text = seeAt()
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, size); open.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
             title.paint.measureText(name) + open.paint.measureText(open.text.toString()) + dp(8 + 20 + 4) + (if (icon) dp(40) else 0) <= room
@@ -206,7 +209,8 @@ object PakerAds {
             if (platforms != null && (0 until platforms.length()).none { platforms.optString(it) == "android" }) continue
             val text = b.optJSONObject("text")
             val url = b.optString("url")
-            result.add(Item(id, b.optString("title"), text?.optString("pl") ?: b.optString("text"), text?.optString("en") ?: b.optString("text"),
+            val named = b.optJSONObject("titles")?.optString(Locale.getDefault().language).orEmpty()
+            result.add(Item(id, named.ifEmpty { b.optString("title") }, text?.optString("pl") ?: b.optString("text"), text?.optString("en") ?: b.optString("text"),
                 if (url.startsWith("https://")) url else SITE, own(b.optString("icon")), own(b.optString("image"))))
         }
         return result

@@ -141,7 +141,7 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(head)
-            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setPadding(dp(12), dp(2), dp(12), dp(2))
         }
         val flowBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -149,21 +149,24 @@ class MainActivity : Activity() {
         }
         val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(40)
         }
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleCol.addView(TextView(this).apply {
-            text = "Battery & Power Info by Paker"
+            text = x("app")
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            maxLines = 2
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             typeface = Typeface.DEFAULT_BOLD
+        })
+        titleCol.addView(TextView(this).apply {
+            text = x("tagline"); setTextColor(Color.parseColor("#B2DFDB")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         logo = ImageView(this).apply {
             setImageResource(R.drawable.anim_f0)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        titleRow.addView(logo, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(8) })
+        titleRow.addView(logo, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) })
         titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val icon = dp(36)
         titleRow.addView(corner(PakerIcons.gear(icon, Color.WHITE), x("settings")) { showSettings() }, LinearLayout.LayoutParams(icon, icon).apply { marginStart = dp(8) })
@@ -239,8 +242,8 @@ class MainActivity : Activity() {
         arrange = {
             val side = PakerAds.sideways(this)
             val match = ViewGroup.LayoutParams.MATCH_PARENT
-            header.setPadding(dp(14), dp(if (side) 3 else 8), dp(14), dp(if (side) 3 else 4))
-            logo.layoutParams = logo.layoutParams.apply { width = dp(if (side) 30 else 38); height = width }
+            header.setPadding(dp(12), dp(if (side) 2 else 6), dp(12), dp(if (side) 2 else 6))
+            logo.layoutParams = logo.layoutParams.apply { width = dp(if (side) 30 else 32); height = width }
             body.orientation = if (side) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             flowBox.gravity = if (side) Gravity.CENTER_VERTICAL else Gravity.TOP
             flowBox.setPadding(dp(14), 0, dp(14), dp(if (side) 4 else 8))
@@ -301,7 +304,7 @@ class MainActivity : Activity() {
         }, rowLp(dp(8)))
         content.addView(buttons)
 
-        val ads = PakerAds.view(this, "battery-info", dark)
+        val ads = PakerAds.view(this, "battery-info", dark).apply { setBackgroundColor(bg) }
         root.addView(ads)
         root.clipToPadding = false
 
@@ -619,6 +622,8 @@ class MainActivity : Activity() {
     // kolejność: pl, en, zh, de, fr, es, it, pt, nl, cs, sk, uk, ru, tr; inne języki dostają angielski
     private val codes = listOf("pl", "en", "zh", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr")
     private val extra = mapOf(
+        "app" to listOf("Bateria i zasilanie by Paker", "Battery & Power Info by Paker", "电池与电源信息 by Paker", "Akku- & Strominfo by Paker", "Infos batterie et alimentation by Paker", "Información de batería y energía by Paker", "Info batteria e alimentazione by Paker", "Informações de bateria e energia by Paker", "Accu- en stroominfo by Paker", "Info o baterii a napájení by Paker", "Info o batérii a napájaní by Paker", "Інформація про батарею й живлення by Paker", "Информация о батарее и питании by Paker", "Pil ve Güç Bilgisi by Paker"),
+        "tagline" to listOf("zbada każdą baterię", "checks every battery", "检查每一块电池", "prüft jeden Akku", "vérifie chaque batterie", "comprueba cualquier batería", "controlla ogni batteria", "verifica qualquer bateria", "controleert elke accu", "prověří každou baterii", "preverí každú batériu", "перевірить будь-яку батарею", "проверит любую батарею", "her pili kontrol eder"),
         "settings" to listOf("Ustawienia", "Settings", "设置", "Einstellungen", "Paramètres", "Ajustes", "Impostazioni", "Definições", "Instellingen", "Nastavení", "Nastavenia", "Налаштування", "Настройки", "Ayarlar"),
         "close" to listOf("Zamknij", "Close", "关闭", "Schließen", "Fermer", "Cerrar", "Chiudi", "Fechar", "Sluiten", "Zavřít", "Zavrieť", "Закрити", "Закрыть", "Kapat"),
         "system" to listOf("Język systemu", "System language", "系统语言", "Systemsprache", "Langue du système", "Idioma del sistema", "Lingua di sistema", "Idioma do sistema", "Systeemtaal", "Jazyk systému", "Jazyk systému", "Мова системи", "Язык системы", "Sistem dili"),

@@ -90,6 +90,7 @@ internal object PakerIcons {
         val path = Path().apply { fillType = Path.FillType.EVEN_ODD }; val m = 18f * s; val ro = 9.6f * s; val ri = 7.2f * s
         for (i in 0 until 8) { val t = i * Math.PI / 4; listOf(-0.30 to ri, -0.19 to ro, 0.19 to ro, 0.30 to ri).forEachIndexed { k, (a, r) ->
             val x = (m + r * cos(t + a)).toFloat(); val y = (m + r * sin(t + a)).toFloat(); if (i == 0 && k == 0) path.moveTo(x, y) else path.lineTo(x, y) } }
-        path.close(); path.addCircle(m, m, 3.4f * s, Path.Direction.CW); c.drawPath(path, fill(ink))
+        path.close(); val p = pen(ink, 1.5f * s).apply { strokeJoin = Paint.Join.ROUND; pathEffect = android.graphics.CornerPathEffect(2.2f * s) }
+        c.drawPath(path, p); c.drawCircle(m, m, 2.6f * s, pen(ink, 1.5f * s))
     }
 }
