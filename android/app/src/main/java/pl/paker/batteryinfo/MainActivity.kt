@@ -40,6 +40,9 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 class MainActivity : Activity() {
+    /** Pilot telewizora i klawiatura: strzałki chodzą po przyciskach. */
+    override fun dispatchKeyEvent(e: android.view.KeyEvent) = PakerPilot.key(this, e) || super.dispatchKeyEvent(e)
+
 
     private val teal = Color.parseColor("#00BFA5")
     private val tealDark = Color.parseColor("#00A692")
@@ -339,6 +342,8 @@ class MainActivity : Activity() {
         }
 
         setContentView(root)
+
+        PakerPilot.attach(window)
     }
 
     private fun intervalLabel(sec: Int): String = if (sec < 60) "$sec s" else "${sec / 60} min"

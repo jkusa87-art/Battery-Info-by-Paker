@@ -107,12 +107,11 @@ object PakerAds {
         val title = FEEDBACK[lang] ?: FEEDBACK.getValue("en")
         fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         return TextView(context).apply {
-            text = "✉"
+            foreground = PakerEnvelope(this, dp(18).toFloat())
             gravity = Gravity.CENTER
             contentDescription = title
             setTextColor(if (dark) Color.WHITE else Color.parseColor("#1d1d1f"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            setPadding(0, 0, 0, dp(1))
             isClickable = true
             isFocusable = true
             minimumWidth = dp(48)

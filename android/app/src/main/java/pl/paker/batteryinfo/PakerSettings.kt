@@ -74,6 +74,6 @@ internal class PakerSettings(private val a: Activity, private val dark: Boolean)
             val w = a.resources.displayMetrics.widthPixels
             setLayout(minOf(w - dp(24), dp(560)), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
-        dialog.show()
+        dialog.show(); PakerPilot.attach(dialog.window)
     }
 }

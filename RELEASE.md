@@ -1,5 +1,5 @@
-## battery-info 0.7.1
+## battery-info 0.7.2
 
-Na Windows program odczytuje też baterie myszy, klawiatur, słuchawek i padów z własnym odbiornikiem USB (m.in. wiele modeli Logitech, Razer, SteelSeries, HyperX i Corsair). Odczyt pochodzi z wolnego programu BatteryHub (GNU GPL v3).
+Obsługa pilota telewizora: strzałki przechodzą po przyciskach, pomarańczowa ramka pokazuje, gdzie jesteś, a program ma kafelek na ekranie głównym Android TV. Koperta „Prześlij uwagi” jest dokładnie na środku kółka.
 
-On Windows the program now also reads the batteries of mice, keyboards, headsets and controllers with their own USB receiver (including many Logitech, Razer, SteelSeries, HyperX and Corsair models). The reading code comes from the free program BatteryHub (GNU GPL v3).
+TV remote support: arrows move between buttons, an orange frame shows where you are, and the app has a tile on the Android TV home screen. The “Send feedback” envelope is exactly in the middle of its circle.
