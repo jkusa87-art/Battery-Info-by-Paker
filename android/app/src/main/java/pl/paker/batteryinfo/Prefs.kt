@@ -16,6 +16,10 @@ class Prefs(ctx: Context) {
         get() = sp.getString("theme", "auto")?.takeIf { it == "light" || it == "dark" } ?: "auto"
         set(v) { sp.edit().putString("theme", v).apply() }
 
+    var askedBluetooth: Boolean
+        get() = sp.getBoolean("bt_asked", false)
+        set(v) { sp.edit().putBoolean("bt_asked", v).apply() }
+
     var alertsEnabled: Boolean
         get() = sp.getBoolean("al_on", false)
         set(v) { sp.edit().putBoolean("al_on", v).apply() }

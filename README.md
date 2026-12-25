@@ -15,7 +15,7 @@
 
 **Zbada każdą baterię.**
 
-Darmowy zamiennik BatteryInfo i Ampere: prąd ładowania i poboru w mA, moc w W, napięcie, poziom, zdrowie i zużycie baterii, liczba cykli, pojemność, temperatura oraz wykres na żywo. Na komputerze bez baterii pokazuje pobór mocy, zużycie i koszt prądu. Działa na laptopie z Windows i na telefonie z Androidem. Nic nie jest wysyłane z Twojego urządzenia.
+Darmowy zamiennik BatteryInfo i Ampere: prąd ładowania i poboru w mA, moc w W, napięcie, poziom, zdrowie i zużycie baterii, liczba cykli, pojemność, temperatura oraz wykres na żywo. Pokazuje też baterie podłączonych słuchawek, myszy, klawiatury i innych urządzeń Bluetooth. Na komputerze bez baterii pokazuje pobór mocy, zużycie i koszt prądu. Działa na laptopie z Windows i na telefonie z Androidem. Nic nie jest wysyłane z Twojego urządzenia.
 
 ## 📥 Pobierz
 

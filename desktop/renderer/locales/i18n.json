@@ -133,7 +133,18 @@
 "cost": "Cost",
 "name": "English",
 "webnote": "The browser only reports the level, charging state and estimated time. Current (mA), voltage, health and cycles are in the app for Windows and Android.",
-"webnobat": "This browser does not share battery data. Open the page in Chrome or Edge, or install the app."
+"webnobat": "This browser does not share battery data. Open the page in Chrome or Edge, or install the app.",
+"dev": "Connected devices",
+"devnone": "No connected device gives the system its battery level. Bluetooth devices usually do, devices with their own USB receiver usually don’t.",
+"devtray": "Device levels by the clock",
+"devlow": "Warn when a device battery is low",
+"devT": "{0}: {1}% left",
+"devB": "Charge it or replace the battery.",
+"devperm": "Show headphones, watch and other Bluetooth devices",
+"lvlow": "Low",
+"lvmed": "Medium",
+"lvhigh": "High",
+"lvfull": "Full"
 },
 "pl": {
 "wait": "Czekaj, trwa odczyt…",
@@ -269,7 +280,18 @@
 "cost": "Koszt",
 "name": "Polski",
 "webnote": "Przeglądarka podaje tylko poziom, stan ładowania i szacowany czas. Prąd (mA), napięcie, zdrowie i cykle pokazuje aplikacja na Windows i Androida.",
-"webnobat": "Ta przeglądarka nie udostępnia danych baterii. Otwórz stronę w Chrome lub Edge albo zainstaluj aplikację."
+"webnobat": "Ta przeglądarka nie udostępnia danych baterii. Otwórz stronę w Chrome lub Edge albo zainstaluj aplikację.",
+"dev": "Podłączone urządzenia",
+"devnone": "Żadne podłączone urządzenie nie podaje systemowi poziomu baterii. Zwykle robią to urządzenia Bluetooth, a te z własnym odbiornikiem USB zwykle nie.",
+"devtray": "Poziom urządzeń przy zegarze",
+"devlow": "Ostrzegaj o słabej baterii urządzenia",
+"devT": "{0}: zostało {1}%",
+"devB": "Naładuj urządzenie albo wymień baterię.",
+"devperm": "Pokaż słuchawki, zegarek i inne urządzenia Bluetooth",
+"lvlow": "Niski",
+"lvmed": "Średni",
+"lvhigh": "Wysoki",
+"lvfull": "Pełny"
 },
 "cs": {
 "wait": "Čekejte, probíhá čtení…",
@@ -405,7 +427,18 @@
 "cost": "Cena",
 "name": "Čeština",
 "webnote": "Prohlížeč hlásí jen úroveň, stav nabíjení a odhadovaný čas. Proud (mA), napětí, stav a cykly ukáže aplikace pro Windows a Android.",
-"webnobat": "Tento prohlížeč nesdílí údaje o baterii. Otevřete stránku v Chrome nebo Edge, nebo nainstalujte aplikaci."
+"webnobat": "Tento prohlížeč nesdílí údaje o baterii. Otevřete stránku v Chrome nebo Edge, nebo nainstalujte aplikaci.",
+"dev": "Připojená zařízení",
+"devnone": "Žádné připojené zařízení nehlásí systému stav baterie. Zařízení Bluetooth to obvykle dělají, zařízení s vlastním USB přijímačem obvykle ne.",
+"devtray": "Stav zařízení u hodin",
+"devlow": "Upozornit na slabou baterii zařízení",
+"devT": "{0}: zbývá {1} %",
+"devB": "Nabijte zařízení nebo vyměňte baterii.",
+"devperm": "Zobrazit sluchátka, hodinky a další zařízení Bluetooth",
+"lvlow": "Nízký",
+"lvmed": "Střední",
+"lvhigh": "Vysoký",
+"lvfull": "Plný"
 },
 "de": {
 "wait": "Bitte warten, Akku wird ausgelesen…",
@@ -541,7 +574,18 @@
 "cost": "Kosten",
 "name": "Deutsch",
 "webnote": "Der Browser meldet nur Ladestand, Ladezustand und geschätzte Zeit. Strom (mA), Spannung, Zustand und Zyklen zeigt die App für Windows und Android.",
-"webnobat": "Dieser Browser gibt keine Akkudaten frei. Öffnen Sie die Seite in Chrome oder Edge oder installieren Sie die App."
+"webnobat": "Dieser Browser gibt keine Akkudaten frei. Öffnen Sie die Seite in Chrome oder Edge oder installieren Sie die App.",
+"dev": "Verbundene Geräte",
+"devnone": "Kein verbundenes Gerät meldet dem System seinen Akkustand. Bluetooth-Geräte tun das meist, Geräte mit eigenem USB-Empfänger meist nicht.",
+"devtray": "Gerätestände neben der Uhr",
+"devlow": "Bei schwachem Geräteakku warnen",
+"devT": "{0}: noch {1} %",
+"devB": "Laden Sie das Gerät oder wechseln Sie die Batterie.",
+"devperm": "Kopfhörer, Uhr und andere Bluetooth-Geräte anzeigen",
+"lvlow": "Niedrig",
+"lvmed": "Mittel",
+"lvhigh": "Hoch",
+"lvfull": "Voll"
 },
 "es": {
 "wait": "Espera, leyendo la batería…",
@@ -677,7 +721,18 @@
 "cost": "Coste",
 "name": "Español",
 "webnote": "El navegador solo indica el nivel, el estado de carga y el tiempo estimado. La corriente (mA), el voltaje, la salud y los ciclos están en la app para Windows y Android.",
-"webnobat": "Este navegador no comparte datos de la batería. Abre la página en Chrome o Edge, o instala la app."
+"webnobat": "Este navegador no comparte datos de la batería. Abre la página en Chrome o Edge, o instala la app.",
+"dev": "Dispositivos conectados",
+"devnone": "Ningún dispositivo conectado indica al sistema su nivel de batería. Los Bluetooth suelen hacerlo; los que usan su propio receptor USB, normalmente no.",
+"devtray": "Niveles junto al reloj",
+"devlow": "Avisar si un dispositivo tiene poca batería",
+"devT": "{0}: queda un {1} %",
+"devB": "Cárgalo o cambia la pila.",
+"devperm": "Mostrar auriculares, reloj y otros dispositivos Bluetooth",
+"lvlow": "Bajo",
+"lvmed": "Medio",
+"lvhigh": "Alto",
+"lvfull": "Lleno"
 },
 "fr": {
 "wait": "Patientez, lecture en cours…",
@@ -813,7 +868,18 @@
 "cost": "Coût",
 "name": "Français",
 "webnote": "Le navigateur indique seulement le niveau, l’état de charge et le temps estimé. Courant (mA), tension, santé et cycles sont dans l’application Windows et Android.",
-"webnobat": "Ce navigateur ne partage pas les données de batterie. Ouvrez la page dans Chrome ou Edge, ou installez l’application."
+"webnobat": "Ce navigateur ne partage pas les données de batterie. Ouvrez la page dans Chrome ou Edge, ou installez l’application.",
+"dev": "Appareils connectés",
+"devnone": "Aucun appareil connecté n’indique son niveau de batterie au système. Les appareils Bluetooth le font en général, ceux avec leur propre récepteur USB rarement.",
+"devtray": "Niveaux près de l’horloge",
+"devlow": "Prévenir si la batterie d’un appareil est faible",
+"devT": "{0} : {1} % restants",
+"devB": "Rechargez-le ou changez la pile.",
+"devperm": "Afficher casque, montre et autres appareils Bluetooth",
+"lvlow": "Faible",
+"lvmed": "Moyen",
+"lvhigh": "Élevé",
+"lvfull": "Plein"
 },
 "it": {
 "wait": "Attendi, lettura in corso…",
@@ -949,7 +1015,18 @@
 "cost": "Costo",
 "name": "Italiano",
 "webnote": "Il browser fornisce solo livello, stato di carica e tempo stimato. Corrente (mA), tensione, salute e cicli sono nell’app per Windows e Android.",
-"webnobat": "Questo browser non condivide i dati della batteria. Apri la pagina in Chrome o Edge oppure installa l’app."
+"webnobat": "Questo browser non condivide i dati della batteria. Apri la pagina in Chrome o Edge oppure installa l’app.",
+"dev": "Dispositivi collegati",
+"devnone": "Nessun dispositivo collegato comunica al sistema il livello della batteria. Di solito lo fanno i dispositivi Bluetooth, non quelli con un proprio ricevitore USB.",
+"devtray": "Livelli accanto all’orologio",
+"devlow": "Avvisa se un dispositivo è scarico",
+"devT": "{0}: resta il {1}%",
+"devB": "Ricaricalo o cambia la batteria.",
+"devperm": "Mostra cuffie, orologio e altri dispositivi Bluetooth",
+"lvlow": "Basso",
+"lvmed": "Medio",
+"lvhigh": "Alto",
+"lvfull": "Pieno"
 },
 "nl": {
 "wait": "Even geduld, bezig met uitlezen…",
@@ -1085,7 +1162,18 @@
 "cost": "Kosten",
 "name": "Nederlands",
 "webnote": "De browser geeft alleen niveau, laadstatus en geschatte tijd. Stroom (mA), spanning, conditie en cycli staan in de app voor Windows en Android.",
-"webnobat": "Deze browser deelt geen accugegevens. Open de pagina in Chrome of Edge, of installeer de app."
+"webnobat": "Deze browser deelt geen accugegevens. Open de pagina in Chrome of Edge, of installeer de app.",
+"dev": "Verbonden apparaten",
+"devnone": "Geen verbonden apparaat geeft zijn batterijniveau door aan het systeem. Bluetooth-apparaten doen dat meestal wel, apparaten met een eigen USB-ontvanger meestal niet.",
+"devtray": "Niveaus bij de klok",
+"devlow": "Waarschuwen bij lage apparaatbatterij",
+"devT": "{0}: nog {1}%",
+"devB": "Laad het op of vervang de batterij.",
+"devperm": "Koptelefoon, horloge en andere Bluetooth-apparaten tonen",
+"lvlow": "Laag",
+"lvmed": "Gemiddeld",
+"lvhigh": "Hoog",
+"lvfull": "Vol"
 },
 "pt": {
 "wait": "Aguarde, a ler a bateria…",
@@ -1221,7 +1309,18 @@
 "cost": "Custo",
 "name": "Português",
 "webnote": "O navegador só informa o nível, o estado de carga e o tempo estimado. Corrente (mA), tensão, saúde e ciclos estão no app para Windows e Android.",
-"webnobat": "Este navegador não partilha dados da bateria. Abra a página no Chrome ou Edge, ou instale o app."
+"webnobat": "Este navegador não partilha dados da bateria. Abra a página no Chrome ou Edge, ou instale o app.",
+"dev": "Dispositivos ligados",
+"devnone": "Nenhum dispositivo ligado indica ao sistema o nível da bateria. Os Bluetooth costumam indicar; os que têm recetor USB próprio normalmente não.",
+"devtray": "Níveis junto ao relógio",
+"devlow": "Avisar quando a bateria de um dispositivo estiver fraca",
+"devT": "{0}: restam {1}%",
+"devB": "Carregue-o ou troque a pilha.",
+"devperm": "Mostrar auscultadores, relógio e outros dispositivos Bluetooth",
+"lvlow": "Baixo",
+"lvmed": "Médio",
+"lvhigh": "Alto",
+"lvfull": "Cheio"
 },
 "ru": {
 "wait": "Подождите, идёт чтение…",
@@ -1357,7 +1456,18 @@
 "cost": "Стоимость",
 "name": "Русский",
 "webnote": "Браузер сообщает только уровень, состояние зарядки и оценку времени. Ток (мА), напряжение, состояние и циклы — в приложении для Windows и Android.",
-"webnobat": "Этот браузер не передаёт данные батареи. Откройте страницу в Chrome или Edge либо установите приложение."
+"webnobat": "Этот браузер не передаёт данные батареи. Откройте страницу в Chrome или Edge либо установите приложение.",
+"dev": "Подключённые устройства",
+"devnone": "Ни одно подключённое устройство не сообщает системе заряд батареи. Устройства Bluetooth обычно сообщают, а устройства со своим USB-приёмником обычно нет.",
+"devtray": "Заряд устройств у часов",
+"devlow": "Предупреждать о низком заряде устройства",
+"devT": "{0}: осталось {1}%",
+"devB": "Зарядите устройство или замените батарею.",
+"devperm": "Показать наушники, часы и другие устройства Bluetooth",
+"lvlow": "Низкий",
+"lvmed": "Средний",
+"lvhigh": "Высокий",
+"lvfull": "Полный"
 },
 "sk": {
 "wait": "Čakajte, prebieha čítanie…",
@@ -1493,7 +1603,18 @@
 "cost": "Cena",
 "name": "Slovenčina",
 "webnote": "Prehliadač hlási len úroveň, stav nabíjania a odhadovaný čas. Prúd (mA), napätie, stav a cykly ukáže aplikácia pre Windows a Android.",
-"webnobat": "Tento prehliadač nezdieľa údaje o batérii. Otvorte stránku v Chrome alebo Edge, alebo nainštalujte aplikáciu."
+"webnobat": "Tento prehliadač nezdieľa údaje o batérii. Otvorte stránku v Chrome alebo Edge, alebo nainštalujte aplikáciu.",
+"dev": "Pripojené zariadenia",
+"devnone": "Žiadne pripojené zariadenie nehlási systému stav batérie. Zariadenia Bluetooth to zvyčajne robia, zariadenia s vlastným USB prijímačom zvyčajne nie.",
+"devtray": "Stav zariadení pri hodinách",
+"devlow": "Upozorniť na slabú batériu zariadenia",
+"devT": "{0}: zostáva {1} %",
+"devB": "Nabite zariadenie alebo vymeňte batériu.",
+"devperm": "Zobraziť slúchadlá, hodinky a ďalšie zariadenia Bluetooth",
+"lvlow": "Nízky",
+"lvmed": "Stredný",
+"lvhigh": "Vysoký",
+"lvfull": "Plný"
 },
 "tr": {
 "wait": "Bekleyin, okunuyor…",
@@ -1629,7 +1750,18 @@
 "cost": "Maliyet",
 "name": "Türkçe",
 "webnote": "Tarayıcı yalnızca seviyeyi, şarj durumunu ve tahmini süreyi bildirir. Akım (mA), voltaj, sağlık ve döngüler Windows ve Android uygulamasında.",
-"webnobat": "Bu tarayıcı pil verilerini paylaşmıyor. Sayfayı Chrome veya Edge’de açın ya da uygulamayı yükleyin."
+"webnobat": "Bu tarayıcı pil verilerini paylaşmıyor. Sayfayı Chrome veya Edge’de açın ya da uygulamayı yükleyin.",
+"dev": "Bağlı cihazlar",
+"devnone": "Bağlı hiçbir cihaz pil düzeyini sisteme bildirmiyor. Bluetooth cihazları genelde bildirir, kendi USB alıcısı olanlar genelde bildirmez.",
+"devtray": "Saatin yanında cihaz düzeyleri",
+"devlow": "Cihaz pili azalınca uyar",
+"devT": "{0}: %{1} kaldı",
+"devB": "Cihazı şarj edin veya pilini değiştirin.",
+"devperm": "Kulaklık, saat ve diğer Bluetooth cihazlarını göster",
+"lvlow": "Düşük",
+"lvmed": "Orta",
+"lvhigh": "Yüksek",
+"lvfull": "Dolu"
 },
 "uk": {
 "wait": "Зачекайте, триває читання…",
@@ -1765,7 +1897,18 @@
 "cost": "Вартість",
 "name": "Українська",
 "webnote": "Браузер повідомляє лише рівень, стан заряджання й орієнтовний час. Струм (мА), напруга, стан і цикли — у застосунку для Windows і Android.",
-"webnobat": "Цей браузер не надає даних батареї. Відкрийте сторінку в Chrome або Edge чи встановіть застосунок."
+"webnobat": "Цей браузер не надає даних батареї. Відкрийте сторінку в Chrome або Edge чи встановіть застосунок.",
+"dev": "Підключені пристрої",
+"devnone": "Жоден підключений пристрій не повідомляє системі заряд батареї. Пристрої Bluetooth зазвичай повідомляють, а пристрої з власним USB-приймачем зазвичай ні.",
+"devtray": "Заряд пристроїв біля годинника",
+"devlow": "Попереджати про низький заряд пристрою",
+"devT": "{0}: залишилося {1}%",
+"devB": "Зарядіть пристрій або замініть батарею.",
+"devperm": "Показати навушники, годинник та інші пристрої Bluetooth",
+"lvlow": "Низький",
+"lvmed": "Середній",
+"lvhigh": "Високий",
+"lvfull": "Повний"
 },
 "zh": {
 "wait": "请稍候，正在读取…",
@@ -1901,7 +2044,18 @@
 "cost": "费用",
 "name": "简体中文",
 "webnote": "浏览器只提供电量、充电状态和预计时间。电流 (mA)、电压、健康度和循环次数请使用 Windows 和 Android 应用。",
-"webnobat": "此浏览器不提供电池数据。请在 Chrome 或 Edge 中打开本页，或安装应用。"
+"webnobat": "此浏览器不提供电池数据。请在 Chrome 或 Edge 中打开本页，或安装应用。",
+"dev": "已连接的设备",
+"devnone": "没有已连接的设备向系统报告电量。蓝牙设备通常会报告，使用自带 USB 接收器的设备通常不会。",
+"devtray": "在时钟旁显示设备电量",
+"devlow": "设备电量低时提醒",
+"devT": "{0}：剩余 {1}%",
+"devB": "请充电或更换电池。",
+"devperm": "显示耳机、手表和其他蓝牙设备",
+"lvlow": "低",
+"lvmed": "中",
+"lvhigh": "高",
+"lvfull": "满"
 },
 "ar": {
 "wait": "يرجى الانتظار، جارٍ القراءة…",
@@ -2037,7 +2191,18 @@
 "cost": "التكلفة",
 "name": "العربية",
 "webnote": "يعرض المتصفح المستوى وحالة الشحن والوقت المقدّر فقط. التيار (mA) والجهد والصحة والدورات في تطبيق Windows وAndroid.",
-"webnobat": "هذا المتصفح لا يشارك بيانات البطارية. افتح الصفحة في Chrome أو Edge أو ثبّت التطبيق."
+"webnobat": "هذا المتصفح لا يشارك بيانات البطارية. افتح الصفحة في Chrome أو Edge أو ثبّت التطبيق.",
+"dev": "الأجهزة المتصلة",
+"devnone": "لا يوجد جهاز متصل يبلغ النظام بمستوى بطاريته. أجهزة بلوتوث تفعل ذلك عادةً، أما الأجهزة ذات مستقبل USB الخاص بها فعادةً لا.",
+"devtray": "مستويات الأجهزة بجانب الساعة",
+"devlow": "تنبيه عند انخفاض بطارية جهاز",
+"devT": "{0}: بقي {1}%",
+"devB": "اشحنه أو استبدل البطارية.",
+"devperm": "إظهار السماعات والساعة وأجهزة بلوتوث الأخرى",
+"lvlow": "منخفض",
+"lvmed": "متوسط",
+"lvhigh": "مرتفع",
+"lvfull": "ممتلئ"
 },
 "be": {
 "wait": "Пачакайце, ідзе чытанне…",
@@ -2173,7 +2338,18 @@
 "cost": "Кошт",
 "name": "Беларуская",
 "webnote": "Браўзер паведамляе толькі ўзровень, стан зарадкі і арыенцірны час. Ток (мА), напружанне, стан і цыклы — у праграме для Windows і Android.",
-"webnobat": "Гэты браўзер не дае даных батарэі. Адкрыйце старонку ў Chrome або Edge ці ўсталюйце праграму."
+"webnobat": "Гэты браўзер не дае даных батарэі. Адкрыйце старонку ў Chrome або Edge ці ўсталюйце праграму.",
+"dev": "Падключаныя прылады",
+"devnone": "Ніводная падключаная прылада не паведамляе сістэме зарад батарэі. Прылады Bluetooth звычайна паведамляюць, а прылады з уласным USB-прыёмнікам звычайна не.",
+"devtray": "Зарад прылад каля гадзінніка",
+"devlow": "Папярэджваць пра нізкі зарад прылады",
+"devT": "{0}: засталося {1}%",
+"devB": "Зарадзіце прыладу або заменіце батарэю.",
+"devperm": "Паказаць навушнікі, гадзіннік і іншыя прылады Bluetooth",
+"lvlow": "Нізкі",
+"lvmed": "Сярэдні",
+"lvhigh": "Высокі",
+"lvfull": "Поўны"
 },
 "bg": {
 "wait": "Изчакайте, чете се…",
@@ -2309,7 +2485,18 @@
 "cost": "Цена",
 "name": "Български",
 "webnote": "Браузърът показва само ниво, състояние на зареждане и прогнозно време. Ток (mA), напрежение, състояние и цикли има в приложението за Windows и Android.",
-"webnobat": "Този браузър не споделя данни за батерията. Отворете страницата в Chrome или Edge или инсталирайте приложението."
+"webnobat": "Този браузър не споделя данни за батерията. Отворете страницата в Chrome или Edge или инсталирайте приложението.",
+"dev": "Свързани устройства",
+"devnone": "Никое свързано устройство не съобщава на системата нивото на батерията си. Bluetooth устройствата обикновено го правят, а тези със собствен USB приемник обикновено не.",
+"devtray": "Нива на устройствата до часовника",
+"devlow": "Предупреждение при слаба батерия на устройство",
+"devT": "{0}: остават {1}%",
+"devB": "Заредете го или сменете батерията.",
+"devperm": "Показване на слушалки, часовник и други Bluetooth устройства",
+"lvlow": "Ниско",
+"lvmed": "Средно",
+"lvhigh": "Високо",
+"lvfull": "Пълно"
 },
 "el": {
 "wait": "Περιμένετε, γίνεται ανάγνωση…",
@@ -2445,7 +2632,18 @@
 "cost": "Κόστος",
 "name": "Ελληνικά",
 "webnote": "Το πρόγραμμα περιήγησης δίνει μόνο στάθμη, κατάσταση φόρτισης και εκτιμώμενο χρόνο. Ρεύμα (mA), τάση, υγεία και κύκλοι υπάρχουν στην εφαρμογή για Windows και Android.",
-"webnobat": "Αυτό το πρόγραμμα περιήγησης δεν δίνει δεδομένα μπαταρίας. Ανοίξτε τη σελίδα σε Chrome ή Edge ή εγκαταστήστε την εφαρμογή."
+"webnobat": "Αυτό το πρόγραμμα περιήγησης δεν δίνει δεδομένα μπαταρίας. Ανοίξτε τη σελίδα σε Chrome ή Edge ή εγκαταστήστε την εφαρμογή.",
+"dev": "Συνδεδεμένες συσκευές",
+"devnone": "Καμία συνδεδεμένη συσκευή δεν δίνει στο σύστημα τη στάθμη της μπαταρίας. Οι συσκευές Bluetooth συνήθως το κάνουν, όσες έχουν δικό τους δέκτη USB συνήθως όχι.",
+"devtray": "Επίπεδα συσκευών δίπλα στο ρολόι",
+"devlow": "Προειδοποίηση για χαμηλή μπαταρία συσκευής",
+"devT": "{0}: απομένει {1}%",
+"devB": "Φορτίστε τη ή αλλάξτε την μπαταρία.",
+"devperm": "Εμφάνιση ακουστικών, ρολογιού και άλλων συσκευών Bluetooth",
+"lvlow": "Χαμηλό",
+"lvmed": "Μεσαίο",
+"lvhigh": "Υψηλό",
+"lvfull": "Πλήρες"
 },
 "fa": {
 "wait": "لطفاً صبر کنید، در حال خواندن…",
@@ -2581,7 +2779,18 @@
 "cost": "هزینه",
 "name": "فارسی",
 "webnote": "مرورگر فقط سطح، وضعیت شارژ و زمان تخمینی را نشان می‌دهد. جریان (mA)، ولتاژ، سلامت و چرخه‌ها در برنامهٔ Windows و Android است.",
-"webnobat": "این مرورگر داده‌های باتری را ارائه نمی‌کند. صفحه را در Chrome یا Edge باز کنید یا برنامه را نصب کنید."
+"webnobat": "این مرورگر داده‌های باتری را ارائه نمی‌کند. صفحه را در Chrome یا Edge باز کنید یا برنامه را نصب کنید.",
+"dev": "دستگاه‌های متصل",
+"devnone": "هیچ دستگاه متصلی سطح باتری خود را به سیستم اعلام نمی‌کند. دستگاه‌های بلوتوث معمولاً این کار را می‌کنند، دستگاه‌های دارای گیرنده USB معمولاً نه.",
+"devtray": "سطح دستگاه‌ها کنار ساعت",
+"devlow": "هشدار هنگام کم بودن باتری دستگاه",
+"devT": "{0}: {1}٪ باقی مانده",
+"devB": "آن را شارژ یا باتری را عوض کنید.",
+"devperm": "نمایش هدفون، ساعت و دیگر دستگاه‌های بلوتوث",
+"lvlow": "کم",
+"lvmed": "متوسط",
+"lvhigh": "زیاد",
+"lvfull": "پر"
 },
 "hr": {
 "wait": "Pričekajte, čitanje u tijeku…",
@@ -2717,7 +2926,18 @@
 "cost": "Trošak",
 "name": "Hrvatski",
 "webnote": "Preglednik javlja samo razinu, stanje punjenja i procijenjeno vrijeme. Struja (mA), napon, stanje i ciklusi su u aplikaciji za Windows i Android.",
-"webnobat": "Ovaj preglednik ne dijeli podatke o bateriji. Otvorite stranicu u Chromeu ili Edgeu ili instalirajte aplikaciju."
+"webnobat": "Ovaj preglednik ne dijeli podatke o bateriji. Otvorite stranicu u Chromeu ili Edgeu ili instalirajte aplikaciju.",
+"dev": "Povezani uređaji",
+"devnone": "Nijedan povezani uređaj ne javlja sustavu razinu baterije. Bluetooth uređaji to obično rade, a uređaji s vlastitim USB prijamnikom obično ne.",
+"devtray": "Razine uređaja uz sat",
+"devlow": "Upozori na slabu bateriju uređaja",
+"devT": "{0}: preostalo {1} %",
+"devB": "Napunite ga ili zamijenite bateriju.",
+"devperm": "Prikaži slušalice, sat i druge Bluetooth uređaje",
+"lvlow": "Nisko",
+"lvmed": "Srednje",
+"lvhigh": "Visoko",
+"lvfull": "Puno"
 },
 "hu": {
 "wait": "Várjon, olvasás folyamatban…",
@@ -2853,7 +3073,18 @@
 "cost": "Költség",
 "name": "Magyar",
 "webnote": "A böngésző csak a szintet, a töltés állapotát és a becsült időt adja meg. Áram (mA), feszültség, állapot és ciklusok a Windows- és Android-alkalmazásban.",
-"webnobat": "Ez a böngésző nem ad akkumulátoradatokat. Nyissa meg az oldalt Chrome-ban vagy Edge-ben, vagy telepítse az alkalmazást."
+"webnobat": "Ez a böngésző nem ad akkumulátoradatokat. Nyissa meg az oldalt Chrome-ban vagy Edge-ben, vagy telepítse az alkalmazást.",
+"dev": "Csatlakoztatott eszközök",
+"devnone": "Egyetlen csatlakoztatott eszköz sem közli a rendszerrel a töltöttségét. A Bluetooth-eszközök általában igen, a saját USB-vevővel működők általában nem.",
+"devtray": "Eszközszintek az óra mellett",
+"devlow": "Figyelmeztetés alacsony eszköztöltöttségnél",
+"devT": "{0}: {1}% maradt",
+"devB": "Töltse fel, vagy cserélje ki az elemet.",
+"devperm": "Fejhallgató, óra és más Bluetooth-eszközök megjelenítése",
+"lvlow": "Alacsony",
+"lvmed": "Közepes",
+"lvhigh": "Magas",
+"lvfull": "Teljes"
 },
 "id": {
 "wait": "Tunggu, sedang membaca…",
@@ -2989,7 +3220,18 @@
 "cost": "Biaya",
 "name": "Bahasa Indonesia",
 "webnote": "Browser hanya memberi level, status pengisian, dan perkiraan waktu. Arus (mA), tegangan, kesehatan, dan siklus ada di aplikasi Windows dan Android.",
-"webnobat": "Browser ini tidak membagikan data baterai. Buka halaman di Chrome atau Edge, atau pasang aplikasinya."
+"webnobat": "Browser ini tidak membagikan data baterai. Buka halaman di Chrome atau Edge, atau pasang aplikasinya.",
+"dev": "Perangkat terhubung",
+"devnone": "Tidak ada perangkat terhubung yang melaporkan level baterainya ke sistem. Perangkat Bluetooth biasanya melaporkan, perangkat dengan penerima USB sendiri biasanya tidak.",
+"devtray": "Level perangkat di dekat jam",
+"devlow": "Peringatkan jika baterai perangkat lemah",
+"devT": "{0}: tersisa {1}%",
+"devB": "Isi daya atau ganti baterainya.",
+"devperm": "Tampilkan headphone, jam, dan perangkat Bluetooth lain",
+"lvlow": "Rendah",
+"lvmed": "Sedang",
+"lvhigh": "Tinggi",
+"lvfull": "Penuh"
 },
 "ja": {
 "wait": "お待ちください。読み取り中…",
@@ -3125,7 +3367,18 @@
 "cost": "料金",
 "name": "日本語",
 "webnote": "ブラウザーが提供するのは残量、充電状態、推定時間だけです。電流 (mA)、電圧、健康度、サイクル数は Windows・Android アプリで確認できます。",
-"webnobat": "このブラウザーはバッテリー情報を提供しません。Chrome か Edge で開くか、アプリをインストールしてください。"
+"webnobat": "このブラウザーはバッテリー情報を提供しません。Chrome か Edge で開くか、アプリをインストールしてください。",
+"dev": "接続中のデバイス",
+"devnone": "バッテリー残量をシステムに通知している接続機器はありません。Bluetooth機器は通常通知しますが、専用USBレシーバーの機器は通常通知しません。",
+"devtray": "時計の横に機器の残量を表示",
+"devlow": "機器の残量低下を通知",
+"devT": "{0}：残り {1}%",
+"devB": "充電するか電池を交換してください。",
+"devperm": "ヘッドホン、時計などのBluetooth機器を表示",
+"lvlow": "低",
+"lvmed": "中",
+"lvhigh": "高",
+"lvfull": "満充電"
 },
 "ko": {
 "wait": "잠시 기다려 주세요. 읽는 중…",
@@ -3261,7 +3514,18 @@
 "cost": "요금",
 "name": "한국어",
 "webnote": "브라우저는 잔량, 충전 상태, 예상 시간만 제공합니다. 전류(mA), 전압, 상태, 사이클은 Windows·Android 앱에서 볼 수 있습니다.",
-"webnobat": "이 브라우저는 배터리 정보를 제공하지 않습니다. Chrome이나 Edge에서 열거나 앱을 설치하세요."
+"webnobat": "이 브라우저는 배터리 정보를 제공하지 않습니다. Chrome이나 Edge에서 열거나 앱을 설치하세요.",
+"dev": "연결된 기기",
+"devnone": "시스템에 배터리 잔량을 알려주는 연결된 기기가 없습니다. 블루투스 기기는 보통 알려주지만 전용 USB 수신기를 쓰는 기기는 보통 알려주지 않습니다.",
+"devtray": "시계 옆에 기기 배터리 표시",
+"devlow": "기기 배터리가 부족하면 알림",
+"devT": "{0}: {1}% 남음",
+"devB": "충전하거나 배터리를 교체하세요.",
+"devperm": "헤드폰, 시계 등 블루투스 기기 표시",
+"lvlow": "낮음",
+"lvmed": "보통",
+"lvhigh": "높음",
+"lvfull": "가득 참"
 },
 "ro": {
 "wait": "Așteptați, se citește…",
@@ -3397,7 +3661,18 @@
 "cost": "Cost",
 "name": "Română",
 "webnote": "Browserul raportează doar nivelul, starea de încărcare și timpul estimat. Curentul (mA), tensiunea, starea și ciclurile sunt în aplicația pentru Windows și Android.",
-"webnobat": "Acest browser nu oferă date despre baterie. Deschideți pagina în Chrome sau Edge ori instalați aplicația."
+"webnobat": "Acest browser nu oferă date despre baterie. Deschideți pagina în Chrome sau Edge ori instalați aplicația.",
+"dev": "Dispozitive conectate",
+"devnone": "Niciun dispozitiv conectat nu comunică sistemului nivelul bateriei. Dispozitivele Bluetooth o fac de obicei, cele cu receptor USB propriu de obicei nu.",
+"devtray": "Niveluri lângă ceas",
+"devlow": "Avertizează la baterie slabă a unui dispozitiv",
+"devT": "{0}: a rămas {1}%",
+"devB": "Încărcați-l sau înlocuiți bateria.",
+"devperm": "Afișează căștile, ceasul și alte dispozitive Bluetooth",
+"lvlow": "Scăzut",
+"lvmed": "Mediu",
+"lvhigh": "Ridicat",
+"lvfull": "Plin"
 },
 "sl": {
 "wait": "Počakajte, branje poteka…",
@@ -3533,7 +3808,18 @@
 "cost": "Strošek",
 "name": "Slovenščina",
 "webnote": "Brskalnik sporoča le raven, stanje polnjenja in ocenjeni čas. Tok (mA), napetost, stanje in cikli so v aplikaciji za Windows in Android.",
-"webnobat": "Ta brskalnik ne deli podatkov o bateriji. Odprite stran v Chromu ali Edgeu ali namestite aplikacijo."
+"webnobat": "Ta brskalnik ne deli podatkov o bateriji. Odprite stran v Chromu ali Edgeu ali namestite aplikacijo.",
+"dev": "Povezane naprave",
+"devnone": "Nobena povezana naprava sistemu ne sporoča ravni baterije. Naprave Bluetooth to običajno počnejo, tiste z lastnim sprejemnikom USB pa običajno ne.",
+"devtray": "Stanje naprav ob uri",
+"devlow": "Opozori na šibko baterijo naprave",
+"devT": "{0}: še {1} %",
+"devB": "Napolnite jo ali zamenjajte baterijo.",
+"devperm": "Pokaži slušalke, uro in druge naprave Bluetooth",
+"lvlow": "Nizko",
+"lvmed": "Srednje",
+"lvhigh": "Visoko",
+"lvfull": "Polno"
 },
 "sv": {
 "wait": "Vänta, läser av…",
@@ -3669,7 +3955,18 @@
 "cost": "Kostnad",
 "name": "Svenska",
 "webnote": "Webbläsaren visar bara nivå, laddningsstatus och beräknad tid. Ström (mA), spänning, hälsa och cykler finns i appen för Windows och Android.",
-"webnobat": "Den här webbläsaren delar inte batteridata. Öppna sidan i Chrome eller Edge, eller installera appen."
+"webnobat": "Den här webbläsaren delar inte batteridata. Öppna sidan i Chrome eller Edge, eller installera appen.",
+"dev": "Anslutna enheter",
+"devnone": "Ingen ansluten enhet meddelar systemet sin batterinivå. Bluetooth-enheter gör det oftast, enheter med egen USB-mottagare oftast inte.",
+"devtray": "Enhetsnivåer vid klockan",
+"devlow": "Varna vid lågt batteri i en enhet",
+"devT": "{0}: {1} % kvar",
+"devB": "Ladda den eller byt batteri.",
+"devperm": "Visa hörlurar, klocka och andra Bluetooth-enheter",
+"lvlow": "Låg",
+"lvmed": "Medel",
+"lvhigh": "Hög",
+"lvfull": "Full"
 },
 "th": {
 "wait": "โปรดรอ กำลังอ่านข้อมูล…",
@@ -3805,7 +4102,18 @@
 "cost": "ค่าใช้จ่าย",
 "name": "ไทย",
 "webnote": "เบราว์เซอร์แสดงเพียงระดับแบตเตอรี่ สถานะการชาร์จ และเวลาโดยประมาณ กระแส (mA) แรงดัน สุขภาพ และรอบการชาร์จ ดูได้ในแอป Windows และ Android",
-"webnobat": "เบราว์เซอร์นี้ไม่ให้ข้อมูลแบตเตอรี่ เปิดหน้าใน Chrome หรือ Edge หรือติดตั้งแอป"
+"webnobat": "เบราว์เซอร์นี้ไม่ให้ข้อมูลแบตเตอรี่ เปิดหน้าใน Chrome หรือ Edge หรือติดตั้งแอป",
+"dev": "อุปกรณ์ที่เชื่อมต่อ",
+"devnone": "ไม่มีอุปกรณ์ที่เชื่อมต่อรายงานระดับแบตเตอรี่ให้ระบบ อุปกรณ์บลูทูธมักรายงาน แต่อุปกรณ์ที่ใช้ตัวรับ USB ของตัวเองมักไม่รายงาน",
+"devtray": "แสดงระดับอุปกรณ์ข้างนาฬิกา",
+"devlow": "เตือนเมื่อแบตเตอรี่อุปกรณ์เหลือน้อย",
+"devT": "{0}: เหลือ {1}%",
+"devB": "ชาร์จหรือเปลี่ยนแบตเตอรี่",
+"devperm": "แสดงหูฟัง นาฬิกา และอุปกรณ์บลูทูธอื่น",
+"lvlow": "ต่ำ",
+"lvmed": "ปานกลาง",
+"lvhigh": "สูง",
+"lvfull": "เต็ม"
 },
 "vi": {
 "wait": "Vui lòng chờ, đang đọc…",
@@ -3941,7 +4249,18 @@
 "cost": "Chi phí",
 "name": "Tiếng Việt",
 "webnote": "Trình duyệt chỉ cho biết mức pin, trạng thái sạc và thời gian ước tính. Dòng điện (mA), điện áp, độ chai và số chu kỳ có trong ứng dụng Windows và Android.",
-"webnobat": "Trình duyệt này không cung cấp dữ liệu pin. Hãy mở trang trong Chrome hoặc Edge, hoặc cài ứng dụng."
+"webnobat": "Trình duyệt này không cung cấp dữ liệu pin. Hãy mở trang trong Chrome hoặc Edge, hoặc cài ứng dụng.",
+"dev": "Thiết bị đã kết nối",
+"devnone": "Không có thiết bị đã kết nối nào báo mức pin cho hệ thống. Thiết bị Bluetooth thường có báo, thiết bị dùng đầu thu USB riêng thường không.",
+"devtray": "Mức pin thiết bị cạnh đồng hồ",
+"devlow": "Cảnh báo khi pin thiết bị yếu",
+"devT": "{0}: còn {1}%",
+"devB": "Hãy sạc hoặc thay pin.",
+"devperm": "Hiện tai nghe, đồng hồ và thiết bị Bluetooth khác",
+"lvlow": "Thấp",
+"lvmed": "Trung bình",
+"lvhigh": "Cao",
+"lvfull": "Đầy"
 },
 "zh-TW": {
 "wait": "請稍候，正在讀取…",
@@ -4077,7 +4396,18 @@
 "cost": "費用",
 "name": "繁體中文",
 "webnote": "瀏覽器只提供電量、充電狀態和預估時間。電流 (mA)、電壓、健康度和循環次數請使用 Windows 和 Android 應用程式。",
-"webnobat": "此瀏覽器不提供電池資料。請在 Chrome 或 Edge 中開啟本頁，或安裝應用程式。"
+"webnobat": "此瀏覽器不提供電池資料。請在 Chrome 或 Edge 中開啟本頁，或安裝應用程式。",
+"dev": "已連接的裝置",
+"devnone": "沒有已連接的裝置向系統回報電量。藍牙裝置通常會回報，使用專用 USB 接收器的裝置通常不會。",
+"devtray": "在時鐘旁顯示裝置電量",
+"devlow": "裝置電量低時提醒",
+"devT": "{0}：剩餘 {1}%",
+"devB": "請充電或更換電池。",
+"devperm": "顯示耳機、手錶和其他藍牙裝置",
+"lvlow": "低",
+"lvmed": "中",
+"lvhigh": "高",
+"lvfull": "滿"
 },
 "ca": {
 "wait": "Espereu, s’està llegint…",
@@ -4213,6 +4543,17 @@
 "cost": "Cost",
 "name": "Valencià",
 "webnote": "El navegador només indica el nivell, l’estat de càrrega i el temps estimat. El corrent (mA), la tensió, la salut i els cicles són a l’aplicació per a Windows i Android.",
-"webnobat": "Aquest navegador no comparteix dades de la bateria. Obriu la pàgina a Chrome o Edge, o instal·leu l’aplicació."
+"webnobat": "Aquest navegador no comparteix dades de la bateria. Obriu la pàgina a Chrome o Edge, o instal·leu l’aplicació.",
+"dev": "Dispositius connectats",
+"devnone": "Cap dispositiu connectat indica al sistema el nivell de bateria. Els Bluetooth solen fer-ho; els que tenen receptor USB propi normalment no.",
+"devtray": "Nivells al costat del rellotge",
+"devlow": "Avisa si un dispositiu té poca bateria",
+"devT": "{0}: queda un {1} %",
+"devB": "Carrega’l o canvia la pila.",
+"devperm": "Mostra auriculars, rellotge i altres dispositius Bluetooth",
+"lvlow": "Baix",
+"lvmed": "Mitjà",
+"lvhigh": "Alt",
+"lvfull": "Ple"
 }
 }

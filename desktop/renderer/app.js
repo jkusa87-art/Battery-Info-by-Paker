@@ -97,6 +97,37 @@
     for (const b of document.querySelectorAll('.seg button')) b.classList.toggle('on', b.dataset.range === range);
   }
 
+  // Baterie podłączonych urządzeń: ikona rodzaju, nazwa, pasek i poziom
+  const ICONS = {
+    mouse: 'M12 3a5 5 0 0 0-5 5v8a5 5 0 0 0 10 0V8a5 5 0 0 0-5-5zM12 7v3',
+    keyboard: 'M3 7h18v10H3zM6 10h1M10 10h1M14 10h1M17 10h1M8 14h8',
+    headphones: 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z',
+    pad: 'M7 7h10a5 5 0 0 1 5 6l-1 4a2 2 0 0 1-4 0l-2-2H9l-2 2a2 2 0 0 1-4 0l-1-4a5 5 0 0 1 5-6zM7 10v3M5.500 11.500h3M16 11h.01M18 13h.01',
+    other: 'M8 7l8 10-4 4V3l4 4-8 10'
+  };
+  async function renderDevices() {
+    if (!window.paker.getDevices) return;
+    const r = await window.paker.getDevices();
+    for (const el of document.querySelectorAll('.devset')) el.hidden = false;
+    $('devs').hidden = !r.ready;
+    $('devNone').hidden = r.list.length > 0;
+    $('devList').replaceChildren(...r.list.map((d) => {
+      const p = d.percent != null ? d.percent : { low: 10, medium: 50, high: 80, full: 100 }[d.level];
+      const row = document.createElement('div');
+      row.className = 'devrow' + (p <= 20 ? ' low' : p <= 45 ? ' mid' : '');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', ICONS[d.kind] || ICONS.other); svg.append(path);
+      const name = document.createElement('span'); name.className = 'devname'; name.textContent = d.name; name.title = d.name;
+      const bar = document.createElement('span'); bar.className = 'devbar';
+      const fill = document.createElement('i'); fill.style.width = p + '%'; bar.append(fill);
+      const val = document.createElement('b'); val.textContent = (d.charging ? '⚡ ' : '') + d.text;
+      row.append(svg, name, bar, val);
+      return row;
+    }));
+  }
+
   // Zakładki przy dwóch bateriach
   function renderTabs() {
     const box = $('tabs');
@@ -246,6 +277,7 @@
       restW: +$('restW').value,
       price: $('price').value,
       currency: $('currency').value,
+      devices: { tray: $('devTray').checked, low: $('devLow').checked },
       lang: settings ? settings.lang : ''
     };
   }
@@ -256,6 +288,7 @@
       const o = document.createElement('option'); o.value = String(s.log.intervalSec); o.textContent = s.log.intervalSec + ' s'; $('logInt').append(o);
       $('logInt').value = String(s.log.intervalSec);
     }
+    if (s.devices) { $('devTray').checked = s.devices.tray; $('devLow').checked = s.devices.low; }
     $('onTop').checked = s.alwaysOnTop;
     $('autostart').checked = s.autostart;
     $('dark').checked = s.dark;
@@ -347,6 +380,7 @@
     } catch (e) {
       $('msg').hidden = false; $('msg').textContent = String(e.message || e);
     }
+    try { await renderDevices(); } catch { /* sam odczyt baterii działa dalej */ }
     setTimeout(tick, POLL_MS);
   }
 
@@ -382,7 +416,7 @@
     $('logo').src = 'frames/f' + lf + '.png';
   }, 700);
 
-  ['cpuMax', 'cpuMaxBat', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark'].forEach((id) => $(id).addEventListener('change', saveForm));
+  ['cpuMax', 'cpuMaxBat', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark', 'devTray', 'devLow'].forEach((id) => $(id).addEventListener('change', saveForm));
   for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => { range = b.dataset.range; render(); });
   $('autostartHome').addEventListener('change', () => { $('autostart').checked = $('autostartHome').checked; saveForm(); });
   $('openLog').addEventListener('click', () => window.paker.showLog());

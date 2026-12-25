@@ -355,4 +355,36 @@ const sanitize = require('../lib/store').sanitizeSettings;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+// --- baterie podłączonych urządzeń ---
+{
+  const dv = require('../lib/devices');
+  const box = '{11111111-2222-3333-4444-555555555555}';
+  const raw = { nodes: [
+    { id: 'BTHENUM\\DEV_AABBCCDDEEFF\\7&1', name: 'WH-1000XM4', cls: 'Bluetooth', box, bat: null, con: true },
+    { id: 'BTHENUM\\{0000111E-0000-1000-8000-00805F9B34FB}_X\\7&1', name: 'WH-1000XM4 Hands-Free AG', cls: 'System', box, bat: 70, con: null },
+    { id: 'BTHLE\\DEV_112233445566\\7&2', name: 'MX Master', cls: 'Bluetooth', box: '', bat: 15, con: true },
+    { id: 'BTHLE\\DEV_665544332211\\7&3', name: 'Off Mouse', cls: 'Bluetooth', box: '{9}', bat: 90, con: false },
+    { id: 'BTHLE\\DEV_010101010101\\7&3', name: 'No level', cls: 'Bluetooth', box: '{8}', bat: null, con: true }
+  ], pads: [{ n: 1, type: 3, level: 1 }, { n: 2, type: 1, level: 3 }] };
+  const l = dv.normalizeWindows(raw);
+  assert.deepStrictEqual(l.map((d) => [d.name, d.kind, d.percent, d.level]), [['MX Master', 'other', 15, null], ['WH-1000XM4', 'headphones', 70, null], ['Xbox Controller 1', 'pad', null, 'low']]);
+  assert.deepStrictEqual(dv.normalizeWindows({ nodes: null, pads: null }), []);
+  assert.deepStrictEqual(dv.normalizeWindows(null), []);
+  const check = dv.createDeviceAlerts();
+  const at = (percent, charging) => check([{ key: 'a', name: 'A', percent, charging }], true, 20).length;
+  assert.deepStrictEqual([at(25), at(20), at(19), at(23), at(30), at(20), at(10, true), at(10)], [0, 1, 0, 0, 0, 1, 0, 1]);
+  assert.strictEqual(check([{ key: 'b', percent: 1 }], false, 20).length, 0);
+  for (const percent of [0, 7, 45, 100]) assert.strictEqual(dv.badge({ percent }).buffer.length, 32 * 32 * 4);
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'paker-dev-'));
+  const put = (e, o) => { fs.mkdirSync(path.join(d2, e)); for (const [k, v] of Object.entries(o)) fs.writeFileSync(path.join(d2, e, k), v + '\n'); };
+  put('BAT0', { type: 'Battery', capacity: 50 });
+  put('hidpp_battery_0', { type: 'Battery', scope: 'Device', capacity: 64, status: 'Discharging', model_name: 'Wireless Mouse M720', online: 1 });
+  put('hidpp_battery_1', { type: 'Battery', scope: 'Device', capacity_level: 'Low', model_name: 'Keyboard K270', online: 1 });
+  assert.deepStrictEqual(dv.readLinux(d2).map((d) => [d.kind, d.percent, d.level]), [['mouse', 64, null], ['keyboard', null, 'low']]);
+  fs.rmSync(d2, { recursive: true, force: true });
+  assert.deepStrictEqual(sanitizeSettings({}).devices, { tray: true, low: true });
+  assert.deepStrictEqual(sanitizeSettings({ devices: { tray: false } }).devices, { tray: false, low: false });
+  if (process.platform === 'win32') dv.getDevices().then((x) => { assert.ok(Array.isArray(x)); console.log('Urządzenia:', x.length); }, (e) => { console.error(e); process.exit(1); });
+}
+
 console.log('Wszystkie testy przeszły.');

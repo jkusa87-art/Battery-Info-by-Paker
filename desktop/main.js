@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const saveDir = require('./paker-folder')('Bateria i zasilanie', 'Battery Info'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const { getBatteries } = require('./lib/battery');
+const { getDevices, createDeviceAlerts, badge } = require('./lib/devices');
 const i18n = require('./lib/i18n');
 const report = require('./lib/report');
 const { createEstimator } = require('./lib/estimator');
@@ -32,6 +33,11 @@ const alerts = createAlerts();
 const pcMeter = createPcMeter();
 let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false, chips = null, chipsAt = 0, laptopRest = null;
 const REST_DEFAULT_W = 8; // dopóki laptop nie popracował na baterii z otwartym programem
+
+let devices = [], devicesReady = false;
+const deviceAlerts = createDeviceAlerts(), deviceTrays = new Map();
+const LEVEL_KEY = { low: 'lvlow', medium: 'lvmed', high: 'lvhigh', full: 'lvfull' };
+const deviceLevel = (d) => (d.percent != null ? `${d.percent}%` : t(LEVEL_KEY[d.level]));
 
 const withUsage = (m, s, u) => { m.usage = { ...u.summary(Date.now()), price: s.price, currency: s.currency }; return m; };
 
@@ -73,8 +79,8 @@ function createWindow(show = true) {
     if (url.startsWith('https://')) shell.openExternal(url); // baner (adres z naszej listy banerów)
     return { action: 'deny' };
   });
-  // komputer bez baterii: zamknięcie okna chowa je do zasobnika, żeby zużycie liczyło się dalej
-  win.on('close', (e) => { if (pcMode && tray && !quitting) { e.preventDefault(); win.hide(); } });
+  // komputer bez baterii albo ikony urządzeń przy zegarze: zamknięcie okna chowa je do zasobnika, żeby pomiar trwał dalej
+  win.on('close', (e) => { if ((pcMode || deviceTrays.size) && tray && !quitting) { e.preventDefault(); win.hide(); } });
   win.on('closed', () => { win = null; grown = false; });
 }
 
@@ -103,6 +109,34 @@ function updateTray(m) {
   }
   if (m.pc) parts.push(`${t('pcpower')}: ${m.pc.estimated ? '≈' : ''}${Math.round(m.pc.totalW)} W`);
   tray.setToolTip(parts.join('\n'));
+}
+
+// ikona z liczbą procent przy zegarze dla każdego podłączonego urządzenia
+function updateDeviceTrays() {
+  const shown = settings.devices.tray ? devices.slice(0, 6) : [];
+  for (const [key, x] of deviceTrays) if (!shown.some((d) => d.key === key)) { x.destroy(); deviceTrays.delete(key); }
+  for (const d of shown) {
+    try {
+      const b = badge(d);
+      const img = nativeImage.createFromBitmap(b.buffer, { width: b.size, height: b.size, scaleFactor: 2 });
+      let x = deviceTrays.get(d.key);
+      if (x) x.setImage(img); else { x = new Tray(img); x.on('click', showWindow); deviceTrays.set(d.key, x); }
+      x.setToolTip(`${d.name}: ${deviceLevel(d)}`);
+      x.setContextMenu(Menu.buildFromTemplate([{ label: t('showwin'), click: showWindow }, { label: t('quit'), click: () => app.quit() }]));
+    } catch { /* bez ikony; poziom jest w oknie */ }
+  }
+}
+
+async function pollDevices() {
+  try {
+    devices = await getDevices();
+    for (const d of deviceAlerts(devices, settings.devices.low, settings.alerts.lowPct)) {
+      notify({ title: d.percent != null ? t('devT', d.name, d.percent) : `${d.name}: ${deviceLevel(d)}`, body: t('devB') });
+    }
+    updateDeviceTrays();
+  } catch { /* zostaje poprzedni odczyt */ }
+  devicesReady = true;
+  setTimeout(pollDevices, win && win.isVisible() ? 60000 : 300000);
 }
 
 function notify(a) {
@@ -173,12 +207,14 @@ async function pollOnce() {
 }
 
 ipcMain.handle('battery:get', () => latest);
+ipcMain.handle('devices:get', () => ({ ready: devicesReady, list: devices.map((d) => ({ ...d, text: deviceLevel(d) })) }));
 ipcMain.handle('site:open', () => shell.openExternal(SITE));
 ipcMain.handle('settings:get', () => settings);
 ipcMain.handle('settings:set', (_e, s) => {
   settings = store.saveSettings(s);
   applyLanguage();
   applyAutostart();
+  updateDeviceTrays();
   if (win) win.setAlwaysOnTop(settings.alwaysOnTop);
   return settings;
 });
@@ -257,6 +293,7 @@ else {
       });
     }
     bootTime().then((t) => { bootAt = t; pollOnce(); });
+    if (process.platform !== 'darwin') setTimeout(pollDevices, 3000);
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
   app.on('before-quit', () => { quitting = true; if (usage && usage.data().since) store.saveUsage(usage.data()); });
