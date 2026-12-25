@@ -8,3 +8,5 @@ local.properties
 _site/
 /desktop/installer/uninstall-files.nsh
 __pycache__/
+devices/obj/
+desktop/devices/

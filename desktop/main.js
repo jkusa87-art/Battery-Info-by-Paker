@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const saveDir = require('./paker-folder')('Bateria i zasilanie', 'Battery Info'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const { getBatteries } = require('./lib/battery');
-const { getDevices, createDeviceAlerts, badge } = require('./lib/devices');
+const { getDevices, stopDevices, createDeviceAlerts, badge } = require('./lib/devices');
 const i18n = require('./lib/i18n');
 const report = require('./lib/report');
 const { createEstimator } = require('./lib/estimator');
@@ -296,6 +296,6 @@ else {
     if (process.platform !== 'darwin') setTimeout(pollDevices, 3000);
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
-  app.on('before-quit', () => { quitting = true; if (usage && usage.data().since) store.saveUsage(usage.data()); });
+  app.on('before-quit', () => { quitting = true; stopDevices(); if (usage && usage.data().since) store.saveUsage(usage.data()); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Baterie urządzeń podłączonych do komputera (słuchawki, mysz, klawiatura, pad).
-// Windows: poziom, który system sam zna dla urządzeń Bluetooth, i stan pada przez XInput.
+// Windows: PakerDevices.exe (też sprzęt z własnym odbiornikiem USB); zapasowo poziom, który system sam zna dla urządzeń Bluetooth, i stan pada przez XInput.
 // Linux: wpisy jądra /sys/class/power_supply z zakresem „Device”.
 const fs = require('fs');
 const path = require('path');
@@ -100,7 +100,16 @@ function readLinux(base = process.env.PAKER_POWER_SUPPLY_DIR || '/sys/class/powe
   return out;
 }
 
+let helper = null, failures = 0;
+const stopDevices = () => { if (helper) helper.stop(); };
 async function getDevices() {
+  if (process.platform === 'win32') {
+    const h = require('./devhelper');
+    helper = helper || h.createHelper();
+    if (helper.available && failures < 3) {
+      try { const l = h.normalize(await helper.read()); failures = 0; return l; } catch { failures++; }
+    }
+  }
   if (process.platform === 'win32') return normalizeWindows(await require('./powershell').run(SCRIPT, 40000));
   return process.platform === 'linux' ? readLinux() : [];
 }
@@ -140,4 +149,4 @@ function badge(d) {
   return { size: S, buffer: buf };
 }
 
-module.exports = { getDevices, normalizeWindows, readLinux, createDeviceAlerts, badge, SCRIPT };
+module.exports = { getDevices, stopDevices, normalizeWindows, readLinux, createDeviceAlerts, badge, SCRIPT };

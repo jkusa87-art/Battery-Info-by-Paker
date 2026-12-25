@@ -384,7 +384,27 @@ const sanitize = require('../lib/store').sanitizeSettings;
   fs.rmSync(d2, { recursive: true, force: true });
   assert.deepStrictEqual(sanitizeSettings({}).devices, { tray: true, low: true });
   assert.deepStrictEqual(sanitizeSettings({ devices: { tray: false } }).devices, { tray: false, low: false });
-  if (process.platform === 'win32') dv.getDevices().then((x) => { assert.ok(Array.isArray(x)); console.log('Urządzenia:', x.length); }, (e) => { console.error(e); process.exit(1); });
+  if (process.platform === 'win32') dv.getDevices().then((x) => { assert.ok(Array.isArray(x)); console.log('Urządzenia:', x.length); dv.stopDevices(); }, (e) => { console.error(e); process.exit(1); });
+}
+
+// --- program pomocniczy z odczytem urządzeń ---
+{
+  const { createHelper, normalize } = require('../lib/devhelper');
+  const l = normalize([
+    { key: 'g', name: 'G Pro', kind: 'mouse', percent: 55, level: '', charging: false, connected: true },
+    { key: 'x', name: 'Pad', kind: 'gamepad', percent: -1, level: 'Low', connected: true },
+    { key: 'o', name: 'Off', kind: 'headset', percent: 40, connected: false },
+    { key: 'n', name: 'None', kind: 'headset', percent: -1, level: '', connected: true }, null]);
+  assert.deepStrictEqual(l.map((d) => [d.key, d.kind, d.percent, d.level]), [['g', 'mouse', 55, null], ['x', 'pad', null, 'low']]);
+  assert.deepStrictEqual(normalize(null), []);
+  (async () => {
+    const ok = createHelper(process.execPath, ['-e', "process.stdin.on('data',()=>console.log('[]'))"], 20000);
+    assert.deepStrictEqual(await ok.read(), []); assert.deepStrictEqual(await ok.read(), []); ok.stop();
+    await assert.rejects(createHelper(process.execPath, ['-e', 'process.exit(1)'], 20000).read());
+    await assert.rejects(createHelper(process.execPath, ['-e', 'setTimeout(()=>{},9e4)'], 300).read(), /timeout/);
+    await assert.rejects(createHelper('/nie/ma', [], 1000).read());
+    await assert.rejects(createHelper(null).read());
+  })().then(() => { console.log('Program pomocniczy: OK'); }, (e) => { console.error(e); process.exit(1); });
 }
 
 console.log('Wszystkie testy przeszły.');

@@ -44,6 +44,13 @@ jobs:
       - name: Install
         working-directory: desktop
         run: npm install
+      - name: Czytnik baterii urządzeń (PakerDevices.exe)
+        shell: bash
+        run: |
+          bash devices/build.sh
+          for i in 1 2; do sleep 1; echo; done | timeout 120 desktop/devices/PakerDevices.exe > out.txt || { echo "kod $?"; cat out.txt; exit 1; }
+          cat out.txt
+          python -c "import json;l=open('out.txt',encoding='utf-8').read().splitlines();assert len(l)==2;[json.loads(x) for x in l]"
       - name: Test
         working-directory: desktop
         run: npm test
