@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('paker', {
   getBattery: () => ipcRenderer.invoke('battery:get'),
+  getDevices: () => ipcRenderer.invoke('devices:get'),
   getI18n: () => ipcRenderer.invoke('i18n:get'),
   saveReport: () => ipcRenderer.invoke('report:save'),
   openSite: () => ipcRenderer.invoke('site:open'),

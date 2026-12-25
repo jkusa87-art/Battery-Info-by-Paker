@@ -1,5 +1,5 @@
-## battery-info 0.6.24
+## battery-info 0.7.0
 
-Jedna górna i dolna belka we wszystkich programach: logo, nazwa z „by Paker” i ustawienia; menu jest pod belką, a dolna belka zawsze ma ikonę programu.
+Nowe: baterie podłączonych urządzeń. Program pokazuje poziom słuchawek, myszy, klawiatury i innych urządzeń Bluetooth oraz bezprzewodowego pada Xbox. Na Windows każde urządzenie ma ikonę z liczbą procent przy zegarze, a przy słabej baterii pojawia się ostrzeżenie (oba da się wyłączyć). Na Androidzie poziomy są na ekranie głównym. Urządzenia z własnym odbiornikiem USB zwykle nie podają poziomu systemowi i na razie się nie pojawią.
 
-One top and bottom bar in all programs: logo, name with "by Paker" and settings; the menu is below the bar, and the bottom bar always shows the program icon.
+New: batteries of connected devices. The program shows the level of headphones, mice, keyboards and other Bluetooth devices, and of a wireless Xbox controller. On Windows each device gets a percentage icon by the clock and a low battery warning (both can be turned off). On Android the levels are on the main screen. Devices with their own USB receiver usually don't report their level to the system and won't appear yet.

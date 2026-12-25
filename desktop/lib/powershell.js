@@ -104,12 +104,12 @@ ConvertTo-Json -InputObject @([PakerBattery]::Read().ToArray()) -Depth 3 -Compre
 
 const encode = (s) => Buffer.from(s, 'utf16le').toString('base64');
 
-function run(script) {
+function run(script, timeout = 15000) {
   return new Promise((resolve, reject) => {
     execFile(
       path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encode(script)],
-      { windowsHide: true, timeout: 15000, maxBuffer: 4 * 1024 * 1024 },
+      { windowsHide: true, timeout, maxBuffer: 4 * 1024 * 1024 },
       (err, stdout) => {
         if (err) return reject(err);
         try {
@@ -142,4 +142,4 @@ async function readWindowsRaw() {
   return raw;
 }
 
-module.exports = { readWindowsRaw, SCRIPT, IOCTL_SCRIPT };
+module.exports = { run, readWindowsRaw, SCRIPT, IOCTL_SCRIPT };

@@ -15,7 +15,7 @@
 
 **Checks every battery.**
 
-A free alternative to BatteryInfo and Ampere: charge and discharge current in mA, power in W, voltage, level, battery health and wear, cycle count, capacity, temperature and a live graph. On a PC without a battery it shows power draw, energy use and cost. Works on Windows laptops and Android phones. Nothing leaves your device.
+A free alternative to BatteryInfo and Ampere: charge and discharge current in mA, power in W, voltage, level, battery health and wear, cycle count, capacity, temperature and a live graph. It also shows the batteries of connected headphones, mice, keyboards and other Bluetooth devices. On a PC without a battery it shows power draw, energy use and cost. Works on Windows laptops and Android phones. Nothing leaves your device.
 
 ## 📥 Download
 

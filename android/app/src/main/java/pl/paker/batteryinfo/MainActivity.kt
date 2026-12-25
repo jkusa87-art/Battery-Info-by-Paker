@@ -70,6 +70,8 @@ class MainActivity : Activity() {
     private lateinit var tvDir: TextView
     private val valueViews = ArrayList<Pair<Row, TextView>>()
 
+    private lateinit var devicesBox: LinearLayout
+    private var devicesAt = 0L
     private var minMa: Double? = null
     private var maxMa: Double? = null
     private var last: BatteryData? = null
@@ -80,6 +82,7 @@ class MainActivity : Activity() {
     private val ticker = object : Runnable {
         override fun run() {
             update()
+            if (android.os.SystemClock.elapsedRealtime() - devicesAt >= 10_000) showDevices()
             handler.postDelayed(this, 1000)
         }
     }
@@ -281,6 +284,13 @@ class MainActivity : Activity() {
             }
             current.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
+
+        devicesBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(6), dp(8), dp(6), dp(8))
+        }
+        content.addView(devicesBox)
+        showDevices()
 
         content.addView(TextView(this).apply {
             text = t("graph")
@@ -595,6 +605,50 @@ class MainActivity : Activity() {
             tv.text = s ?: "—"
             tv.setTextColor(if (s == null) Color.parseColor(if (dark) "#546E7A" else "#B0BEC5") else tealDark)
         }
+    }
+
+    /** Podłączone urządzenia Bluetooth; bez zgody zamiast listy jest przycisk, który o nią prosi. */
+    private fun showDevices() {
+        devicesAt = android.os.SystemClock.elapsedRealtime()
+        devicesBox.removeAllViews()
+        if (!DeviceReader.hasBluetooth(this)) return
+        devicesBox.addView(TextView(this).apply {
+            text = t("dev"); setTextColor(inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        })
+        if (!DeviceReader.allowed(this)) {
+            devicesBox.addView(pill(t("devperm"), false) {
+                if (prefs.askedBluetooth && !shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
+                    // odmowa na stałe: system nie pokaże już pytania, więc otwieramy ustawienia programu
+                    try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Exception) { }
+                } else {
+                    prefs.askedBluetooth = true
+                    requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 2)
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(6) })
+            return
+        }
+        val list = DeviceReader.read(this)
+        if (list.isEmpty()) devicesBox.addView(TextView(this).apply {
+            text = t("devnone"); setTextColor(inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        })
+        for (i in list) devicesBox.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(34)
+            addView(TextView(this@MainActivity).apply {
+                text = "${i.icon}  ${i.name}"; setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(TextView(this@MainActivity).apply {
+                text = "${i.percent}%"; typeface = Typeface.DEFAULT_BOLD; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setTextColor(if (i.percent <= 20) Color.parseColor("#E53935") else tealDark)
+            })
+        })
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 2) showDevices()
     }
 
     private fun updateFlow(d: BatteryData) {

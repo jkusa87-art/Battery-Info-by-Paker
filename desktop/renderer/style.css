@@ -127,3 +127,14 @@ html.paker-has-lang select#lang { display: inline-block !important; }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 4s; } }
 body.reading #grid, body.reading #grid:empty { display: none; }
 body.reading .panel:has(> #grid) { display: none; }
+
+/* baterie podłączonych urządzeń */
+#devList { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.devrow { display: flex; align-items: center; gap: 8px; min-height: 28px; border-bottom: 1px solid var(--line); min-width: 0; --lv: var(--teal-dark); }
+.devrow.mid { --lv: #c77700; }
+.devrow.low { --lv: #d32f2f; }
+.devrow svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.devname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.devbar { width: 60px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; flex: none; }
+.devbar i { display: block; height: 100%; background: var(--lv); }
+.devrow b { min-width: 44px; text-align: end; white-space: nowrap; }
