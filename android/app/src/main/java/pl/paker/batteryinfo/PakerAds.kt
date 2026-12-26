@@ -46,8 +46,11 @@ object PakerAds {
         Item("hardcheck", "HardCheck by Paker", "sprawdzi sprzęt przed zakupem", "checks hardware before you buy"),
     )
 
-    /** Telefon trzymany bokiem: cienkie paski i dwie kolumny. */
-    fun sideways(c: Context) = c.resources.configuration.let { it.screenHeightDp < 480 && it.screenWidthDp >= 560 }
+    /** Szeroki, niski ekran: telefon bokiem albo telewizor (960×540 dp). Dwie kolumny zamiast jednej nad drugą. */
+    fun sideways(c: Context) = c.resources.configuration.let { it.screenWidthDp >= 560 && it.screenWidthDp > it.screenHeightDp && (it.screenHeightDp < 600 || c.packageManager.hasSystemFeature("android.software.leanback")) }
+
+    /** Telefon trzymany bokiem: miejsca jest mało, więc paski są cieńsze. */
+    private fun slimBar(c: Context) = c.resources.configuration.let { it.screenHeightDp < 480 && it.screenWidthDp >= 560 }
 
     /** Tło paska sięga krawędzi ekranu (także pod wycięcie aparatu), a treść zostaje w bezpiecznym polu. */
     fun edge(bar: View, left: Int, right: Int) {
@@ -84,10 +87,10 @@ object PakerAds {
             addView(bar, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(feedback, LinearLayout.LayoutParams(dp48(context), dp48(context)))
             fun height() { // cienki pasek na telefonie trzymanym bokiem
-                val h = if (sideways(context)) dp48(context) * 2 / 3 else dp48(context)
+                val h = if (slimBar(context)) dp48(context) * 2 / 3 else dp48(context)
                 bar.minimumHeight = h
                 feedback.layoutParams = feedback.layoutParams.apply { this.height = h }
-                val v = (if (sideways(context)) 2 else 9) * dp48(context) / 48; val side = 9 * dp48(context) / 48
+                val v = (if (slimBar(context)) 2 else 9) * dp48(context) / 48; val side = 9 * dp48(context) / 48
                 feedback.background = android.graphics.drawable.InsetDrawable(GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(dp48(context) / 48, Color.argb(150, 128, 128, 128)) }, side, v, side, v)
             }
             height()
@@ -139,7 +142,7 @@ object PakerAds {
             ellipsize = TextUtils.TruncateAt.END
         }
         bar.removeAllViews()
-        val slim = sideways(context)
+        val slim = slimBar(context)
         bar.setPadding(dp(8), 0, dp(4), 0)
         bar.contentDescription = "${item.title} – ${seeAt()}"
         bar.setOnClickListener {

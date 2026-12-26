@@ -276,6 +276,152 @@
   }).catch(function () {});
 })();
 /* >>> pilot telewizora (paker-pilot.js) */
+/* Klawiatura telewizora – litery pod strzałkami pilota zamiast klawiatury systemowej, taka sama jak w szukaniu w Całe Twoje Wideo.
+   Działa tylko na telewizorze (albo gdy ktoś chodzi po programie strzałkami): OK na polu tekstowym ją otwiera, Wstecz zamyka.
+   Pole zostaje zaznaczone, a program dostaje zwykłe zdarzenia „input”, „change” i Enter, więc nic w nim nie trzeba zmieniać.
+   Chiński zostaje przy klawiaturze systemowej (znaki wybiera się z listy). Pole albo stronę wyłącza data-klawiatura="off". */
+(function () {
+  'use strict';
+  if (window.PakerKlawiatura || !window.addEventListener) return;
+  var H = document.documentElement, UA = navigator.userAgent, D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  /* spacja, wyczyść, szukaj, gotowe, dalej */
+  var TXT = { pl: 'Spacja|Wyczyść|Szukaj|Gotowe|Dalej', en: 'Space|Clear|Search|Done|Next', de: 'Leerzeichen|Leeren|Suchen|Fertig|Weiter', fr: 'Espace|Effacer|Rechercher|OK|Suivant', es: 'Espacio|Borrar|Buscar|Listo|Siguiente', it: 'Spazio|Cancella|Cerca|Fine|Avanti', pt: 'Espaço|Limpar|Pesquisar|Concluir|Seguinte', nl: 'Spatie|Wissen|Zoeken|Klaar|Volgende', cs: 'Mezera|Vymazat|Hledat|Hotovo|Další', sk: 'Medzera|Vymazať|Hľadať|Hotovo|Ďalej', uk: 'Пробіл|Очистити|Шукати|Готово|Далі', ru: 'Пробел|Очистить|Найти|Готово|Далее', tr: 'Boşluk|Temizle|Ara|Bitti|İleri' };
+  var MORE = { pl: 'ąćęłńóśźż', de: 'äöüß', fr: 'àâæçéèêëîïôœùûüÿ', es: 'áéíñóúü¿¡', it: 'àèéìòù', pt: 'áâãàçéêíóôõú', nl: 'áéëïóöü', cs: 'áčďéěíňóřšťúůýž', sk: 'áäčďéíĺľňóôŕšťúýž', tr: 'çğıöşü' };
+  var CYR = { ru: 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя', uk: 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя' };
+  var ABC = "abcdefghijklmnopqrstuvwxyz-'", NUM = '1234567890@.,:/_-?!&=+#%()"\'', SYM = ';*$~^[]{}<>\\|`€£§°';
+  var el = null, host = null, root = null, text = '', page = 'abc', up = 0, sel = null, dpad = false, swallow = false, self = false, undo = null, hand = 0, later = null;
+
+  function lang() { var l = ''; try { l = localStorage.getItem('paker-lang') || ''; } catch (e) { /* brak pamięci */ } l = (/^[a-z]{2}$/.test(l) ? l : H.lang || navigator.language || 'en').slice(0, 2).toLowerCase(); return l; }
+  function tv() {
+    if (window.PakerTv != null) return !!window.PakerTv;
+    if (H.classList.contains('tv') || /Tizen|Web0S|webOS|Smart-?TV|\bTV\b|AFT[A-Z]|BRAVIA|CrKey/i.test(UA)) return true;
+    return /Android/.test(UA) && (dpad || (!navigator.maxTouchPoints && !matchMedia('(any-pointer:coarse)').matches));
+  }
+  function field(e) {
+    if (!e || !e.tagName || e.disabled || e.readOnly || !/^(INPUT|TEXTAREA)$/.test(e.tagName)) return false;
+    if (e.tagName === 'INPUT' && !/^(text|search|url|email|tel|number|password)$/.test(e.type)) return false;
+    return lang() !== 'zh' && !e.closest('[data-klawiatura=off]');
+  }
+  function quiet(e) { /* pole nie wywołuje klawiatury systemowej */ if (!e.hasAttribute('data-kl')) { e.setAttribute('data-kl', e.getAttribute('inputmode') || ''); e.setAttribute('inputmode', 'none'); } }
+  function loud(e) { if (e.hasAttribute && e.hasAttribute('data-kl')) { var m = e.getAttribute('data-kl'); if (m) e.setAttribute('inputmode', m); else e.removeAttribute('inputmode'); e.removeAttribute('data-kl'); } }
+
+  /* ---------- pole ---------- */
+  function live() { /* program potrafi narysować pole od nowa w czasie pisania */
+    if (el && el.isConnected) return el;
+    var a = document.activeElement, n = el && el.id && document.getElementById(el.id); el = field(n) ? n : field(a) ? a : null;
+    if (el) { quiet(el); if (document.activeElement !== el) el.focus({ preventScroll: true }); } return el;
+  }
+  function put(v) {
+    var e = live(); if (!e) { close(); return; } var max = e.maxLength; if (max > 0) v = Array.from(v).slice(0, max).join(''); text = v;
+    Object.getOwnPropertyDescriptor(e.tagName === 'INPUT' ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype, 'value').set.call(e, v);
+    var ev; try { ev = new InputEvent('input', { bubbles: true, inputType: 'insertText' }); } catch (x) { ev = new Event('input', { bubbles: true }); }
+    e.dispatchEvent(ev); if (!el) return; e = live(); if (e && e.type !== 'number' && e.value !== text) text = e.value; line();
+  }
+  function type(c) { put(text + (up ? (lang() === 'tr' && c === 'i' ? 'İ' : c.length === 1 && c !== 'ß' ? c.toUpperCase() : c) : c)); if (up === 1) { up = 0; keys(); } }
+  function fields(e) { var b = e.form || e.closest('[role=dialog],dialog,#dlg,.dlg,.modal,.mbox'); return b ? Array.from(b.querySelectorAll('input,textarea')).filter(function (x) { return field(x) && x.getClientRects().length; }) : [e]; }
+  function following(e) { var l = fields(e); return l[l.indexOf(e) + 1] || null; }
+  function searching(e) { return e.type === 'search' || e.getAttribute('enterkeyhint') === 'search' || /search|szuk|find|query/i.test([e.id, e.name, e.className, e.placeholder, e.getAttribute('role'), e.getAttribute('aria-label')].join(' ')) || /^q$/i.test(e.id || e.name || ''); }
+  function done() {
+    var e = live(), n = e && following(e); if (!e) { close(); return; } close();
+    if (hand) { later = function () { finish(e, n); }; setTimeout(run, 400); } else finish(e, n); /* najpierw cofa się nasz krok w historii, dopiero potem program dostaje Enter */
+  }
+  function run() { var f = later; later = null; if (f) f(); }
+  function finish(e, n) {
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+    if (n) { quiet(n); n.focus(); if (window.PakerPilot && window.PakerPilot.active()) window.PakerPilot.focus(n); return; }
+    if (e.tagName === 'TEXTAREA' || !e.isConnected) return;
+    var o = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }; self = true;
+    try { var go = e.dispatchEvent(new KeyboardEvent('keydown', o)); if (go) go = e.dispatchEvent(new KeyboardEvent('keypress', o)); e.dispatchEvent(new KeyboardEvent('keyup', o)); if (go && e.isConnected && e.form && e.form.requestSubmit) e.form.requestSubmit(); } finally { self = false; }
+  }
+
+  /* ---------- wygląd: osobne drzewo, żeby style programu nic nie psuły ---------- */
+  var CSS = ':host{all:initial}*{box-sizing:border-box;font-family:Roboto,"Segoe UI",system-ui,sans-serif}.p{position:fixed;bottom:.9em;z-index:2147483600;width:27.6em;max-width:98vw;padding:.9em;border-radius:1.2em;background:#0f0f0f;color:#f1f1f1;box-shadow:0 0 0 1px #3a3a3a,0 1em 3.5em rgba(0,0,0,.75)}'
+    + '.q{display:flex;align-items:center;height:2.7em;padding:0 1.1em;margin-bottom:.7em;border-radius:1.35em;background:#272727;color:#a5a5a5;overflow:hidden}.q span{font-size:1.15em;white-space:pre;flex:none;max-width:100%}.q.v{color:#fff}.q.v.r{justify-content:flex-end}.q.v span:after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:3px;background:#ff7a1a;vertical-align:-.18em}'
+    + '.g{display:flex;justify-content:space-between}.l{display:grid;grid-template-columns:repeat(7,2.9em);grid-auto-rows:2.6em;gap:.22em;align-content:start;min-height:11.06em}.s{display:grid;grid-auto-rows:2.6em;gap:.22em;align-content:start}.b{display:flex;gap:.5em;margin-top:.55em}'
+    + 'button{border:0;margin:0;padding:0;border-radius:.6em;background:none;color:inherit;cursor:pointer;outline:0;display:grid;place-items:center}button i{font-style:normal;font-size:1.25em}.s button{width:4em;background:#272727}.s i{font-size:.95em}.s .on{box-shadow:inset 0 0 0 2px #ff7a1a}.b button{flex:1;height:2.7em;background:#272727}.b i{font-size:.95em;white-space:nowrap}.b .go{background:#ff7a1a;color:#1b1206;font-weight:600}svg{width:1.5em;height:1.5em}button.f,.s button.f,.b button.f{background:#f1f1f1;color:#0f0f0f}';
+  function node(tag, cls, into) { var n = document.createElement(tag); if (cls) n.className = cls; if (into) into.appendChild(n); return n; }
+  function draw(d) { var N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.appendChild(p); return s; }
+  function key(into, id, label, cls) { var b = node('button', cls, into); b.type = 'button'; b.tabIndex = -1; b.setAttribute('data-k', id); if (typeof label === 'string') node('i', '', b).textContent = label; else b.appendChild(label); return b; }
+  function pages() { return (CYR[lang()] ? ['cyr'] : []).concat(['abc', 'num', 'sym']); }
+  function keys() {
+    var l = lang(), t = (TXT[l] || TXT.en).split('|'), P = root.querySelector('.p'), keep = sel && sel.getAttribute('data-k'), pl = pages(), nx = pl[(pl.indexOf(page) + 1) % pl.length], e = el;
+    ['.g', '.b'].forEach(function (c) { var o = P.querySelector(c); if (o) o.remove(); });
+    var g = node('div', 'g', P), L = node('div', 'l', g), S = node('div', 's', g), B = node('div', 'b', P);
+    Array.from(page === 'cyr' ? CYR[l] : page === 'num' ? NUM : page === 'sym' ? SYM : page === 'more' ? MORE[l] : ABC).forEach(function (c) { key(L, 'c' + c, up && c !== 'ß' ? c.toUpperCase() : c); });
+    key(S, 'del', draw('M9 5h12v14H9l-6-7zM12.5 9.5l5 5M17.5 9.5l-5 5'));
+    key(S, 'set', page === 'more' ? 'abc' : { cyr: 'АБВ', abc: 'ABC', num: '&123', sym: '#+=' }[nx]);
+    if (MORE[l] && page !== 'more') key(S, 'more', MORE[l].slice(0, 2)); if (page !== 'num' && page !== 'sym') key(S, 'up', draw('M12 4l8 8h-4.5v7h-7v-7H4z'), up ? 'on' : '');
+    if (e.tagName === 'TEXTAREA') key(B, 'nl', '↵');
+    key(B, 'c ', t[0]); key(B, 'clr', t[1]); key(B, 'go', following(e) ? t[4] : searching(e) ? t[2] : t[3], 'go');
+    var all = list(); pick(all.filter(function (b) { return b.getAttribute('data-k').toLowerCase() === (keep || '').toLowerCase(); })[0] || all[0]);
+  }
+  function line() {
+    if (!root || !el) return; var q = root.querySelector('.q'), s = q.firstChild; s.textContent = text ? (el.type === 'password' ? text.replace(/[^]/g, '•') : text.replace(/\n/g, ' ↵ ')) : el.placeholder || el.getAttribute('aria-label') || '';
+    q.className = 'q' + (text ? ' v' : ''); s.style.maxWidth = text ? 'none' : ''; if (text && s.offsetWidth > q.clientWidth - 40) q.className += ' r';
+  }
+  function list() { return Array.from(root.querySelectorAll('button')); }
+  function pick(b) { if (!b) return; if (sel) sel.classList.remove('f'); sel = b; b.classList.add('f'); }
+  function move(d) {
+    var r = sel.getBoundingClientRect(), win = null, low = 1e9;
+    list().forEach(function (b) {
+      if (b === sel) return; var q = b.getBoundingClientRect(), gap, side;
+      if (d[0]) { gap = d[0] > 0 ? q.left - r.right : r.left - q.right; side = Math.abs(q.top + q.bottom - r.top - r.bottom) / 2; if (side > r.height * .6) return; }
+      else { gap = d[1] > 0 ? q.top - r.bottom : r.top - q.bottom; side = Math.max(0, Math.max(q.left, r.left) - Math.min(q.right, r.right)) + Math.abs(q.left + q.right - r.left - r.right) * .05; }
+      if (gap < -4) return; var c = Math.max(0, gap) * 3 + side; if (c < low) { low = c; win = b; }
+    });
+    pick(win);
+  }
+  function press(b, rep) {
+    var k = b.getAttribute('data-k'); if (rep && k !== 'del') return;
+    if (k.charAt(0) === 'c' && k !== 'clr') type(k.slice(1)); else if (k === 'del') put(Array.from(text).slice(0, -1).join('')); else if (k === 'clr') put(''); else if (k === 'nl') put(text + '\n');
+    else if (k === 'up') { up = (up + 1) % 3; keys(); } else if (k === 'more') { page = 'more'; keys(); pick(list()[0]); } else if (k === 'set') { var p = pages(); page = page === 'more' ? 'abc' : p[(p.indexOf(page) + 1) % p.length]; keys(); } else if (k === 'go') done();
+  }
+
+  /* ---------- otwieranie i Wstecz ---------- */
+  function open(e) {
+    if (el) return; el = e; quiet(e); text = e.value; up = 0; sel = null; var m = e.getAttribute('data-kl');
+    page = /^(number|tel)$/.test(e.type) || /^(numeric|decimal|tel)$/.test(m) ? 'num' : pages()[0]; if (page === 'cyr' && (/^(url|email|password)$/.test(e.type) || /^(url|email)$/.test(m))) page = 'abc';
+    host = node('div'); host.setAttribute('data-keys', ''); host.setAttribute('data-klawiatura', 'okno'); root = host.attachShadow({ mode: 'open' });
+    try { var s = new CSSStyleSheet(); s.replaceSync(CSS); root.adoptedStyleSheets = [s]; } catch (x) { node('style', '', root).textContent = CSS; }
+    var p = node('div', 'p', root); p.setAttribute('role', 'dialog'); p.style.fontSize = Math.max(11, Math.min(innerHeight / 540, innerWidth / 760) * 16) + 'px'; node('span', '', node('div', 'q', p));
+    var over = e.closest('dialog[open]'); (over || document.fullscreenElement || document.body).appendChild(host); keys(); line();
+    /* z lewej, a gdy zasłoniłaby pole – z prawej */
+    var r = e.getBoundingClientRect(), k = p.getBoundingClientRect(); p.style[r.bottom > k.top && r.left < k.width && r.right < innerWidth - k.width ? 'right' : 'left'] = '.9em';
+    p.addEventListener('mousedown', function (v) { v.preventDefault(); }); p.addEventListener('click', function (v) { var b = v.target.closest('button'); v.stopPropagation(); if (b) { pick(b); press(b); } });
+    undo = back();
+  }
+  function close(popped) { if (!el) return; var u = undo; el = undo = sel = null; if (host) host.remove(); host = root = null; if (u) u(popped); }
+  /* Programy pytają stronę, czy „Wstecz” coś zamknęło (pakerBack, tvBack i podobne). Gdy strona nie ma takiej funkcji, dokładamy krok w historii. */
+  function back() {
+    var was = [], known = false;
+    function wrap(o, n, make) { var had = Object.prototype.hasOwnProperty.call(o, n), old = o[n], mine = make(old); try { o[n] = mine; } catch (x) { return; } if (o[n] === mine) was.push(function () { if (o[n] !== mine) return; if (had) o[n] = old; else try { delete o[n]; } catch (x) { o[n] = undefined; } }); }
+    function shut() { close(); return true; }
+    ['pakerBack', 'tvBack'].forEach(function (n) { if (typeof window[n] === 'function') known = true; wrap(window, n, function () { return shut; }); });
+    ['PakerPhone', 'PakerKeys'].forEach(function (n) { if (window[n] && typeof window[n].back === 'function') { known = true; wrap(window[n], 'back', function () { return shut; }); } });
+    ['IPTV', 'Radio'].forEach(function (n) { if (window[n] && typeof window[n].key === 'function') { known = true; wrap(window[n], 'key', function (old) { return function (k) { if (k === 'back') { close(); return 'ok'; } return old.apply(this, arguments); }; }); } });
+    var step = false; if (!known) try { history.pushState(history.state, ''); step = true; } catch (x) { /* strona bez historii */ }
+    return function (popped) { was.forEach(function (f) { f(); }); if (step && !popped) { hand++; history.back(); setTimeout(function () { hand = 0; }, 1000); } };
+  }
+  window.addEventListener('popstate', function (e) { if (hand) { hand--; e.stopImmediatePropagation(); setTimeout(run, 0); } else if (el) { e.stopImmediatePropagation(); close(true); } }, true);
+
+  function stop(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+  window.addEventListener('keydown', function (e) {
+    if (self) return; var a = document.activeElement;
+    if (el) {
+      if (!live()) { close(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (D[e.key]) { stop(e); move(D[e.key]); } else if (e.key === 'Enter') { stop(e); swallow = true; press(sel, e.repeat); }
+      else if (/^(Escape|GoBack|BrowserBack)$/.test(e.key)) { stop(e); close(); } else if (e.key === 'Backspace') { stop(e); put(Array.from(text).slice(0, -1).join('')); } else if (Array.from(e.key).length === 1) { stop(e); put(text + e.key); }
+      return;
+    }
+    if (D[e.key] && !field(a)) dpad = true; else if (e.key && e.key.length === 1 && field(a)) { a.setAttribute('data-kl-hand', ''); return; } /* prawdziwa klawiatura */
+    if (e.key === 'Enter' && !e.repeat && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && field(a) && !a.hasAttribute('data-kl-hand') && tv()) { stop(e); swallow = true; open(a); }
+  }, true);
+  ['keypress', 'keyup'].forEach(function (n) { window.addEventListener(n, function (e) { if (self) return; if (swallow && e.key === 'Enter') { if (n === 'keyup') swallow = false; stop(e); } else if (el && !e.ctrlKey) stop(e); }, true); });
+  window.addEventListener('focusin', function (e) { if (field(e.target) && tv()) quiet(e.target); }, true);
+  window.addEventListener('focusout', function (e) { if (e.target.removeAttribute) e.target.removeAttribute('data-kl-hand'); setTimeout(function () { if (el && !document.hidden && live() && document.activeElement !== el && field(document.activeElement)) close(); }, 60); }, true);
+  window.addEventListener('touchstart', function () { dpad = false; var a = document.activeElement; if (field(a) && !tv()) loud(a); }, { passive: true, capture: true });
+  window.PakerKlawiatura = { open: function (e) { if (field(e)) { e.focus(); open(e); } }, close: function () { close(); }, get active() { return !!el; }, /* true w „popstate”: cofa się klawiatura, a nie program */ get busy() { return !!el || hand > 0; } };
+})();
 /* Pilot telewizora – wspólna obsługa dla programów Paker na Androidzie (Android TV, przystawki, klawiatura).
    Strzałki przechodzą do najbliższego przycisku, OK go naciska, a pomarańczowa ramka pokazuje, gdzie jesteś.
    Źródło: jkusa87-art.github.io/wspolne/paker-pilot.js; do programów trafia wewnątrz paker-ads.js (scripts/pilot.py).
@@ -325,11 +471,16 @@
     var any = document.body.getElementsByTagName('*'); if (any.length < 2500) for (i = 0; i < any.length; i++) { var x = any[i]; if (seen.has(x) || !x.offsetWidth || x.closest('a[href],button,select,label,svg,summary')) continue; if (getComputedStyle(x).cursor === 'pointer' && getComputedStyle(x.parentElement).cursor !== 'pointer') add(x); }
     return out;
   }
+  /* pole tekstowe: strzałki przechodzą przez nie bez klawiatury ekranowej, otwiera ją dopiero OK */
+  var field = null, mode = null;
+  function quiet(e) { loud(); field = e; mode = e.getAttribute('inputmode'); e.setAttribute('inputmode', 'none'); e.addEventListener('blur', loud, { once: true }); }
+  function loud() { if (!field) return; field.removeEventListener('blur', loud); if (mode === null) field.removeAttribute('inputmode'); else field.setAttribute('inputmode', mode); field = null; }
   function hasButton(e) { var b = e.querySelectorAll('button'); for (var i = 0; i < b.length; i++) if (b[i].offsetWidth) return true; return false; }
   function focus(e) {
     if (!e.matches('a[href],button,input,select,textarea,summary,[tabindex],iframe')) e.setAttribute('tabindex', '-1');
+    if (typing(e) && !e.isContentEditable && document.activeElement !== e) quiet(e);
     e.focus({ preventScroll: true }); last = e;
-    var r = box(e); if (r.height < innerHeight * .8) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); at = box(e);
+    var r = box(e); if (r.height < innerHeight * .8) e.scrollIntoView({ block: r.top < 100 || r.bottom > innerHeight - 100 ? 'center' : 'nearest', inline: 'nearest' }); /* nie pod przyklejoną belką */ at = box(e);
     if (e.hasAttribute('data-okno') && window.PakerPilotEdge) window.PakerPilotEdge('okno'); /* w tym miejscu leży druga strona (np. serwis z muzyką) */
   }
   function best(from, d, items) {
@@ -350,7 +501,7 @@
   }
   function start(items) {
     var pick = document.querySelector('[autofocus],[aria-selected=true],[aria-current],[aria-pressed=true]'); if (pick) { var p = box(pick); if (shown(pick, p) && inView(p) && onTop(pick, p) && pick.matches(SEL)) return pick; }
-    items = items.filter(function (o) { return inView(o.r) && usable(o.e, o.r); }); items.sort(function (a, b) { return a.r.top - b.r.top || a.r.left - b.r.left; }); return items.length ? items[0].e : null;
+    items = items.filter(function (o) { return inView(o.r) && usable(o.e, o.r); }); items.sort(function (a, b) { return a.r.top - b.r.top || a.r.left - b.r.left; }); var m = document.querySelector('main,[role=main]'), inside = m ? items.filter(function (o) { return m.contains(o.e); }) : []; if (inside.length) items = inside; /* najpierw treść, nie górna belka */ return items.length ? items[0].e : null;
   }
   function typing(e) { return e && (e.tagName === 'TEXTAREA' || e.isContentEditable || (e.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|file|color|image|range)$/i.test(e.type))); }
   /* klawisz należy do pola: przesuwa kursor albo suwak */
@@ -379,9 +530,10 @@
   window.addEventListener('keydown', function (ev) { if (!after()) key(ev); }, true);
   window.addEventListener('keydown', function (ev) { if (after() && !ev.defaultPrevented) key(ev); });
   function key(ev) {
-    if (off() || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || film(ev)) return; var d = KEYS[ev.key], a = document.activeElement;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || film(ev) || off()) return; var d = KEYS[ev.key], a = document.activeElement;
     if (!d) {
       if (ev.key !== 'Enter' || !a || a === document.body) return; wake();
+      if (a === field) { ev.preventDefault(); ev.stopImmediatePropagation(); loud(); a.blur(); a.focus({ preventScroll: true }); return; }
       if (a.tagName === 'INPUT' && /^(checkbox|radio)$/i.test(a.type)) { ev.preventDefault(); ev.stopPropagation(); a.click(); }
       else if (!a.matches('a[href],button,input,select,textarea,summary,[data-strona]') && a.tagName !== 'IFRAME') { ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) a.click(); }
       return;
