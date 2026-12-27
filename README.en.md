@@ -8,6 +8,7 @@
   <a href="https://github.com/jkusa87-art/Battery-Info-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Battery-Info-by-Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
+  <a href="https://pakersoft.com/pomoc/?app=battery-info&lang=en"><img src="https://img.shields.io/badge/guide-how%20it%20works-7c3aed?style=for-the-badge" alt="Guide: how it works"></a>
   <a href="https://pakersoft.com/?app=battery-info"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -15,7 +16,7 @@
 
 **Checks every battery.**
 
-A free alternative to BatteryInfo and Ampere: charge and discharge current in mA, power in W, voltage, level, battery health and wear, cycle count, capacity, temperature and a live graph. It also shows the batteries of connected headphones, mice, keyboards and other Bluetooth devices. On a PC without a battery it shows power draw, energy use and cost. Works on Windows laptops and Android phones. Nothing leaves your device.
+A free alternative to BatteryInfo and Ampere: charge and discharge current in mA, power in W, voltage, level, battery health and wear, cycle count, capacity, temperature and a live graph. On a PC without a battery it shows power draw, energy use and cost. Works on Windows laptops and Android phones. Nothing leaves your device.
 
 ## 📥 Download
 
@@ -31,6 +32,15 @@ Windows may show a SmartScreen warning because the files have no paid digital si
 No installation: **[open in the browser](https://pakersoft.com/Battery-Info-by-Paker/)**.
 
 Install and update every program with one click in **[Paker App Manager](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 How it works
+
+Short animated step-by-step guides to watch or read: **[see them all](https://pakersoft.com/pomoc/?app=battery-info&lang=en)**.
+
+- [How much power the laptop uses](https://pakersoft.com/pomoc/?app=battery-info&lang=en&g=0)
+- [Is the battery worn](https://pakersoft.com/pomoc/?app=battery-info&lang=en&g=1)
+- [Headphones, mouse and keyboard](https://pakersoft.com/pomoc/?app=battery-info&lang=en&g=2)
+- [Charging reminder](https://pakersoft.com/pomoc/?app=battery-info&lang=en&g=3)
 
 ## 💬 Feedback and ideas
 
@@ -52,7 +62,7 @@ Something not working or missing? **[Write or record a voice message](https://pa
   <a href="https://pakersoft.com/?app=radio"><img src="https://pakersoft.com/banner/radio.png" width="48" height="48" alt="Radio by Paker" title="Radio by Paker"></a>
   <a href="https://pakersoft.com/?app=iptv"><img src="https://pakersoft.com/banner/iptv.png" width="48" height="48" alt="IPTV by Paker" title="IPTV by Paker"></a>
   <a href="https://pakersoft.com/?app=wifi-scanner"><img src="https://pakersoft.com/banner/wifi-scanner.png" width="48" height="48" alt="WiFi Scanner by Paker" title="WiFi Scanner by Paker"></a>
-  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Remote Help by Paker" title="Remote Help by Paker"></a>
+  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Remote Help and Access by Paker" title="Remote Help and Access by Paker"></a>
   <a href="https://pakersoft.com/?app=hardcheck"><img src="https://pakersoft.com/banner/hardcheck.png" width="48" height="48" alt="HardCheck by Paker" title="HardCheck by Paker"></a>
   <a href="https://pakersoft.com/?app=qr"><img src="https://pakersoft.com/banner/qr.png" width="48" height="48" alt="QR Scanner and Generator by Paker" title="QR Scanner and Generator by Paker"></a>
 </p>
