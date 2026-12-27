@@ -76,4 +76,12 @@ internal class PakerSettings(private val a: Activity, private val dark: Boolean)
         }
         dialog.show(); PakerPilot.attach(dialog.window)
     }
+
+    companion object {
+        private val HOW = mapOf("pl" to "Jak to działa", "en" to "How it works", "de" to "So funktioniert es", "fr" to "Comment ça marche", "es" to "Cómo funciona", "it" to "Come funziona", "pt" to "Como funciona", "nl" to "Zo werkt het", "cs" to "Jak to funguje", "sk" to "Ako to funguje", "uk" to "Як це працює", "ru" to "Как это работает", "tr" to "Nasıl çalışır", "zh" to "使用方法")
+        /** Odnośnik „Jak to działa” do listy links: instrukcja programu z pakersoft.com/pomoc, w języku programu. */
+        fun guide(a: Activity, id: String, lang: String, dark: Boolean): Pair<String, () -> Unit> = (HOW[lang.take(2)] ?: "How it works") to {
+            try { a.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://pakersoft.com/pomoc/?app=$id&lang=${lang.take(2)}&theme=${if (dark) "dark" else "light"}"))) } catch (_: Exception) { /* brak przeglądarki */ }
+        }
+    }
 }

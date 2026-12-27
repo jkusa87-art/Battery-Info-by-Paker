@@ -704,7 +704,7 @@ class MainActivity : Activity() {
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
         val modes = listOf("auto", "light", "dark")
         PakerSettings(this, dark).show(x("settings"), x("close"), modes.map { x(it) }, modes.indexOf(prefs.theme), t("language"), x("system"), I18n.standard(this), prefs.lang.ifEmpty { null },
-            listOf<Pair<String, () -> Unit>>(t("alarms") to { openAlarms() }, "${t("website")} · v$version" to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site))) } catch (_: Exception) { } }),
+            listOf<Pair<String, () -> Unit>>(PakerSettings.guide(this, "battery-info", I18n.lang(this), dark), t("alarms") to { openAlarms() }, "${t("website")} · v$version" to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site))) } catch (_: Exception) { } }),
             onTheme = { prefs.theme = modes[it]; recreate() }, onLanguage = { prefs.lang = it ?: ""; applyMonitor(); recreate() })
     }
 
