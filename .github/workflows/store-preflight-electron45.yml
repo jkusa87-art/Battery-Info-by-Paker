@@ -1,0 +1,83 @@
+{
+  "name": "Battery-Info-by-Paker — Store Electron 45 isolated preflight (no publication)",
+  "on": {
+    "push": {
+      "branches": [
+        "store-preflight-electron45-20261227"
+      ],
+      "paths": [
+        ".github/workflows/store-preflight-electron45.yml",
+        "desktop/package.json"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "store-preflight-electron45",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "review": {
+      "if": "github.repository == 'jkusa87-art/Battery-Info-by-Paker' && github.ref == 'refs/heads/store-preflight-electron45-20261227'",
+      "runs-on": "windows-latest",
+      "timeout-minutes": 30,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": 22
+          }
+        },
+        {
+          "name": "Run existing exact-source functional regressions",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nnode --check desktop/main.js\nif($LASTEXITCODE -ne 0){throw 'Syntax check failed'}\npython -m unittest discover -s tests -p 'test_*.py'\nif($LASTEXITCODE -ne 0){throw 'Release contract tests failed'}"
+        },
+        {
+          "name": "Resolve pinned review dependencies and audit",
+          "shell": "pwsh",
+          "working-directory": "desktop",
+          "run": "$ErrorActionPreference='Stop'\nnpm install --package-lock-only --ignore-scripts --no-audit --no-fund\nif($LASTEXITCODE -ne 0){throw 'Dependency resolution failed'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE -ne 0){throw 'Dependency installation failed'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron version mismatch'}\nnpm audit --omit=dev --json | Set-Content -Encoding UTF8 ../review-audit-production.json\n$prod=$LASTEXITCODE\nnpm audit --json | Set-Content -Encoding UTF8 ../review-audit-full.json\n$full=$LASTEXITCODE\nWrite-Host \"Audit exit: production=$prod full=$full\"\nCopy-Item package-lock.json ../review-package-lock.json\nif($prod -ne 0 -or $full -ne 0){throw 'Dependency audit requires review'}"
+        },
+        {
+          "name": "Build device reader in disposable VM",
+          "shell": "bash",
+          "run": "set -euo pipefail\nbash devices/build.sh\n(for i in 1 2; do sleep 1; echo; done) | timeout 120 desktop/devices/PakerDevices.exe > out.txt\npython -c \"import json;l=open('out.txt',encoding='utf-8').read().splitlines();assert len(l)==2;[json.loads(x) for x in l]\"\ncd desktop\nnpm test"
+        },
+        {
+          "name": "Build Windows layout without publication",
+          "shell": "pwsh",
+          "working-directory": "desktop",
+          "env": {
+            "CSC_IDENTITY_AUTO_DISCOVERY": "false"
+          },
+          "run": "$ErrorActionPreference='Stop'\nnpm run dist -- --publish never\nif($LASTEXITCODE -ne 0){throw 'Windows layout build failed'}\nif(-not(Test-Path 'dist/win-unpacked' -PathType Container)){throw 'Build layout missing'}"
+        },
+        {
+          "name": "Verify real start from Windows layout (not MSIX installation)",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\n$layout=Join-Path $PWD 'desktop/dist/win-unpacked'\n$exe=Join-Path $layout 'Battery Info by Paker.exe'\nif(-not(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Expected application executable missing'}\nforeach($f in @('LICENSE.electron.txt','LICENSES.chromium.html')){if(-not(Test-Path (Join-Path $layout $f))){throw \"Missing runtime notice $f\"}}\n$proc=Start-Process -FilePath $exe -PassThru\ntry {\n $visible=$false\n for($i=0;$i -lt 60;$i++){Start-Sleep -Seconds 1;$proc.Refresh();if($proc.HasExited){throw 'Application exited before showing window'};if($proc.MainWindowHandle -ne [IntPtr]::Zero){$visible=$true;break}}\n if(-not $visible){throw 'No visible application window'}\n Start-Sleep -Seconds 3;$proc.Refresh();if($proc.HasExited){throw 'Application exited unexpectedly'}\n [ordered]@{sourceCommit=$env:GITHUB_SHA;baseCommit='e6ecb04a7fa79b278b40d0cd74b581f0e665686d';electron='45.8.2';version='0.7.4';exeSha256=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant();start='passed';msixInstallation='not tested';hardware='not tested';distributionLicenceClearance='pending';storeSubmission='not submitted'}|ConvertTo-Json|Set-Content -Encoding UTF8 review-provenance.json\n} finally {if(-not $proc.HasExited){& taskkill.exe /PID $proc.Id /T /F | Out-Null}}"
+        },
+        {
+          "name": "Retain small review evidence only",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "store-preflight-review-evidence",
+            "path": "review-audit-*.json\nreview-package-lock.json\nreview-provenance.json",
+            "if-no-files-found": "warn",
+            "retention-days": 7
+          }
+        }
+      ]
+    }
+  }
+}

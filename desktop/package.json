@@ -13,27 +13,43 @@
     "dist": "electron-builder --win dir --publish never"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "pl.paker.batteryinfo",
     "productName": "Battery & Power Info by Paker",
     "files": [
       "main.js",
-      "paker-folder.js", "preload.js",
+      "paker-folder.js",
+      "preload.js",
       "lib/**",
       "renderer/**",
       "build/icon.png"
     ],
     "extraResources": [
-      { "from": "devices", "to": "devices" },
-      { "from": "../devices/batteryhub/LICENSE", "to": "devices/LICENSE-BatteryHub.txt" }
+      {
+        "from": "devices",
+        "to": "devices"
+      },
+      {
+        "from": "../devices/batteryhub/LICENSE",
+        "to": "devices/LICENSE-BatteryHub.txt"
+      }
     ],
     "win": {
       "executableName": "Battery Info by Paker",
       "target": "dir",
       "icon": "build/icon.png"
     }
+  },
+  "overrides": {
+    "tar@<8.0.2": "8.0.5",
+    "minimatch@>=7.0.0 <11.0.25": "11.0.25",
+    "@electron/universal": {
+      "minimatch": "11.0.25"
+    },
+    "@isaacs/nonrecursive-glob-match@>=1.0.1 <=1.1.10": "1.1.11",
+    "semver@>=7.0.0 <7.8.6": "7.8.6"
   }
 }
