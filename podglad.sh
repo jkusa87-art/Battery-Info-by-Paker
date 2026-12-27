@@ -12,5 +12,5 @@ key 23 20; shot 4otwarte
 key 23; shot 5wlacz
 key 4; key 20; shot 6prog
 key 23; shot 7lista
-key 19 19 23; shot 8wybrane
+key 20 20 23; shot 8wybrane
 adb logcat -d -s AndroidRuntime:E | tail -40 | tee out/log.txt

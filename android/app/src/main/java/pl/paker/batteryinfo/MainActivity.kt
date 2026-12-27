@@ -421,17 +421,17 @@ class MainActivity : Activity() {
     }
 
     /** Próg w procentach: na telefonie pole do wpisania, na telewizorze lista do wybrania pilotem, bez klawiatury. */
-    private fun percent(value: Int, onChange: (Int) -> Unit): View {
+    private fun percent(value: Int, range: IntRange, onChange: (Int) -> Unit): View {
         if (!PakerAds.wide(this)) return numField(value, onChange)
         var now = value
         return pill("$now%  ▾", false) {}.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(dp(16), dp(8), dp(16), dp(8))
             setOnClickListener {
-                val all = ((1..20).map { it * 5 } + now).distinct().sorted()
+                val all = (range.step(5).toList() + now).distinct().sorted()
                 dialog().setSingleChoiceItems(all.map { "$it%" }.toTypedArray(), all.indexOf(now)) { d, i ->
                     now = all[i]; text = "$now%  ▾"; onChange(now); d.dismiss()
-                }.show()
+                }.show().listView.setSelection(all.indexOf(now))
             }
         }
     }
@@ -528,8 +528,8 @@ class MainActivity : Activity() {
 
         // powiadomienia o poziomie baterii
         body.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
-        val high = line("${t("fromcharge")} (%)", percent(prefs.highPct) { prefs.highPct = it; refreshSummary() }, sub = true)
-        val low = line("${t("fromdis")} (%)", percent(prefs.lowPct) { prefs.lowPct = it; refreshSummary() }, sub = true)
+        val high = line("${t("fromcharge")} (%)", percent(prefs.highPct, 50..100) { prefs.highPct = it; refreshSummary() }, sub = true)
+        val low = line("${t("fromdis")} (%)", percent(prefs.lowPct, 5..50) { prefs.lowPct = it; refreshSummary() }, sub = true)
         body.addView(line(t("notif"), toggle(prefs.alertsEnabled) { on ->
             prefs.alertsEnabled = on
             if (on) askNotifications()
