@@ -1,5 +1,5 @@
-## battery-info 0.7.3
+## battery-info 0.7.4
 
-W ustawieniach jest przycisk „Jak to działa”. Otwiera krótką, animowaną instrukcję programu w Twoim języku (potrzebny jest internet).
+Nowy układ na telewizor i tablet trzymany poziomo: wskaźniki, parametry oraz urządzenia z wykresem i alarmami są widoczne obok siebie. Progi alarmów wybierasz pilotem z listy, bez wpisywania. Układ na telefonie się nie zmienił.
 
-Settings now have a “How it works” button. It opens a short animated guide to the program in your language (internet required).
+New layout for TVs and tablets held horizontally: gauges, parameters, and devices with the graph and alarms are shown side by side. Alarm levels are picked from a list with the remote, no typing needed. The phone layout is unchanged.

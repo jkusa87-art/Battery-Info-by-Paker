@@ -49,6 +49,9 @@ object PakerAds {
     /** Telefon trzymany bokiem: cienkie paski i dwie kolumny. */
     fun sideways(c: Context) = c.resources.configuration.let { it.screenHeightDp < 480 && it.screenWidthDp >= 560 }
 
+    /** Telewizor albo inny duży ekran w poziomie: miejsca starcza na trzy kolumny naraz. */
+    fun wide(c: Context) = c.resources.configuration.let { !sideways(c) && it.screenWidthDp >= 840 && it.screenWidthDp > it.screenHeightDp }
+
     /** Tło paska sięga krawędzi ekranu (także pod wycięcie aparatu), a treść zostaje w bezpiecznym polu. */
     fun edge(bar: View, left: Int, right: Int) {
         val lp = bar.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return

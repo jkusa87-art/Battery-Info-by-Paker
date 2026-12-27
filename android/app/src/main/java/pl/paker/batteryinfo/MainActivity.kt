@@ -244,19 +244,34 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
         scroll.addView(content)
         body.addView(scroll)
-        // pionowo: wskaźniki nad parametrami; bokiem: cienka belka, po lewej wskaźniki, po prawej parametry
+        // urządzenia, wykres, alarmy i raport: na telefonie pod parametrami, na telewizorze w trzeciej kolumnie
+        devicesBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(6), dp(8), dp(6), dp(8))
+        }
+        val more = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        more.addView(devicesBox)
+        val moreScroll = ScrollView(this).apply { setBackgroundColor(bg); visibility = View.GONE }
+        body.addView(moreScroll)
+        // pionowo: wskaźniki nad parametrami; bokiem: cienka belka, po lewej wskaźniki, po prawej parametry;
+        // telewizor: trzy kolumny – wskaźniki, parametry, a obok urządzenia, wykres i alarmy
         arrange = {
-            val side = PakerAds.sideways(this)
+            val wide = PakerAds.wide(this)
+            val side = wide || PakerAds.sideways(this)
             val match = ViewGroup.LayoutParams.MATCH_PARENT
-            header.setPadding(dp(12), dp(if (side) 2 else 6), dp(12), dp(if (side) 2 else 6))
+            header.setPadding(dp(if (wide) 28 else 12), dp(if (side) 2 else 6), dp(if (wide) 28 else 12), dp(if (side) 2 else 6)) // telewizory obcinają krawędzie obrazu
             logo.layoutParams = logo.layoutParams.apply { width = dp(if (side) 30 else 32); height = width }
             body.orientation = if (side) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             flowBox.gravity = if (side) Gravity.CENTER_VERTICAL else Gravity.TOP
-            flowBox.setPadding(dp(14), 0, dp(14), dp(if (side) 4 else 8))
+            flowBox.setPadding(dp(if (wide) 28 else 14), 0, dp(14), dp(if (side) 4 else 8))
             flowBox.layoutParams = if (side) LinearLayout.LayoutParams(0, match, 1f) else LinearLayout.LayoutParams(match, ViewGroup.LayoutParams.WRAP_CONTENT)
-            scroll.layoutParams = if (side) LinearLayout.LayoutParams(0, match, 1.15f) else LinearLayout.LayoutParams(match, 0, 1f)
+            scroll.layoutParams = if (side) LinearLayout.LayoutParams(0, match, if (wide) 1f else 1.15f) else LinearLayout.LayoutParams(match, 0, 1f)
+            val place: ViewGroup = if (wide) moreScroll else content
+            if (more.parent !== place) { (more.parent as? ViewGroup)?.removeView(more); place.addView(more) }
+            moreScroll.visibility = if (wide) View.VISIBLE else View.GONE
+            moreScroll.layoutParams = LinearLayout.LayoutParams(0, match, 1f)
+            more.setPadding(dp(if (wide) 6 else 0), dp(if (wide) 6 else 0), dp(if (wide) 28 else 0), dp(if (wide) 16 else 0))
         }
-        arrange()
 
         // parametry w dwóch kolumnach: mała etykieta, pod nią wartość
         var line: LinearLayout? = null
@@ -288,22 +303,17 @@ class MainActivity : Activity() {
             current.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
 
-        devicesBox = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(6), dp(8), dp(6), dp(8))
-        }
-        content.addView(devicesBox)
         showDevices()
 
-        content.addView(TextView(this).apply {
+        more.addView(TextView(this).apply {
             text = t("graph")
             setTextColor(inkSoft)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         })
         graph = GraphView(this)
-        content.addView(graph, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)))
+        more.addView(graph, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)))
 
-        addSettings(content)
+        addSettings(more)
 
         // raport: trzy równe, zaokrąglone przyciski w jednym rzędzie
         val buttons = LinearLayout(this).apply {
@@ -315,9 +325,10 @@ class MainActivity : Activity() {
         buttons.addView(pill(t("website"), false) {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site)))
         }, rowLp(dp(8)))
-        content.addView(buttons)
+        more.addView(buttons)
+        arrange()
 
-        val ads = PakerAds.view(this, "battery-info", dark).apply { setBackgroundColor(bg) }
+        val ads = PakerAds.view(this, "battery-info", dark).apply { setBackgroundColor(bg); if (PakerAds.wide(this@MainActivity)) setPadding(dp(16), 0, dp(20), dp(6)) }
         root.addView(ads)
         root.clipToPadding = false
 
@@ -407,6 +418,22 @@ class MainActivity : Activity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
+    }
+
+    /** Próg w procentach: na telefonie pole do wpisania, na telewizorze lista do wybrania pilotem, bez klawiatury. */
+    private fun percent(value: Int, onChange: (Int) -> Unit): View {
+        if (!PakerAds.wide(this)) return numField(value, onChange)
+        var now = value
+        return pill("$now%  ▾", false) {}.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setOnClickListener {
+                val all = ((1..20).map { it * 5 } + now).distinct().sorted()
+                dialog().setSingleChoiceItems(all.map { "$it%" }.toTypedArray(), all.indexOf(now)) { d, i ->
+                    now = all[i]; text = "$now%  ▾"; onChange(now); d.dismiss()
+                }.show()
+            }
+        }
     }
 
     /** Wiersz: tekst po lewej, kontrolka po prawej (ciemny tekst na białym – czytelny w każdym motywie telefonu). */
@@ -501,8 +528,8 @@ class MainActivity : Activity() {
 
         // powiadomienia o poziomie baterii
         body.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
-        val high = line("${t("fromcharge")} (%)", numField(prefs.highPct) { prefs.highPct = it; refreshSummary() }, sub = true)
-        val low = line("${t("fromdis")} (%)", numField(prefs.lowPct) { prefs.lowPct = it; refreshSummary() }, sub = true)
+        val high = line("${t("fromcharge")} (%)", percent(prefs.highPct) { prefs.highPct = it; refreshSummary() }, sub = true)
+        val low = line("${t("fromdis")} (%)", percent(prefs.lowPct) { prefs.lowPct = it; refreshSummary() }, sub = true)
         body.addView(line(t("notif"), toggle(prefs.alertsEnabled) { on ->
             prefs.alertsEnabled = on
             if (on) askNotifications()
@@ -615,6 +642,8 @@ class MainActivity : Activity() {
     /** Podłączone urządzenia Bluetooth; bez zgody zamiast listy jest przycisk, który o nią prosi. */
     private fun showDevices() {
         devicesAt = android.os.SystemClock.elapsedRealtime()
+        // lista odświeża się co 10 s; bez przycisku, na którym stoi pilot, ramka uciekałaby w inne miejsce
+        if (devicesBox.hasFocus() && !DeviceReader.allowed(this)) return
         devicesBox.removeAllViews()
         if (!DeviceReader.hasBluetooth(this)) return
         devicesBox.addView(TextView(this).apply {
