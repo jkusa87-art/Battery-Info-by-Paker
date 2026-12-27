@@ -45,7 +45,7 @@
           "name": "Resolve pinned review dependencies and audit",
           "shell": "pwsh",
           "working-directory": "desktop",
-          "run": "$ErrorActionPreference='Stop'\nnpm install --package-lock-only --ignore-scripts --no-audit --no-fund\nif($LASTEXITCODE -ne 0){throw 'Dependency resolution failed'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE -ne 0){throw 'Dependency installation failed'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron version mismatch'}\nnpm audit --omit=dev --json | Set-Content -Encoding UTF8 ../review-audit-production.json\n$prod=$LASTEXITCODE\nnpm audit --json | Set-Content -Encoding UTF8 ../review-audit-full.json\n$full=$LASTEXITCODE\nWrite-Host \"Audit exit: production=$prod full=$full\"\nCopy-Item package-lock.json ../review-package-lock.json\nif($prod -ne 0 -or $full -ne 0){throw 'Dependency audit requires review'}"
+          "run": "$ErrorActionPreference='Stop'\n# A fresh disposable checkout must resolve and install in one pass so npm writes the actually installed dependency lock.\nnpm install --no-audit --no-fund\nif($LASTEXITCODE -ne 0){throw 'Dependency installation failed'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron version mismatch'}\nnpm audit --omit=dev --json | Set-Content -Encoding UTF8 ../review-audit-production.json\n$prod=$LASTEXITCODE\nnpm audit --json | Set-Content -Encoding UTF8 ../review-audit-full.json\n$full=$LASTEXITCODE\nWrite-Host \"Audit exit: production=$prod full=$full\"\nCopy-Item package-lock.json ../review-package-lock.json\nif($prod -ne 0 -or $full -ne 0){throw 'Dependency audit requires review'}"
         },
         {
           "name": "Build device reader in disposable VM",
