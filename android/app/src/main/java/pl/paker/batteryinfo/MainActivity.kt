@@ -355,6 +355,7 @@ class MainActivity : Activity() {
         setContentView(root)
 
         PakerPilot.attach(window)
+        PakerWersja.check(this, "battery-info", I18n.lang(this))
     }
 
     private fun intervalLabel(sec: Int): String = if (sec < 60) "$sec s" else "${sec / 60} min"
