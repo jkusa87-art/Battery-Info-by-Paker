@@ -1,7 +1,7 @@
 {
   "name": "battery-info-by-paker",
   "productName": "Battery & Power Info by Paker",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "Battery & Power Info by Paker – zbada każdą baterię",
   "author": "PakerSoft (https://pakersoft.com)",
   "license": "GPL-3.0",
@@ -21,6 +21,7 @@
     "productName": "Battery & Power Info by Paker",
     "files": [
       "main.js",
+      "menu-pol.js",
       "paker-folder.js", "preload.js",
       "lib/**",
       "renderer/**",

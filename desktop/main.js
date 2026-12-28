@@ -1,5 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, shell, Notification, screen, Tray, Menu, nativeImage, dialog, powerMonitor } = require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs = require('fs');
 const path = require('path');
 const saveDir = require('./paker-folder')('Bateria i zasilanie', 'Battery Info'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
