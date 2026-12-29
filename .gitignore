@@ -10,3 +10,4 @@ _site/
 __pycache__/
 devices/obj/
 desktop/devices/
+desktop/dist-win7/

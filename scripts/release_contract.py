@@ -11,6 +11,7 @@ from pathlib import Path
 SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
 EXPECTED_ASSETS = {
     "BatteryInfo-Windows.exe",
+    "BatteryInfo-Windows7.exe",
     "BatteryInfo-Android.apk",
     "SHA256SUMS.txt",
 }

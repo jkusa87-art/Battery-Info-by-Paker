@@ -2,6 +2,7 @@
 // Odczyt danych baterii w Windows przez WMI (PowerShell), tak jak robi to BatteryInfoView / BatteryInfo.
 const { execFile } = require('child_process');
 const path = require('path');
+const { wrap, clean } = require('./stary-ps'); // PowerShell 2.0 w Windows 7
 
 const SCRIPT = `
 $ErrorActionPreference = 'Stop'
@@ -59,7 +60,7 @@ public static class PakerBattery {
   }
 
   public static List<Dictionary<string, object>> Read() {
-    var list = new List<Dictionary<string, object>>();
+    List<Dictionary<string, object>> list = new List<Dictionary<string, object>>();
     Guid g = new Guid("72631e54-78a4-11d0-bcf7-00aa00b7b32a");
     int len;
     if (CM_Get_Device_Interface_List_SizeW(out len, ref g, null, 0) != 0 || len < 2) return list;
@@ -72,7 +73,7 @@ public static class PakerBattery {
         if (!DeviceIoControl(h, 0x294040, new byte[4], 4, t, 4, out n, IntPtr.Zero)) continue;
         uint tag = BitConverter.ToUInt32(t, 0);
         if (tag == 0) continue;
-        var d = new Dictionary<string, object>();
+        Dictionary<string, object> d = new Dictionary<string, object>();
         d["DevicePath"] = path;
         byte[] i = Query(h, tag, 0, out n);
         if (i != null && n >= 36) {
@@ -108,12 +109,12 @@ function run(script, timeout = 15000) {
   return new Promise((resolve, reject) => {
     execFile(
       path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encode(script)],
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encode(wrap(script))],
       { windowsHide: true, timeout, maxBuffer: 4 * 1024 * 1024 },
       (err, stdout) => {
         if (err) return reject(err);
         try {
-          resolve(JSON.parse(String(stdout).trim()));
+          resolve(JSON.parse(clean(stdout)));
         } catch (e) {
           reject(new Error('WMI: ' + e.message));
         }

@@ -45,7 +45,7 @@ class ProjectVersionTests(unittest.TestCase):
 
 class DraftAssetTests(unittest.TestCase):
     def make_assets(self, root: Path):
-        for name in ("BatteryInfo-Windows.exe", "BatteryInfo-Android.apk", "SHA256SUMS.txt"):
+        for name in ("BatteryInfo-Windows.exe", "BatteryInfo-Windows7.exe", "BatteryInfo-Android.apk", "SHA256SUMS.txt"):
             (root / name).write_bytes(name.encode())
         return {
             "isDraft": True,

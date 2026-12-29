@@ -75,6 +75,80 @@ jobs:
           path: desktop/dist/BatteryInfo-Windows.exe
           if-no-files-found: error
 
+  # Osobne wydanie 32-bitowe dla starszych Windows (7, 8.1 i nowsze). Wersja testowa: maszyny z Windows 7 tu nie ma.
+  desktop-windows7:
+    needs: version
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build 32-bit app folder (Electron 22)
+        working-directory: desktop
+        run: |
+          npm install
+          npx electron-builder --win dir --ia32 -c win7.cjs --publish never
+      - name: Pliki 32-bitowe, zgodne z Windows 7
+        run: node tests/win7-pliki.cjs desktop/dist-win7/win-ia32-unpacked
+      - name: Program na 32-bitowym Electronie 22
+        shell: pwsh
+        env:
+          npm_config_arch: ia32
+        run: |
+          New-Item -ItemType Directory -Force e22 | Out-Null
+          Push-Location e22; npm init -y | Out-Null; npm install --no-audit --no-fund electron@22.3.27; Pop-Location
+          $e = Resolve-Path e22/node_modules/electron/dist/electron.exe
+          Push-Location desktop
+          & $e ../tests/win7.cjs | Out-String -Stream
+          if ($LASTEXITCODE -ne 0) { throw "test win7" }
+          Pop-Location
+      - name: Skrypty w PowerShellu 2.0 (taki ma Windows 7)
+        shell: pwsh
+        run: |
+          Install-WindowsFeature NET-Framework-Core, PowerShell-V2 | Format-List
+          node tests/stary-ps.cjs v2
+          if ($LASTEXITCODE -ne 0) { throw "PowerShell 2.0" }
+      - name: Build installer (NSIS)
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          node desktop/installer/generate-uninstall.js desktop/dist-win7/win-ia32-unpacked
+          if ($LASTEXITCODE -ne 0) { throw "manifest failed" }
+          Push-Location desktop\installer
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$env:VERSION /DLEGACY /DSRCDIR=..\dist-win7\win-ia32-unpacked battery.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          Pop-Location
+          Copy-Item desktop\dist-win7\BatteryInfo-Windows7.exe BatteryInfo-Windows7.exe
+      - name: Instalacja obok wydania 64-bitowego, uruchomienie i odinstalowanie
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerBatteryInfo'
+          gh release download v0.7.6 --pattern BatteryInfo-Windows.exe --dir previous
+          if ($LASTEXITCODE -ne 0) { throw "previous installer download failed" }
+          Start-Process previous/BatteryInfo-Windows.exe -ArgumentList '/S' -Wait
+          $old = [string](Get-ItemProperty $key).InstallLocation
+          if (-not (Test-Path (Join-Path $old 'Battery Info by Paker.exe'))) { throw "64-bit edition missing" }
+          $p = Start-Process -FilePath ./BatteryInfo-Windows7.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "install failed" }
+          $now = Get-ItemProperty $key; $root = [string]$now.InstallLocation; $exe = Join-Path $root 'Battery Info by Paker.exe'
+          if ($now.DisplayVersion -ne $env:VERSION) { throw "wrong version" }
+          if ($root -ne "${env:ProgramFiles(x86)}\Battery Info by Paker") { throw "wrong folder: $root" }
+          if (Test-Path (Join-Path $old 'Battery Info by Paker.exe')) { throw "64-bit copy left behind" }
+          $run = Start-Process -FilePath $exe -PassThru; Start-Sleep 12; $run.Refresh()
+          if ($run.HasExited -or $run.MainWindowHandle -eq 0) { throw "program did not open a window" }
+          Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($root) } | Stop-Process -Force; Start-Sleep 2
+          $un = Start-Process -FilePath (Join-Path $root 'Odinstaluj.exe') -ArgumentList '/S' -Wait -PassThru
+          if ($un.ExitCode -ne 0) { throw "uninstall failed" }
+          for ($i = 0; $i -lt 30 -and (Test-Path $root); $i++) { Start-Sleep 1 }
+          if (Test-Path $key) { throw "uninstall registry key remains" }
+          if (Test-Path $root) { Get-ChildItem $root -Recurse | Out-String; throw "files remain after uninstall" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows7, path: BatteryInfo-Windows7.exe, if-no-files-found: error }
   android:
     needs: version
     runs-on: ubuntu-latest
@@ -168,7 +242,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/paker.keystore"
 
   publish:
-    needs: [version, windows, android]
+    needs: [version, windows, desktop-windows7, android]
     if: needs.version.outputs.release == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -177,6 +251,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: BatteryInfo-Windows, path: dist }
+      - uses: actions/download-artifact@v4
+        with: { name: windows7, path: dist }
       - uses: actions/download-artifact@v4
         with: { name: BatteryInfo-Android, path: dist }
       - name: Publikuj komplet plików
@@ -200,8 +276,8 @@ jobs:
           existing="$(git ls-remote origin "refs/tags/$tag^{}" | cut -f1)"
           if [[ -z "$existing" ]]; then existing="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"; fi
           [[ -z "$existing" || "$existing" == "$GITHUB_SHA" ]]
-          (cd dist && sha256sum BatteryInfo-Windows.exe BatteryInfo-Android.apk > SHA256SUMS.txt)
-          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Battery & Power Info by Paker $tag" --notes-file RELEASE.md dist/BatteryInfo-Windows.exe dist/BatteryInfo-Android.apk dist/SHA256SUMS.txt
+          (cd dist && sha256sum BatteryInfo-Windows.exe BatteryInfo-Windows7.exe BatteryInfo-Android.apk > SHA256SUMS.txt)
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Battery & Power Info by Paker $tag" --notes-file RELEASE.md dist/BatteryInfo-Windows.exe dist/BatteryInfo-Windows7.exe dist/BatteryInfo-Android.apk dist/SHA256SUMS.txt
           gh release view "$tag" --json isDraft,assets > release.json
           python3 scripts/release_contract.py draft dist release.json
           mkdir verified

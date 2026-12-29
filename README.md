@@ -25,6 +25,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | System | Plik |
 |---|---|
 | **Windows 10 i 11** | [`BatteryInfo-Windows.exe`](https://github.com/jkusa87-art/Battery-Info-by-Paker/releases/latest/download/BatteryInfo-Windows.exe) |
+| **Windows 7, 8.1 i komputery 32-bitowe** (wersja testowa) | [`BatteryInfo-Windows7.exe`](https://github.com/jkusa87-art/Battery-Info-by-Paker/releases/latest/download/BatteryInfo-Windows7.exe) |
 | **Android** | [`BatteryInfo-Android.apk`](https://github.com/jkusa87-art/Battery-Info-by-Paker/releases/latest/download/BatteryInfo-Android.apk) |
 
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
