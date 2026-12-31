@@ -14,6 +14,7 @@ function build(format, batteries, lang, when = new Date()) {
   const blocks = batteries.map((d, i) => {
     const list = R.rows(d).map(([, label, v]) => [label, v || t('nodata')]);
     if (d.currentMa != null) list.splice(1, 0, [t('current'), `${R.nf(d.currentMa)} mA`]);
+    R.condition(d).lines.forEach((x) => list.push([t('cond'), x]));
     return { title: batteries.length > 1 ? `${t('battery')} ${i + 1}` : null, list };
   });
   if (format === 'csv') {

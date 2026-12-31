@@ -12,6 +12,7 @@ const { createEstimator } = require('./lib/estimator');
 const { createSessionTracker } = require('./lib/sessions');
 const { createAlerts } = require('./lib/alerts');
 const { createStore, recordHealth } = require('./lib/store');
+const { createFaults } = require('./lib/faults');
 const logger = require('./lib/logger');
 const { createPcMeter, learnRest } = require('./lib/pcpower');
 const { createUsage } = require('./lib/usage');
@@ -32,7 +33,7 @@ let lang = 'en', t = i18n.translator('en');
 const tracker = createSessionTracker();
 const alerts = createAlerts();
 const pcMeter = createPcMeter();
-let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false, chips = null, chipsAt = 0, laptopRest = null;
+let usage = null, bootAt = 0, pcMode = false, quitting = false, lastBatteryAt = 0, lastUsageSave = 0, noBattery = null, grown = false, chips = null, chipsAt = 0, laptopRest = null, faults = createFaults();
 const REST_DEFAULT_W = 8; // dopóki laptop nie popracował na baterii z otwartym programem
 
 let devices = [], devicesReady = false;
@@ -164,6 +165,9 @@ async function pollOnce() {
       withUsage(list[0], settings, usage);
       if (Date.now() - lastUsageSave >= 60000) { lastUsageSave = Date.now(); store.saveUsage(usage.data()); }
     }
+    const faultFound = faults.update(list[0]);
+    if (faultFound) store.saveLaptop({ restW: laptopRest, faults: faults.data() });
+    list[0].faults = faults.active();
     // laptop: gdzie płynie prąd. Procesor i grafika z czujnika albo szacunku, reszta zmierzona na baterii.
     // Tylko przy widocznym oknie i co 10 s, żeby sam pomiar nie zużywał prądu.
     const b = list[0];
@@ -173,7 +177,7 @@ async function pollOnce() {
         chips = { ...(await pcMeter.read(settings.cpuMaxBatW, 0)), acOnline: b.acOnline };
         if (b.acOnline === false && b.state === 'discharging') {
           const next = learnRest(laptopRest, Math.abs(b.powerW || 0), chips.cpuW + (chips.gpuW || 0));
-          if (next !== laptopRest) { laptopRest = next; store.saveLaptop({ restW: next }); }
+          if (next !== laptopRest) { laptopRest = next; store.saveLaptop({ restW: next, faults: faults.data() }); }
         }
       }
       b.chips = { ...chips, restW: laptopRest == null ? REST_DEFAULT_W : laptopRest };
@@ -277,6 +281,7 @@ else {
     const savedUsage = store.loadUsage();
     usage = createUsage(savedUsage);
     laptopRest = store.loadLaptop().restW ?? null;
+    faults = createFaults(store.loadLaptop().faults);
     applyLanguage();
     applyAutostart();
     createTray();

@@ -50,6 +50,18 @@
     }
     const watts = (x) => (x == null ? null : `${x.est ? '≈' : ''}${nf(x.w, x.w < 1 ? 2 : 1)} W`);
 
+    // Ocena baterii: poniżej 80% pojemności zużyta, poniżej 50% do wymiany; faults = objawy z ostatnich 30 dni (lib/faults.js)
+    function condition(d) {
+      const h = d.present ? d.healthPct : null, lines = [];
+      const level = h == null || !isFinite(h) || h >= 79.95 ? null : h < 50 ? 'bad' : 'worn';
+      if (level) lines.push(t(level === 'bad' ? 'cReplaceT' : 'cWornT', nf(h)));
+      for (const [k, text] of [['stuck', 'cStuckT'], ['drop', 'cDropT']]) {
+        const at = d.present && d.faults && d.faults[k];
+        if (at) lines.push(t(text, new Date(at).toLocaleDateString(locale)));
+      }
+      return { level: level || (lines.length ? 'worn' : null), short: level ? t(level === 'bad' ? 'cReplace' : 'cWorn') : null, lines };
+    }
+
     // [klucz, etykieta, wartość]
     const estimateMinutes = v => v == null ? null : '≈' + minutes(v);
     const capacity = (d, value) => value == null ? null : (d.capacityEstimated ? '≈' : '') + cap(value, d.voltageV);
@@ -87,7 +99,7 @@
         ['energy', t('energy'), capacity(d, d.remainingMwh)],
         ['full', t('full'), capacity(d, d.fullMwh)],
         ['design', t('design'), capacity(d, d.designMwh)],
-        ['health', t('health'), unit(d.healthPct, '%', 1)],
+        ['health', t('health'), d.healthPct == null ? null : [unit(d.healthPct, '%', 1), condition(d).short].filter(Boolean).join(' · ')],
         ['wear', t('wear'), unit(d.wearPct, '%', 1)],
         ['tleft', t('tleft'), estimateMinutes(d.remainingTimeMin != null ? d.remainingTimeMin : d.runtimeMin)],
         ['tfull', t('tfull'), estimateMinutes(d.fullTimeMin)],
@@ -107,7 +119,7 @@
         ['system', t('system'), d.os]
       ];
     }
-    return { rows, flows, watts, usageRows, energy, nf, unit, minutes, stateText, locale };
+    return { rows, condition, flows, watts, usageRows, energy, nf, unit, minutes, stateText, locale };
   }
   const api = { create };
   if (typeof module === 'object' && module.exports) module.exports = api;

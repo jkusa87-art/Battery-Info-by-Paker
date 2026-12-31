@@ -74,6 +74,7 @@ class MainActivity : Activity() {
     private val valueViews = ArrayList<Pair<Row, TextView>>()
 
     private lateinit var devicesBox: LinearLayout
+    private lateinit var tvCondition: TextView
     private var devicesAt = 0L
     private var minMa: Double? = null
     private var maxMa: Double? = null
@@ -111,7 +112,7 @@ class MainActivity : Activity() {
         Row("status") { d -> t(d.status) },
         Row("level") { d -> d.levelPct?.let { "$it%" } },
         Row("cond") { d -> t(d.health) },
-        Row("health") { d -> d.stateOfHealthPct?.let { "$it%" } },
+        Row("health") { d -> Condition.healthPct(d)?.let { p -> listOfNotNull("${n0(p)}%", Condition.short(d) { t(it) }).joinToString(" · ") } },
         Row("cycles") { d -> d.cycles?.toString() },
         Row("tech") { d -> d.technology?.takeIf { it.isNotBlank() } },
         Row("full") { d -> d.fullMah?.let { "${if (d.fullIsEstimate) "≈ " else ""}${n0(it)} mAh" } },
@@ -272,6 +273,15 @@ class MainActivity : Activity() {
             moreScroll.layoutParams = LinearLayout.LayoutParams(0, match, 1f)
             more.setPadding(dp(if (wide) 6 else 0), dp(if (wide) 6 else 0), dp(if (wide) 28 else 0), dp(if (wide) 16 else 0))
         }
+
+        // delikatne ostrzeżenie o zużytej baterii, nad parametrami
+        tvCondition = TextView(this).apply {
+            setTextColor(ink)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            visibility = View.GONE
+        }
+        content.addView(tvCondition, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
 
         // parametry w dwóch kolumnach: mała etykieta, pod nią wartość
         var line: LinearLayout? = null
@@ -636,8 +646,19 @@ class MainActivity : Activity() {
         for ((row, tv) in valueViews) {
             val s = row.fn(d)
             tv.text = s ?: "—"
-            tv.setTextColor(if (s == null) Color.parseColor(if (dark) "#546E7A" else "#B0BEC5") else tealDark)
+            tv.setTextColor(if (s == null) Color.parseColor(if (dark) "#546E7A" else "#B0BEC5") else if (row.key == "health" && (Condition.bad(d) || Condition.worn(d))) warnColor(d) else tealDark)
         }
+        showCondition(d)
+    }
+
+    private fun warnColor(d: BatteryData) = Color.parseColor(if (Condition.bad(d)) (if (dark) "#FF8A80" else "#B3261E") else (if (dark) "#FFB74D" else "#945600"))
+
+    private fun showCondition(d: BatteryData) {
+        val text = Condition.text(d) { k, a -> t(k, a) }
+        tvCondition.visibility = if (text == null) View.GONE else View.VISIBLE
+        if (text == null || tvCondition.text.toString() == text) return
+        tvCondition.text = text
+        tvCondition.background = rounded(card, warnColor(d), 10)
     }
 
     /** Podłączone urządzenia Bluetooth; bez zgody zamiast listy jest przycisk, który o nią prosi. */
@@ -751,6 +772,7 @@ class MainActivity : Activity() {
         sb.append(t("report")).append(" – ")
             .append(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, loc).format(Date())).append("\n\n")
         for (r in rows) sb.append(label(r.key)).append(": ").append(r.fn(d) ?: t("nodata")).append('\n')
+        Condition.text(d) { k, a -> t(k, a) }?.let { sb.append(it).append('\n') }
         return sb.toString()
     }
 

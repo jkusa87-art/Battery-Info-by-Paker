@@ -144,7 +144,13 @@
 "lvlow": "Low",
 "lvmed": "Medium",
 "lvhigh": "High",
-"lvfull": "Full"
+"lvfull": "Full",
+"cReplace": "replacement recommended",
+"cWorn": "worn",
+"cReplaceT": "The battery is heavily worn: it holds only {0}% of what it did when new. Replacement recommended. The device may switch off without warning, even when it shows charge left.",
+"cWornT": "The battery is partly worn: it holds {0}% of what it did when new, so it runs for less time.",
+"cStuckT": "{0}: the battery was plugged in for a long time but its level did not rise. The battery or the charger may be faulty.",
+"cDropT": "{0}: the battery level dropped suddenly. The percentage shown may be wrong and the battery may be worn out."
 },
 "pl": {
 "wait": "Czekaj, trwa odczyt…",
@@ -291,7 +297,13 @@
 "lvlow": "Niski",
 "lvmed": "Średni",
 "lvhigh": "Wysoki",
-"lvfull": "Pełny"
+"lvfull": "Pełny",
+"cReplace": "zalecana wymiana",
+"cWorn": "zużyta",
+"cReplaceT": "Bateria jest mocno zużyta: mieści tylko {0}% tego, co nowa. Zalecana wymiana. Urządzenie może zgasnąć bez ostrzeżenia, nawet gdy pokazuje zapas energii.",
+"cWornT": "Bateria jest częściowo zużyta: mieści {0}% tego, co nowa, więc działa krócej.",
+"cStuckT": "{0}: bateria była długo podłączona do ładowania, a jej poziom nie rósł. Uszkodzona może być bateria albo ładowarka.",
+"cDropT": "{0}: poziom baterii nagle spadł. Pokazywane procenty mogą być błędne, a bateria zużyta."
 },
 "cs": {
 "wait": "Čekejte, probíhá čtení…",
@@ -438,7 +450,13 @@
 "lvlow": "Nízký",
 "lvmed": "Střední",
 "lvhigh": "Vysoký",
-"lvfull": "Plný"
+"lvfull": "Plný",
+"cReplace": "doporučena výměna",
+"cWorn": "opotřebená",
+"cReplaceT": "Baterie je silně opotřebená: pojme jen {0} % původní kapacity. Doporučujeme výměnu. Zařízení se může vypnout bez varování, i když ukazuje zbývající energii.",
+"cWornT": "Baterie je částečně opotřebená: pojme {0} % původní kapacity, takže vydrží kratší dobu.",
+"cStuckT": "{0}: baterie byla dlouho připojená k nabíječce, ale její úroveň nestoupala. Vadná může být baterie nebo nabíječka.",
+"cDropT": "{0}: úroveň baterie náhle klesla. Zobrazená procenta mohou být chybná a baterie opotřebená."
 },
 "de": {
 "wait": "Bitte warten, Akku wird ausgelesen…",
@@ -585,7 +603,13 @@
 "lvlow": "Niedrig",
 "lvmed": "Mittel",
 "lvhigh": "Hoch",
-"lvfull": "Voll"
+"lvfull": "Voll",
+"cReplace": "Austausch empfohlen",
+"cWorn": "abgenutzt",
+"cReplaceT": "Der Akku ist stark abgenutzt: Er fasst nur noch {0} % der ursprünglichen Kapazität. Austausch empfohlen. Das Gerät kann ohne Warnung ausgehen, auch wenn noch Ladung angezeigt wird.",
+"cWornT": "Der Akku ist teilweise abgenutzt: Er fasst noch {0} % der ursprünglichen Kapazität und hält kürzer.",
+"cStuckT": "{0}: Der Akku hing lange am Ladegerät, aber der Ladestand stieg nicht. Akku oder Ladegerät könnte defekt sein.",
+"cDropT": "{0}: Der Ladestand ist plötzlich gefallen. Die Prozentanzeige kann falsch und der Akku verschlissen sein."
 },
 "es": {
 "wait": "Espera, leyendo la batería…",
@@ -732,7 +756,13 @@
 "lvlow": "Bajo",
 "lvmed": "Medio",
 "lvhigh": "Alto",
-"lvfull": "Lleno"
+"lvfull": "Lleno",
+"cReplace": "se recomienda cambiarla",
+"cWorn": "desgastada",
+"cReplaceT": "La batería está muy desgastada: solo guarda el {0} % de su capacidad original. Se recomienda cambiarla. El dispositivo puede apagarse sin aviso, aunque muestre carga.",
+"cWornT": "La batería está algo desgastada: guarda el {0} % de su capacidad original y dura menos.",
+"cStuckT": "{0}: la batería estuvo mucho tiempo enchufada y su nivel no subió. Puede fallar la batería o el cargador.",
+"cDropT": "{0}: el nivel de la batería cayó de golpe. El porcentaje mostrado puede ser erróneo y la batería estar gastada."
 },
 "fr": {
 "wait": "Patientez, lecture en cours…",
@@ -879,7 +909,13 @@
 "lvlow": "Faible",
 "lvmed": "Moyen",
 "lvhigh": "Élevé",
-"lvfull": "Plein"
+"lvfull": "Plein",
+"cReplace": "remplacement conseillé",
+"cWorn": "usée",
+"cReplaceT": "La batterie est très usée : elle ne contient plus que {0} % de sa capacité d’origine. Remplacement conseillé. L’appareil peut s’éteindre sans prévenir, même s’il affiche encore de la charge.",
+"cWornT": "La batterie est en partie usée : elle contient {0} % de sa capacité d’origine et dure moins longtemps.",
+"cStuckT": "{0} : la batterie est restée longtemps branchée sans que son niveau augmente. La batterie ou le chargeur est peut-être défectueux.",
+"cDropT": "{0} : le niveau de la batterie a chuté d’un coup. Le pourcentage affiché peut être faux et la batterie usée."
 },
 "it": {
 "wait": "Attendi, lettura in corso…",
@@ -1026,7 +1062,13 @@
 "lvlow": "Basso",
 "lvmed": "Medio",
 "lvhigh": "Alto",
-"lvfull": "Pieno"
+"lvfull": "Pieno",
+"cReplace": "sostituzione consigliata",
+"cWorn": "usurata",
+"cReplaceT": "La batteria è molto usurata: contiene solo il {0}% della capacità originale. Sostituzione consigliata. Il dispositivo può spegnersi senza preavviso, anche se indica carica residua.",
+"cWornT": "La batteria è in parte usurata: contiene il {0}% della capacità originale e dura meno.",
+"cStuckT": "{0}: la batteria è rimasta a lungo in carica ma il livello non è salito. Batteria o caricatore potrebbero essere guasti.",
+"cDropT": "{0}: il livello della batteria è sceso di colpo. La percentuale mostrata può essere errata e la batteria usurata."
 },
 "nl": {
 "wait": "Even geduld, bezig met uitlezen…",
@@ -1173,7 +1215,13 @@
 "lvlow": "Laag",
 "lvmed": "Gemiddeld",
 "lvhigh": "Hoog",
-"lvfull": "Vol"
+"lvfull": "Vol",
+"cReplace": "vervanging aanbevolen",
+"cWorn": "versleten",
+"cReplaceT": "De accu is sterk versleten: hij bevat nog maar {0}% van de oorspronkelijke capaciteit. Vervanging aanbevolen. Het apparaat kan zonder waarschuwing uitvallen, ook als er nog lading wordt getoond.",
+"cWornT": "De accu is deels versleten: hij bevat nog {0}% van de oorspronkelijke capaciteit en gaat korter mee.",
+"cStuckT": "{0}: de accu hing lang aan de lader, maar het niveau steeg niet. De accu of de lader kan defect zijn.",
+"cDropT": "{0}: het accuniveau daalde plotseling. Het getoonde percentage kan onjuist zijn en de accu versleten."
 },
 "pt": {
 "wait": "Aguarde, a ler a bateria…",
@@ -1320,7 +1368,13 @@
 "lvlow": "Baixo",
 "lvmed": "Médio",
 "lvhigh": "Alto",
-"lvfull": "Cheio"
+"lvfull": "Cheio",
+"cReplace": "substituição recomendada",
+"cWorn": "gasta",
+"cReplaceT": "A bateria está muito gasta: guarda apenas {0}% da capacidade original. Substituição recomendada. O dispositivo pode desligar-se sem aviso, mesmo mostrando carga.",
+"cWornT": "A bateria está parcialmente gasta: guarda {0}% da capacidade original e dura menos.",
+"cStuckT": "{0}: a bateria esteve muito tempo a carregar, mas o nível não subiu. A bateria ou o carregador pode ter avaria.",
+"cDropT": "{0}: o nível da bateria caiu de repente. A percentagem mostrada pode estar errada e a bateria gasta."
 },
 "ru": {
 "wait": "Подождите, идёт чтение…",
@@ -1467,7 +1521,13 @@
 "lvlow": "Низкий",
 "lvmed": "Средний",
 "lvhigh": "Высокий",
-"lvfull": "Полный"
+"lvfull": "Полный",
+"cReplace": "рекомендуется замена",
+"cWorn": "изношена",
+"cReplaceT": "Батарея сильно изношена: она вмещает только {0}% исходной ёмкости. Рекомендуется замена. Устройство может выключиться без предупреждения, даже если показывает заряд.",
+"cWornT": "Батарея частично изношена: она вмещает {0}% исходной ёмкости и держит меньше.",
+"cStuckT": "{0}: батарея долго была подключена к зарядке, но уровень не рос. Возможно, неисправна батарея или зарядное устройство.",
+"cDropT": "{0}: уровень заряда резко упал. Показанный процент может быть неверным, а батарея — изношенной."
 },
 "sk": {
 "wait": "Čakajte, prebieha čítanie…",
@@ -1614,7 +1674,13 @@
 "lvlow": "Nízky",
 "lvmed": "Stredný",
 "lvhigh": "Vysoký",
-"lvfull": "Plný"
+"lvfull": "Plný",
+"cReplace": "odporúčaná výmena",
+"cWorn": "opotrebovaná",
+"cReplaceT": "Batéria je silno opotrebovaná: pojme len {0} % pôvodnej kapacity. Odporúčame výmenu. Zariadenie sa môže vypnúť bez varovania, aj keď ukazuje zostávajúcu energiu.",
+"cWornT": "Batéria je čiastočne opotrebovaná: pojme {0} % pôvodnej kapacity, takže vydrží kratšie.",
+"cStuckT": "{0}: batéria bola dlho pripojená k nabíjačke, ale jej úroveň nestúpala. Chybná môže byť batéria alebo nabíjačka.",
+"cDropT": "{0}: úroveň batérie náhle klesla. Zobrazené percentá môžu byť chybné a batéria opotrebovaná."
 },
 "tr": {
 "wait": "Bekleyin, okunuyor…",
@@ -1761,7 +1827,13 @@
 "lvlow": "Düşük",
 "lvmed": "Orta",
 "lvhigh": "Yüksek",
-"lvfull": "Dolu"
+"lvfull": "Dolu",
+"cReplace": "değişim önerilir",
+"cWorn": "yıpranmış",
+"cReplaceT": "Pil çok yıpranmış: ilk kapasitesinin yalnızca %{0} kadarını tutuyor. Değiştirmeniz önerilir. Cihaz, şarj gösterse bile uyarı vermeden kapanabilir.",
+"cWornT": "Pil kısmen yıpranmış: ilk kapasitesinin %{0} kadarını tutuyor ve daha kısa dayanıyor.",
+"cStuckT": "{0}: pil uzun süre şarjda kaldı ama seviyesi yükselmedi. Pil veya şarj aleti arızalı olabilir.",
+"cDropT": "{0}: pil seviyesi aniden düştü. Gösterilen yüzde yanlış, pil de yıpranmış olabilir."
 },
 "uk": {
 "wait": "Зачекайте, триває читання…",
@@ -1908,7 +1980,13 @@
 "lvlow": "Низький",
 "lvmed": "Середній",
 "lvhigh": "Високий",
-"lvfull": "Повний"
+"lvfull": "Повний",
+"cReplace": "рекомендована заміна",
+"cWorn": "зношена",
+"cReplaceT": "Батарея сильно зношена: вона вміщує лише {0}% початкової ємності. Рекомендована заміна. Пристрій може вимкнутися без попередження, навіть якщо показує заряд.",
+"cWornT": "Батарея частково зношена: вона вміщує {0}% початкової ємності й тримає менше.",
+"cStuckT": "{0}: батарея довго була підключена до зарядки, але рівень не зростав. Можливо, несправна батарея або зарядний пристрій.",
+"cDropT": "{0}: рівень заряду різко впав. Показаний відсоток може бути хибним, а батарея — зношеною."
 },
 "zh": {
 "wait": "请稍候，正在读取…",
@@ -2055,7 +2133,13 @@
 "lvlow": "低",
 "lvmed": "中",
 "lvhigh": "高",
-"lvfull": "满"
+"lvfull": "满",
+"cReplace": "建议更换",
+"cWorn": "已老化",
+"cReplaceT": "电池严重老化：只能储存原始容量的 {0}%。建议更换。即使显示仍有电量，设备也可能突然关机。",
+"cWornT": "电池部分老化：可储存原始容量的 {0}%，续航会变短。",
+"cStuckT": "{0}：电池长时间连接充电器，但电量没有上升。电池或充电器可能有故障。",
+"cDropT": "{0}：电池电量突然下降。显示的百分比可能不准，电池可能已老化。"
 },
 "ar": {
 "wait": "يرجى الانتظار، جارٍ القراءة…",
@@ -2202,7 +2286,13 @@
 "lvlow": "منخفض",
 "lvmed": "متوسط",
 "lvhigh": "مرتفع",
-"lvfull": "ممتلئ"
+"lvfull": "ممتلئ",
+"cReplace": "يُنصح بالاستبدال",
+"cWorn": "متآكلة",
+"cReplaceT": "البطارية متآكلة بشدة: لا تحتفظ إلا بنسبة {0}% من سعتها الأصلية. يُنصح باستبدالها. قد ينطفئ الجهاز دون إنذار حتى لو أظهر شحنًا متبقيًا.",
+"cWornT": "البطارية متآكلة جزئيًا: تحتفظ بنسبة {0}% من سعتها الأصلية وتدوم وقتًا أقصر.",
+"cStuckT": "{0}: بقيت البطارية موصولة بالشاحن مدة طويلة ولم يرتفع مستواها. قد يكون العطل في البطارية أو الشاحن.",
+"cDropT": "{0}: انخفض مستوى البطارية فجأة. قد تكون النسبة المعروضة خاطئة والبطارية متآكلة."
 },
 "be": {
 "wait": "Пачакайце, ідзе чытанне…",
@@ -2349,7 +2439,13 @@
 "lvlow": "Нізкі",
 "lvmed": "Сярэдні",
 "lvhigh": "Высокі",
-"lvfull": "Поўны"
+"lvfull": "Поўны",
+"cReplace": "рэкамендуецца замена",
+"cWorn": "зношаная",
+"cReplaceT": "Батарэя моцна зношаная: яна змяшчае толькі {0}% першапачатковай ёмістасці. Рэкамендуецца замена. Прылада можа выключыцца без папярэджання, нават калі паказвае зарад.",
+"cWornT": "Батарэя часткова зношаная: яна змяшчае {0}% першапачатковай ёмістасці і трымае менш.",
+"cStuckT": "{0}: батарэя доўга была падключана да зарадкі, але ўзровень не рос. Магчыма, няспраўная батарэя або зарадная прылада.",
+"cDropT": "{0}: узровень зараду рэзка ўпаў. Паказаны працэнт можа быць няправільным, а батарэя — зношанай."
 },
 "bg": {
 "wait": "Изчакайте, чете се…",
@@ -2496,7 +2592,13 @@
 "lvlow": "Ниско",
 "lvmed": "Средно",
 "lvhigh": "Високо",
-"lvfull": "Пълно"
+"lvfull": "Пълно",
+"cReplace": "препоръчва се смяна",
+"cWorn": "износена",
+"cReplaceT": "Батерията е силно износена: побира само {0}% от първоначалния капацитет. Препоръчва се смяна. Устройството може да изгасне без предупреждение, дори да показва заряд.",
+"cWornT": "Батерията е частично износена: побира {0}% от първоначалния капацитет и издържа по-малко.",
+"cStuckT": "{0}: батерията дълго беше включена към зарядно, но нивото не се повиши. Възможна е повреда в батерията или зарядното.",
+"cDropT": "{0}: нивото на батерията падна внезапно. Показаният процент може да е грешен, а батерията – износена."
 },
 "el": {
 "wait": "Περιμένετε, γίνεται ανάγνωση…",
@@ -2643,7 +2745,13 @@
 "lvlow": "Χαμηλό",
 "lvmed": "Μεσαίο",
 "lvhigh": "Υψηλό",
-"lvfull": "Πλήρες"
+"lvfull": "Πλήρες",
+"cReplace": "συνιστάται αντικατάσταση",
+"cWorn": "φθαρμένη",
+"cReplaceT": "Η μπαταρία έχει φθαρεί πολύ: κρατά μόνο το {0}% της αρχικής χωρητικότητας. Συνιστάται αντικατάσταση. Η συσκευή μπορεί να σβήσει χωρίς προειδοποίηση, ακόμη κι αν δείχνει φόρτιση.",
+"cWornT": "Η μπαταρία έχει φθαρεί εν μέρει: κρατά το {0}% της αρχικής χωρητικότητας και διαρκεί λιγότερο.",
+"cStuckT": "{0}: η μπαταρία έμεινε πολλή ώρα στον φορτιστή, αλλά η στάθμη δεν ανέβηκε. Ίσως φταίει η μπαταρία ή ο φορτιστής.",
+"cDropT": "{0}: η στάθμη της μπαταρίας έπεσε απότομα. Το ποσοστό μπορεί να είναι λάθος και η μπαταρία φθαρμένη."
 },
 "fa": {
 "wait": "لطفاً صبر کنید، در حال خواندن…",
@@ -2790,7 +2898,13 @@
 "lvlow": "کم",
 "lvmed": "متوسط",
 "lvhigh": "زیاد",
-"lvfull": "پر"
+"lvfull": "پر",
+"cReplace": "تعویض توصیه می‌شود",
+"cWorn": "فرسوده",
+"cReplaceT": "باتری بسیار فرسوده است: تنها {0}٪ از ظرفیت اولیه را نگه می‌دارد. تعویض توصیه می‌شود. دستگاه ممکن است بدون هشدار خاموش شود، حتی اگر شارژ نشان دهد.",
+"cWornT": "باتری تا حدی فرسوده است: {0}٪ از ظرفیت اولیه را نگه می‌دارد و کمتر دوام می‌آورد.",
+"cStuckT": "{0}: باتری مدت زیادی به شارژر وصل بود ولی سطح آن بالا نرفت. شاید باتری یا شارژر خراب باشد.",
+"cDropT": "{0}: سطح باتری ناگهان افت کرد. درصد نمایش‌داده‌شده شاید نادرست و باتری فرسوده باشد."
 },
 "hr": {
 "wait": "Pričekajte, čitanje u tijeku…",
@@ -2937,7 +3051,13 @@
 "lvlow": "Nisko",
 "lvmed": "Srednje",
 "lvhigh": "Visoko",
-"lvfull": "Puno"
+"lvfull": "Puno",
+"cReplace": "preporučuje se zamjena",
+"cWorn": "istrošena",
+"cReplaceT": "Baterija je jako istrošena: prima samo {0}% izvornog kapaciteta. Preporučuje se zamjena. Uređaj se može ugasiti bez upozorenja, čak i kad pokazuje preostalu energiju.",
+"cWornT": "Baterija je djelomično istrošena: prima {0}% izvornog kapaciteta i traje kraće.",
+"cStuckT": "{0}: baterija je dugo bila na punjaču, ali razina nije rasla. Neispravni mogu biti baterija ili punjač.",
+"cDropT": "{0}: razina baterije naglo je pala. Prikazani postotak može biti pogrešan, a baterija istrošena."
 },
 "hu": {
 "wait": "Várjon, olvasás folyamatban…",
@@ -3084,7 +3204,13 @@
 "lvlow": "Alacsony",
 "lvmed": "Közepes",
 "lvhigh": "Magas",
-"lvfull": "Teljes"
+"lvfull": "Teljes",
+"cReplace": "csere javasolt",
+"cWorn": "elhasznált",
+"cReplaceT": "Az akkumulátor nagyon elhasználódott: csak az eredeti kapacitás {0}%-át tárolja. Csere javasolt. A készülék figyelmeztetés nélkül kikapcsolhat, akkor is, ha töltöttséget mutat.",
+"cWornT": "Az akkumulátor részben elhasználódott: az eredeti kapacitás {0}%-át tárolja, ezért rövidebb ideig bírja.",
+"cStuckT": "{0}: az akkumulátor sokáig töltőn volt, de a szintje nem emelkedett. Az akkumulátor vagy a töltő hibás lehet.",
+"cDropT": "{0}: az akkumulátor szintje hirtelen leesett. A kijelzett százalék téves, az akkumulátor elhasznált lehet."
 },
 "id": {
 "wait": "Tunggu, sedang membaca…",
@@ -3231,7 +3357,13 @@
 "lvlow": "Rendah",
 "lvmed": "Sedang",
 "lvhigh": "Tinggi",
-"lvfull": "Penuh"
+"lvfull": "Penuh",
+"cReplace": "disarankan ganti",
+"cWorn": "aus",
+"cReplaceT": "Baterai sangat aus: hanya menyimpan {0}% dari kapasitas aslinya. Disarankan untuk diganti. Perangkat bisa mati tanpa peringatan meski masih menunjukkan daya.",
+"cWornT": "Baterai sebagian aus: menyimpan {0}% dari kapasitas aslinya sehingga lebih cepat habis.",
+"cStuckT": "{0}: baterai lama terhubung ke pengisi daya, tetapi levelnya tidak naik. Baterai atau pengisi daya mungkin rusak.",
+"cDropT": "{0}: level baterai turun tiba-tiba. Persentase yang ditampilkan mungkin salah dan baterai mungkin aus."
 },
 "ja": {
 "wait": "お待ちください。読み取り中…",
@@ -3378,7 +3510,13 @@
 "lvlow": "低",
 "lvmed": "中",
 "lvhigh": "高",
-"lvfull": "満充電"
+"lvfull": "満充電",
+"cReplace": "交換を推奨",
+"cWorn": "劣化",
+"cReplaceT": "バッテリーが大きく劣化しています。新品時の {0}% しか蓄えられません。交換をおすすめします。残量が表示されていても、突然電源が切れることがあります。",
+"cWornT": "バッテリーが一部劣化しています。新品時の {0}% を蓄えられ、使える時間が短くなります。",
+"cStuckT": "{0}：長時間充電器につないでも残量が増えませんでした。バッテリーか充電器の故障の可能性があります。",
+"cDropT": "{0}：残量が急に減りました。表示の割合が正しくなく、バッテリーが劣化している可能性があります。"
 },
 "ko": {
 "wait": "잠시 기다려 주세요. 읽는 중…",
@@ -3525,7 +3663,13 @@
 "lvlow": "낮음",
 "lvmed": "보통",
 "lvhigh": "높음",
-"lvfull": "가득 참"
+"lvfull": "가득 참",
+"cReplace": "교체 권장",
+"cWorn": "노후됨",
+"cReplaceT": "배터리가 많이 노후되어 원래 용량의 {0}%만 저장합니다. 교체를 권장합니다. 잔량이 표시되어도 기기가 갑자기 꺼질 수 있습니다.",
+"cWornT": "배터리가 일부 노후되어 원래 용량의 {0}%를 저장하며 사용 시간이 짧아집니다.",
+"cStuckT": "{0}: 배터리를 오래 충전기에 연결했지만 잔량이 오르지 않았습니다. 배터리나 충전기가 고장일 수 있습니다.",
+"cDropT": "{0}: 배터리 잔량이 갑자기 떨어졌습니다. 표시된 비율이 틀리고 배터리가 노후되었을 수 있습니다."
 },
 "ro": {
 "wait": "Așteptați, se citește…",
@@ -3672,7 +3816,13 @@
 "lvlow": "Scăzut",
 "lvmed": "Mediu",
 "lvhigh": "Ridicat",
-"lvfull": "Plin"
+"lvfull": "Plin",
+"cReplace": "se recomandă înlocuirea",
+"cWorn": "uzată",
+"cReplaceT": "Bateria este foarte uzată: păstrează doar {0}% din capacitatea inițială. Se recomandă înlocuirea. Dispozitivul se poate opri fără avertisment, chiar dacă arată încărcare.",
+"cWornT": "Bateria este parțial uzată: păstrează {0}% din capacitatea inițială și ține mai puțin.",
+"cStuckT": "{0}: bateria a stat mult la încărcat, dar nivelul nu a crescut. Bateria sau încărcătorul poate fi defect.",
+"cDropT": "{0}: nivelul bateriei a scăzut brusc. Procentul afișat poate fi greșit, iar bateria uzată."
 },
 "sl": {
 "wait": "Počakajte, branje poteka…",
@@ -3819,7 +3969,13 @@
 "lvlow": "Nizko",
 "lvmed": "Srednje",
 "lvhigh": "Visoko",
-"lvfull": "Polno"
+"lvfull": "Polno",
+"cReplace": "priporočena zamenjava",
+"cWorn": "obrabljena",
+"cReplaceT": "Baterija je močno obrabljena: shrani le {0} % prvotne zmogljivosti. Priporočamo zamenjavo. Naprava se lahko izklopi brez opozorila, tudi če kaže preostalo energijo.",
+"cWornT": "Baterija je delno obrabljena: shrani {0} % prvotne zmogljivosti, zato zdrži manj časa.",
+"cStuckT": "{0}: baterija je bila dolgo na polnilniku, a se raven ni dvignila. Okvarjena je lahko baterija ali polnilnik.",
+"cDropT": "{0}: raven baterije je nenadoma padla. Prikazani odstotek je lahko napačen, baterija pa obrabljena."
 },
 "sv": {
 "wait": "Vänta, läser av…",
@@ -3966,7 +4122,13 @@
 "lvlow": "Låg",
 "lvmed": "Medel",
 "lvhigh": "Hög",
-"lvfull": "Full"
+"lvfull": "Full",
+"cReplace": "byte rekommenderas",
+"cWorn": "slitet",
+"cReplaceT": "Batteriet är kraftigt slitet: det rymmer bara {0} % av den ursprungliga kapaciteten. Byte rekommenderas. Enheten kan stängas av utan förvarning, även om den visar laddning.",
+"cWornT": "Batteriet är delvis slitet: det rymmer {0} % av den ursprungliga kapaciteten och räcker kortare tid.",
+"cStuckT": "{0}: batteriet var länge anslutet till laddaren men nivån steg inte. Batteriet eller laddaren kan vara trasig.",
+"cDropT": "{0}: batterinivån sjönk plötsligt. Procenttalet kan vara fel och batteriet utslitet."
 },
 "th": {
 "wait": "โปรดรอ กำลังอ่านข้อมูล…",
@@ -4113,7 +4275,13 @@
 "lvlow": "ต่ำ",
 "lvmed": "ปานกลาง",
 "lvhigh": "สูง",
-"lvfull": "เต็ม"
+"lvfull": "เต็ม",
+"cReplace": "แนะนำให้เปลี่ยน",
+"cWorn": "เสื่อม",
+"cReplaceT": "แบตเตอรี่เสื่อมมาก: เก็บไฟได้เพียง {0}% ของความจุเดิม แนะนำให้เปลี่ยน อุปกรณ์อาจดับโดยไม่เตือน แม้ยังแสดงว่ามีไฟเหลือ",
+"cWornT": "แบตเตอรี่เสื่อมบางส่วน: เก็บไฟได้ {0}% ของความจุเดิม จึงใช้งานได้สั้นลง",
+"cStuckT": "{0}: เสียบชาร์จแบตเตอรี่ไว้นานแต่ระดับไม่เพิ่มขึ้น แบตเตอรี่หรือที่ชาร์จอาจเสีย",
+"cDropT": "{0}: ระดับแบตเตอรี่ลดลงกะทันหัน เปอร์เซ็นต์ที่แสดงอาจไม่ถูกต้อง และแบตเตอรี่อาจเสื่อม"
 },
 "vi": {
 "wait": "Vui lòng chờ, đang đọc…",
@@ -4260,7 +4428,13 @@
 "lvlow": "Thấp",
 "lvmed": "Trung bình",
 "lvhigh": "Cao",
-"lvfull": "Đầy"
+"lvfull": "Đầy",
+"cReplace": "nên thay pin",
+"cWorn": "đã chai",
+"cReplaceT": "Pin đã chai nhiều: chỉ còn chứa được {0}% dung lượng ban đầu. Nên thay pin. Thiết bị có thể tắt đột ngột dù vẫn báo còn pin.",
+"cWornT": "Pin đã chai một phần: còn chứa được {0}% dung lượng ban đầu nên dùng được ngắn hơn.",
+"cStuckT": "{0}: pin được cắm sạc lâu nhưng mức pin không tăng. Pin hoặc bộ sạc có thể bị hỏng.",
+"cDropT": "{0}: mức pin giảm đột ngột. Phần trăm hiển thị có thể sai và pin có thể đã chai."
 },
 "zh-TW": {
 "wait": "請稍候，正在讀取…",
@@ -4407,7 +4581,13 @@
 "lvlow": "低",
 "lvmed": "中",
 "lvhigh": "高",
-"lvfull": "滿"
+"lvfull": "滿",
+"cReplace": "建議更換",
+"cWorn": "已老化",
+"cReplaceT": "電池嚴重老化：只能儲存原始容量的 {0}%。建議更換。即使顯示仍有電量，裝置也可能突然關機。",
+"cWornT": "電池部分老化：可儲存原始容量的 {0}%，續航會變短。",
+"cStuckT": "{0}：電池長時間連接充電器，但電量沒有上升。電池或充電器可能故障。",
+"cDropT": "{0}：電池電量突然下降。顯示的百分比可能不準，電池可能已老化。"
 },
 "ca": {
 "wait": "Espereu, s’està llegint…",
@@ -4554,6 +4734,12 @@
 "lvlow": "Baix",
 "lvmed": "Mitjà",
 "lvhigh": "Alt",
-"lvfull": "Ple"
+"lvfull": "Ple",
+"cReplace": "es recomana canviar-la",
+"cWorn": "desgastada",
+"cReplaceT": "La bateria està molt desgastada: només guarda el {0}% de la capacitat original. Es recomana canviar-la. El dispositiu es pot apagar sense avís, encara que mostri càrrega.",
+"cWornT": "La bateria està en part desgastada: guarda el {0}% de la capacitat original i dura menys.",
+"cStuckT": "{0}: la bateria va estar molta estona endollada i el nivell no va pujar. Pot fallar la bateria o el carregador.",
+"cDropT": "{0}: el nivell de la bateria va caure de cop. El percentatge mostrat pot ser erroni i la bateria estar gastada."
 }
 }

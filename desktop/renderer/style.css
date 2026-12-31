@@ -138,3 +138,14 @@ body.reading .panel:has(> #grid) { display: none; }
 .devbar { width: 60px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; flex: none; }
 .devbar i { display: block; height: 100%; background: var(--lv); }
 .devrow b { min-width: 44px; text-align: end; white-space: nowrap; }
+
+/* ostrzeżenie o stanie baterii */
+.cond { display: flex; gap: 10px; align-items: flex-start; margin: 8px 12px 0; padding: 8px 14px; border-radius: 10px; border-inline-start: 4px solid var(--cl); background: var(--card); font-size: 13px; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.08); --cl: #b26a00; }
+.cond.bad { --cl: #c8372d; }
+.cond svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--cl); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cond p { margin: 0; } .cond p + p { margin-top: 4px; }
+.params dd.worn { color: #945600; } .params dd.bad { color: #b3261e; }
+.node.bad .fill { fill: #ff8a80; }
+body.dark .cond { --cl: #ffb74d; } body.dark .cond.bad { --cl: #ff8a80; }
+body.dark .params dd.worn { color: #ffb74d; } body.dark .params dd.bad { color: #ff8a80; }
+body.reading .cond { display: none; }

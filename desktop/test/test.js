@@ -407,4 +407,32 @@ const sanitize = require('../lib/store').sanitizeSettings;
   })().then(() => { console.log('Program pomocniczy: OK'); }, (e) => { console.error(e); process.exit(1); });
 }
 
+// --- ocena stanu baterii i objawy usterki ---
+{
+  const { createFaults } = require('../lib/faults');
+  const { DICT, translator } = require('../lib/i18n');
+  const rowsLib = require('../renderer/rows');
+  const R = rowsLib.create(translator('pl'), 'pl');
+  const bat = (o) => ({ present: true, healthPct: 100, ...o });
+  assert.strictEqual(R.condition(bat({ healthPct: 37.5 })).level, 'bad');
+  assert.match(R.condition(bat({ healthPct: 37.5 })).lines[0], /38%.*Zalecana wymiana/);
+  assert.strictEqual(R.condition(bat({ healthPct: 65 })).level, 'worn');
+  for (const h of [80, 100, null, NaN]) assert.deepStrictEqual(R.condition(bat({ healthPct: h })), { level: null, short: null, lines: [] });
+  assert.strictEqual(R.condition({ present: false, healthPct: 10 }).level, null);
+  assert.strictEqual(R.condition(bat({ faults: { stuck: Date.now(), drop: 0 } })).lines.length, 1);
+  for (const l of Object.keys(DICT)) for (const k of ['cReplace', 'cWorn', 'cReplaceT', 'cWornT', 'cStuckT', 'cDropT']) assert.ok(DICT[l][k] && /T$/.test(k) === DICT[l][k].includes('{0}'), l + ' ' + k);
+  const run = (f, n, step, make) => { let hit = false; for (let i = 0; i < n; i++) hit = f.update({ present: true, name: 'A', serial: '1', designMwh: 40000, time: 1e12 + i * step, ...make(i) }) || hit; return hit; };
+  let f = createFaults();
+  assert.ok(run(f, 700, 3000, () => ({ level: 0, acOnline: true, state: 'charging' })));       // 35 minut na 0%
+  assert.ok(f.active(1e12 + 3e6).stuck && !f.active(1e12 + 31 * 86400000 + 3e6).stuck);
+  assert.ok(createFaults(f.data()).active(1e12 + 3e6).stuck);                                    // zostaje po ponownym uruchomieniu
+  f.update({ present: true, name: 'B', serial: '2', designMwh: 40000, time: 1e12 + 4e6, level: 90, acOnline: true, state: 'full' });
+  assert.ok(!f.active(1e12 + 4e6).stuck);                                                        // nowa bateria
+  assert.ok(!run(createFaults(), 700, 3000, (i) => ({ level: Math.floor(i / 60), acOnline: true, state: 'charging' })));  // ładuje się normalnie
+  assert.ok(!run(createFaults(), 20, 600000, () => ({ level: 0, acOnline: true, state: 'charging' })));                   // przerwy w pomiarach
+  assert.ok(run(createFaults(), 10, 3000, (i) => ({ level: i < 5 ? 60 : 30, acOnline: false, state: 'discharging' })));
+  assert.ok(!run(createFaults(), 400, 3000, (i) => ({ level: 100 - Math.floor(i / 10), acOnline: false, state: 'discharging' })));
+  console.log('Stan baterii: OK');
+}
+
 console.log('Wszystkie testy przeszły.');

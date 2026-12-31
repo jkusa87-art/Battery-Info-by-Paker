@@ -38,11 +38,12 @@
       // bez baterii: moc jest już u góry, pustych i zaślepkowych pól nie pokazujemy
       && !(d.chips && ['pcpower', 'cpu', 'gpu', 'rest'].includes(k)) // te są na schemacie
       && !(d.pc && (k === 'pcpower' || !v || /^(System Product Name|System manufacturer|To Be Filled)/i.test(v))));
+    const cond = R.condition(d).level;
     const grid = $('grid');
     grid.textContent = '';
     for (const list of [all.filter(([k]) => LEFT.includes(k)), all.filter(([k]) => !LEFT.includes(k))]) {
       const col = document.createElement('dl');
-      for (const [, label, v] of list) {
+      for (const [k, label, v] of list) {
         const row = document.createElement('div');
         const kk = document.createElement('dt');
         kk.textContent = label;
@@ -50,11 +51,21 @@
         vv.textContent = v || '—';
         vv.title = v || t('nodata');
         if (!v) vv.className = 'na';
+        else if (k === 'health' && cond) vv.className = cond;
         row.append(kk, vv);
         col.append(row);
       }
       grid.append(col);
     }
+  }
+
+  // delikatne ostrzeżenie o zużytej albo niesprawnej baterii
+  function renderCondition(d) {
+    const c = R.condition(d), box = $('cond');
+    box.hidden = !c.lines.length;
+    box.className = 'cond ' + (c.level || '');
+    if ($('condText').textContent !== c.lines.join('')) $('condText').replaceChildren(...c.lines.map((x) => { const p = document.createElement('p'); p.textContent = x; return p; }));
+    $('nBat').classList.toggle('bad', c.level === 'bad');
   }
 
   function renderUsage(d) {
@@ -233,6 +244,7 @@
     const chips = d.chips ? R.rows(d).filter(([k]) => ['cpu', 'gpu', 'rest'].includes(k)).filter(([, , v]) => v) : [];
     $('chips').hidden = !chips.length;
     $('chips').textContent = chips.map(([, k, v]) => `${k}: ${v}`).join('  ·  ') + (chips.some(([, , v]) => v.startsWith('≈')) ? `  (≈ ${t('estimate')})` : '');
+    renderCondition(d);
     renderGrid(d);
     renderUsage(d);
     drawGraph();
@@ -257,6 +269,7 @@
     if (!last) return '';
     const lines = ['Battery & Power Info by Paker', new Date().toLocaleString(R.locale), ''];
     for (const [, k, v] of R.rows(last)) lines.push(`${k}: ${v || t('nodata')}`);
+    lines.push(...R.condition(last).lines);
     if (last.currentMa != null) lines.splice(3, 0, `${t('current')}: ${nf(last.currentMa)} mA`);
     return lines.join('\n');
   }

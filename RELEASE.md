@@ -1,5 +1,7 @@
-## battery-info 0.7.7
+## battery-info 0.8.0
 
-Nowość: osobny plik `BatteryInfo-Windows7.exe` dla starszych komputerów – 32-bitowy, dla Windows 7, 8.1, 10 i 11 (wersja testowa). Nie był sprawdzony na prawdziwym Windows 7, tylko na nowszym Windows. Korzysta ze starszego silnika bez nowych poprawek bezpieczeństwa, więc na Windows 10 i 11 (64 bity) wybierz zwykły `BatteryInfo-Windows.exe`. W tym wydaniu nie ma odczytu baterii myszy, klawiatur i słuchawek z własnym odbiornikiem USB.
+Nowość: program ostrzega o zużytej baterii. Gdy mieści mniej niż 80% fabrycznej pojemności, pisze, że jest zużyta, a poniżej 50% zaleca wymianę. Na komputerze zauważa też baterię, która długo jest podłączona, a się nie ładuje, oraz nagłe spadki poziomu, i pamięta o tym przez 30 dni. Ostrzeżenie jest też w raporcie. Na telefonie działa tylko tam, gdzie system podaje stan baterii.
 
-New: a separate `BatteryInfo-Windows7.exe` for older computers – 32-bit, for Windows 7, 8.1, 10 and 11 (test version). It has not been checked on a real Windows 7, only on a newer Windows. It uses an older engine without new security fixes, so on 64-bit Windows 10 and 11 choose the regular `BatteryInfo-Windows.exe`. This edition does not read the batteries of mice, keyboards and headsets with their own USB receiver.
+New: the program warns about a worn battery. Below 80% of the design capacity it says the battery is worn, below 50% it recommends a replacement. On a computer it also notices a battery that stays plugged in for a long time without charging, and sudden level drops, and remembers them for 30 days. The warning is in the report too. On a phone it works only where the system reports battery health.
+
+Na starszym Windows (7, 8.1) użyj `BatteryInfo-Windows7.exe` (wersja testowa, niesprawdzona na prawdziwym Windows 7). / On older Windows (7, 8.1) use `BatteryInfo-Windows7.exe` (test version, not checked on a real Windows 7).
