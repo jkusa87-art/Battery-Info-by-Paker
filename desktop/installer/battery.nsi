@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Battery Info by Paker"
 !define EXE "Battery Info by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.8.0"
+  !define VERSION "0.8.1"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -41,9 +41,6 @@ VIAddVersionKey "CompanyName" "Paker"
 !endif
 !include "nsDialogs.nsh"
 !include "skroty.nsh"
-!include "StrFunc.nsh"
-${StrStr}
-${UnStrStr}
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -249,20 +246,37 @@ Function FinishImgShow
   ${NSD_SetStretchedImage} $mui.FinishPage.Image "$PLUGINSDIR\fin.bmp" $FinImg
 FunctionEnd
 
-Section "Program" SecMain
-  SectionIn RO
-  SetShellVarContext all
-  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${EXE}" /FO CSV /NH'
-  Pop $0
+; Otwarty program (także w zasobniku) trzeba zamknąć, bo inaczej nie da się podmienić plików. Zamykamy go sami:
+; niczego niezapisanego nie traci, a Menedżer Paker po aktualizacji uruchamia go z powrotem.
+; Bez „/T”: instalator uruchomiony przez sam program zamknąłby wtedy siebie.
+!macro ZamknijProgram
+  ${For} $3 1 20
+    nsExec::ExecToStack '"$SYSDIR\cmd.exe" /c tasklist /FI "IMAGENAME eq ${EXE}" /FO CSV /NH | find /I "${EXE}"'
+    Pop $0 ; 0 = program działa
+    Pop $1
+    ${If} $0 != "0"
+      ${ExitFor}
+    ${EndIf}
+    nsExec::ExecToStack '"$SYSDIR\taskkill.exe" /F /IM "${EXE}"'
+    Pop $1
+    Pop $1
+    Sleep 500
+  ${Next}
+  nsExec::ExecToStack '"$SYSDIR\taskkill.exe" /F /IM PakerDevices.exe'
   Pop $1
-  ${StrStr} $2 $1 "${EXE}"
-  ${If} $0 != "0"
-  ${OrIf} $2 != ""
+  Pop $1
+  ${If} $0 == "0"
     IfSilent +2
     MessageBox MB_ICONSTOP "Close Battery Info (also in the tray) / Zamknij Battery Info (także w zasobniku)."
     SetErrorLevel 2
     Quit
   ${EndIf}
+!macroend
+
+Section "Program" SecMain
+  SectionIn RO
+  SetShellVarContext all
+  !insertmacro ZamknijProgram
   ; Nigdy nie wykonuj polecenia HKCU jako administrator i nie kasuj ścieżki z HKCU.
   ; Stare pliki wersji użytkownika pozostają do ręcznego odinstalowania.
   SetShellVarContext current
@@ -342,17 +356,7 @@ FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext all
-  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${EXE}" /FO CSV /NH'
-  Pop $0
-  Pop $1
-  ${UnStrStr} $2 $1 "${EXE}"
-  ${If} $0 != "0"
-  ${OrIf} $2 != ""
-    IfSilent +2
-    MessageBox MB_ICONSTOP "Close Battery Info (also in the tray) / Zamknij Battery Info (także w zasobniku)."
-    SetErrorLevel 2
-    Quit
-  ${EndIf}
+  !insertmacro ZamknijProgram
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\BatteryInfo"
   !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all

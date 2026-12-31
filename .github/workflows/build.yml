@@ -69,6 +69,16 @@ jobs:
           & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$env:VERSION /DSRCDIR=..\dist\win-unpacked battery.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
           Pop-Location
+      - name: Aktualizacja przy otwartym programie
+        shell: pwsh
+        run: |
+          $setup = "desktop/dist/BatteryInfo-Windows.exe"
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerBatteryInfo'
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode -ne 0) { throw "install: $($p.ExitCode)" }
+          $exe = Join-Path ([string](Get-ItemProperty $key).InstallLocation) 'Battery Info by Paker.exe'
+          $run = Start-Process $exe -PassThru; Start-Sleep 15; $run.Refresh(); if ($run.HasExited) { throw 'program się nie uruchomił' }
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode -ne 0) { throw "update: $($p.ExitCode)" }
+          $run.Refresh(); if (-not $run.HasExited -or -not (Test-Path $exe)) { throw 'program nie został zamknięty albo zniknął' }
       - uses: actions/upload-artifact@v4
         with:
           name: BatteryInfo-Windows
