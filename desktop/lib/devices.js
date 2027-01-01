@@ -1,6 +1,6 @@
 'use strict';
 // Baterie urządzeń podłączonych do komputera (słuchawki, mysz, klawiatura, pad).
-// Windows: PakerDevices.exe (też sprzęt z własnym odbiornikiem USB); zapasowo poziom, który system sam zna dla urządzeń Bluetooth, i stan pada przez XInput.
+// Windows: PakerDevices.exe (Bluetooth, pady XInput i USB HID z baterią opisaną według normy); zapasowo skrypt niżej (Bluetooth i pady).
 // Linux: wpisy jądra /sys/class/power_supply z zakresem „Device”.
 const fs = require('fs');
 const path = require('path');
@@ -55,12 +55,39 @@ function kindOf(name, group) {
   return 'other';
 }
 
+// Rodzaj urządzenia z głównego użycia HID: strona 1 (mysz, pad, klawiatura) albo 11 (telefonia, czyli słuchawki z mikrofonem)
+const HID_KIND = { '1:2': 'mouse', '1:4': 'pad', '1:5': 'pad', '1:6': 'keyboard' };
+const hidKind = (x) => HID_KIND[`${x.page}:${x.usage}`] || (x.page === 11 ? 'headphones' : null);
+const noBox = (box) => /^\{?0{8}-|^$/.test(box || ''); // brak albo wspólny identyfikator samego komputera
+
+// Jedno urządzenie USB to zwykle kilka części HID; łączy je identyfikator „box”.
+function readHids(hids, taken) {
+  const groups = new Map();
+  for (const x of list(hids)) {
+    if (!x || !x.id) continue;
+    const key = noBox(x.box) ? x.id : x.box;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(x);
+  }
+  const out = [];
+  for (const [key, g] of groups) {
+    const b = g.find((x) => Number.isInteger(x.percent) && x.percent >= 0 && x.percent <= 100);
+    if (!b || taken.has(key)) continue; // to samo urządzenie już odczytane przez Bluetooth
+    const name = String(b.name || '').trim() || 'USB', byName = kindOf(name, []);
+    const kinds = g.map(hidKind);
+    // Odbiorniki myszy i słuchawek często zgłaszają też klawiaturę (klawisze multimedialne), więc ona jest na końcu.
+    const kind = byName !== 'other' ? byName : ['pad', 'headphones', 'mouse', 'keyboard'].find((k) => kinds.includes(k)) || 'other';
+    out.push({ key, name, kind, percent: b.percent, level: null, charging: typeof b.charging === 'boolean' ? b.charging : null });
+  }
+  return out;
+}
+
 function normalizeWindows(raw) {
   const groups = new Map();
   for (const x of list(raw && raw.nodes)) {
     if (!x || !x.id) continue;
     const mac = /DEV_([0-9A-F]{12})/i.exec(x.id) || /[&_]([0-9A-F]{12})(?:_|$)/i.exec(x.id);
-    const box = /^\{?0{8}-|^$/.test(x.box || '') ? (mac ? mac[1].toUpperCase() : x.id) : x.box;
+    const box = noBox(x.box) ? (mac ? mac[1].toUpperCase() : x.id) : x.box;
     if (!groups.has(box)) groups.set(box, []);
     groups.get(box).push(x);
   }
@@ -74,6 +101,8 @@ function normalizeWindows(raw) {
     const name = String(head.name || '').replace(/ (Hands-Free( AG)?|Stereo|Avrcp Transport).*$/i, '').trim() || 'Bluetooth';
     out.push({ key, name, kind: kindOf(name, g), percent: Math.min(...levels), level: null, charging: null });
   }
+  const offline = [...groups].filter(([, g]) => g.some((x) => x.con === false) && !g.some((x) => x.con === true)).map(([key]) => key);
+  out.push(...readHids(raw && raw.hids, new Set([...out.map((d) => d.key), ...offline])));
   const known = out.some((d) => d.kind === 'pad');
   for (const p of list(raw && raw.pads)) {
     if (known || !p || (p.type !== 2 && p.type !== 3) || !LEVELS[p.level]) continue; // 1 = na kablu, 255 = nieznane
@@ -107,7 +136,7 @@ async function getDevices() {
     const h = require('./devhelper');
     helper = helper || h.createHelper();
     if (helper.available && failures < 3) {
-      try { const l = h.normalize(await helper.read()); failures = 0; return l; } catch { failures++; }
+      try { const l = normalizeWindows(await helper.read()); failures = 0; return l; } catch { failures++; }
     }
   }
   if (process.platform === 'win32') return normalizeWindows(await require('./powershell').run(SCRIPT, 40000));

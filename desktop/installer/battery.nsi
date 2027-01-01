@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Battery Info by Paker"
 !define EXE "Battery Info by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.8.1"
+  !define VERSION "0.9.0"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -295,6 +295,7 @@ Section "Program" SecMain
   ; stary interfejs usuwany, by nie zostały nieużywane pliki po aktualizacji
   Delete "$INSTDIR\Uninstall Battery Info by Paker.exe"
   Delete "$DESKTOP\Battery Info by Paker.lnk"
+  Delete "$INSTDIR\resources\devices\LICENSE-BatteryHub.txt"
   File /r /x "*.pdb" "${SRCDIR}\*.*"
   File "license.txt"
   WriteUninstaller "$INSTDIR\Odinstaluj.exe"

@@ -370,6 +370,13 @@ const sanitize = require('../lib/store').sanitizeSettings;
   assert.deepStrictEqual(l.map((d) => [d.name, d.kind, d.percent, d.level]), [['MX Master', 'other', 15, null], ['WH-1000XM4', 'headphones', 70, null], ['Xbox Controller 1', 'pad', null, 'low']]);
   assert.deepStrictEqual(dv.normalizeWindows({ nodes: null, pads: null }), []);
   assert.deepStrictEqual(dv.normalizeWindows(null), []);
+  // USB HID z baterią według normy: kilka części jednego urządzenia, bez powtórki tego, co już jest z Bluetooth
+  const u = '{22222222-2222-3333-4444-555555555555}', hid = (id, b, page, usage, percent, charging, name = '') => ({ id, name, box: b, page, usage, percent, charging });
+  const h = dv.normalizeWindows({ nodes: raw.nodes, pads: [], hids: [
+    hid('HID\\A&1', u, 1, 6, null, null, 'HID Keyboard Device'), hid('HID\\A&2', u, 1, 2, null, null), hid('HID\\A&3', u, 65280, 1, 64, true, 'Wireless Receiver'),
+    hid('HID\\B', box, 1, 2, 71, null, 'WH-1000XM4'), hid('HID\\C', '{9}', 1, 2, 90, null, 'Off Mouse'),
+    hid('HID\\D', '', 11, 5, 30, false, ''), hid('HID\\E', '{7}', 1, 6, null, null, 'Cable keyboard'), null] });
+  assert.deepStrictEqual(h.map((d) => [d.name, d.kind, d.percent, d.charging]), [['MX Master', 'other', 15, null], ['USB', 'headphones', 30, false], ['WH-1000XM4', 'headphones', 70, null], ['Wireless Receiver', 'mouse', 64, true]]);
   const check = dv.createDeviceAlerts();
   const at = (percent, charging) => check([{ key: 'a', name: 'A', percent, charging }], true, 20).length;
   assert.deepStrictEqual([at(25), at(20), at(19), at(23), at(30), at(20), at(10, true), at(10)], [0, 1, 0, 0, 0, 1, 0, 1]);
@@ -389,14 +396,7 @@ const sanitize = require('../lib/store').sanitizeSettings;
 
 // --- program pomocniczy z odczytem urządzeń ---
 {
-  const { createHelper, normalize } = require('../lib/devhelper');
-  const l = normalize([
-    { key: 'g', name: 'G Pro', kind: 'mouse', percent: 55, level: '', charging: false, connected: true },
-    { key: 'x', name: 'Pad', kind: 'gamepad', percent: -1, level: 'Low', connected: true },
-    { key: 'o', name: 'Off', kind: 'headset', percent: 40, connected: false },
-    { key: 'n', name: 'None', kind: 'headset', percent: -1, level: '', connected: true }, null]);
-  assert.deepStrictEqual(l.map((d) => [d.key, d.kind, d.percent, d.level]), [['g', 'mouse', 55, null], ['x', 'pad', null, 'low']]);
-  assert.deepStrictEqual(normalize(null), []);
+  const { createHelper } = require('../lib/devhelper');
   (async () => {
     const ok = createHelper(process.execPath, ['-e', "process.stdin.on('data',()=>console.log('[]'))"], 20000);
     assert.deepStrictEqual(await ok.read(), []); assert.deepStrictEqual(await ok.read(), []); ok.stop();

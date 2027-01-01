@@ -1,13 +1,7 @@
-## battery-info 0.8.1
+## battery-info 0.9.0
 
-Poprawka: aktualizacja nie kończy się już błędem „kod: 2”, gdy program jest otwarty. Instalator sam go zamyka.
+Nowość: odczyt baterii słuchawek, myszy, klawiatur i padów jest napisany od nowa i mniejszy. Pokazuje urządzenia Bluetooth, pady Xbox i urządzenia USB, które same podają poziom baterii. Myszy i słuchawki z własnym odbiornikiem 2,4 GHz, które podają go tylko programowi producenta, na razie znikają z listy; będziemy je dodawać po sprawdzeniu na prawdziwym sprzęcie.
 
-Fix: updating no longer fails with “code: 2” when the program is open. The installer closes it by itself.
-
-Z wersji 0.8.0 / From version 0.8.0:
-
-Nowość: program ostrzega o zużytej baterii. Gdy mieści mniej niż 80% fabrycznej pojemności, pisze, że jest zużyta, a poniżej 50% zaleca wymianę. Na komputerze zauważa też baterię, która długo jest podłączona, a się nie ładuje, oraz nagłe spadki poziomu, i pamięta o tym przez 30 dni. Ostrzeżenie jest też w raporcie. Na telefonie działa tylko tam, gdzie system podaje stan baterii.
-
-New: the program warns about a worn battery. Below 80% of the design capacity it says the battery is worn, below 50% it recommends a replacement. On a computer it also notices a battery that stays plugged in for a long time without charging, and sudden level drops, and remembers them for 30 days. The warning is in the report too. On a phone it works only where the system reports battery health.
+New: the battery reader for headphones, mice, keyboards and gamepads has been rewritten and is smaller. It shows Bluetooth devices, Xbox gamepads and USB devices that report their battery level themselves. Mice and headsets with their own 2.4 GHz receiver that report it only to the manufacturer’s software are off the list for now; we will add them back after checking them on real hardware.
 
 Na starszym Windows (7, 8.1) użyj `BatteryInfo-Windows7.exe` (wersja testowa, niesprawdzona na prawdziwym Windows 7). / On older Windows (7, 8.1) use `BatteryInfo-Windows7.exe` (test version, not checked on a real Windows 7).

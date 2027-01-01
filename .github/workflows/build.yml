@@ -50,7 +50,7 @@ jobs:
           bash devices/build.sh
           for i in 1 2; do sleep 1; echo; done | timeout 120 desktop/devices/PakerDevices.exe > out.txt || { echo "kod $?"; cat out.txt; exit 1; }
           cat out.txt
-          python -c "import json;l=open('out.txt',encoding='utf-8').read().splitlines();assert len(l)==2;[json.loads(x) for x in l]"
+          python -c "import json;l=open('out.txt',encoding='utf-8').read().splitlines();assert len(l)==2;d=[json.loads(x) for x in l];assert all(set(x)=={'nodes','pads','hids'} for x in d);assert all(h['id'] for h in d[0]['hids'])"
       - name: Test
         working-directory: desktop
         run: npm test

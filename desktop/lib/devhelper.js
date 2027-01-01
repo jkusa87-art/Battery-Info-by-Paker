@@ -1,6 +1,6 @@
 'use strict';
 // Rozmowa z PakerDevices.exe (Windows): jedna linia pytania, jedna linia JSON odpowiedzi.
-// Program działa stale, bo pamięta urządzenia między odczytami; po błędzie uruchamia się przy następnym pytaniu.
+// Program działa stale, żeby nie uruchamiać go co minutę; po błędzie uruchamia się przy następnym pytaniu.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -48,18 +48,4 @@ function createHelper(command = find(), args = [], timeout = 90000) {
   };
 }
 
-const KIND = { mouse: 'mouse', touchpad: 'mouse', keyboard: 'keyboard', headset: 'headphones', gamepad: 'pad' };
-const LEVEL = { critical: 'low', empty: 'low', low: 'low', medium: 'medium', good: 'high', high: 'high', full: 'full' };
-function normalize(raw) {
-  const out = [];
-  for (const x of Array.isArray(raw) ? raw : []) {
-    if (!x || !x.key || !x.connected) continue;
-    const percent = Number.isInteger(x.percent) && x.percent >= 0 && x.percent <= 100 ? x.percent : null;
-    const level = percent == null ? LEVEL[String(x.level || '').toLowerCase()] || null : null;
-    if (percent == null && !level) continue;
-    out.push({ key: String(x.key), name: String(x.name || '').trim() || 'USB', kind: KIND[x.kind] || 'other', percent, level, charging: !!x.charging });
-  }
-  return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-module.exports = { createHelper, normalize };
+module.exports = { createHelper };
