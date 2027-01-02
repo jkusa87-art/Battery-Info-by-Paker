@@ -1,11 +1,12 @@
 mkdir -p shots; P=pl.paker.batteryinfo
 adb install -r -g "$(find android/app/build/outputs/apk -name '*.apk' | head -1)"
 s(){ adb exec-out screencap -p > shots/$1.png; }
-for m in no yes; do
-  adb shell cmd uimode night $m; adb shell am force-stop $P; adb shell dumpsys battery set ac 1; adb shell dumpsys battery set status 2; adb shell dumpsys battery set level 64
-  adb shell monkey -p $P -c android.intent.category.LAUNCHER 1; sleep 9; s $m-1-ladowanie
-  adb shell dumpsys battery set ac 0; adb shell dumpsys battery set status 3; sleep 5; s $m-2-bateria
-  adb shell input swipe 500 1900 500 300 300; adb shell input swipe 500 1900 500 300 300; sleep 2; s $m-3-dol
-  read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' '); adb shell input tap $((W-75)) 150; sleep 2; s $m-4-menu; adb shell input keyevent 4
-done
-adb shell pidof $P > shots/dziala.txt; adb logcat -d -s AndroidRuntime:E > shots/bledy.txt; true
+o(){ adb shell am force-stop $P; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1; }
+sleep 60; adb shell cmd uimode night no; sleep 15
+o; sleep 5; s 1-start-5s; sleep 10; s 2-start-15s
+adb shell input keyevent 3; sleep 3; o; sleep 6; s 3-drugi-start
+adb shell input tap 998 204; sleep 3; s 4-menu-jasne; adb shell input keyevent 4
+adb shell dumpsys window | grep -iE 'appearance|LIGHT_STATUS' | head -20 > shots/pasek.txt
+adb shell cmd uimode night yes; sleep 15; o; sleep 8; s 5-ciemny; adb shell input tap 998 204; sleep 3; s 6-menu-ciemne; adb shell input keyevent 4; sleep 1
+adb shell cmd uimode night no; sleep 12; s 7-zmiana-na-jasny
+adb logcat -d -s AndroidRuntime:E > shots/bledy.txt; true
