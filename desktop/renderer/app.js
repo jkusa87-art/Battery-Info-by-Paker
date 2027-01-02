@@ -278,13 +278,20 @@
   let settings = null;
   const num2 = (v) => (v == null ? '' : v);
 
+  /* Wygląd wybiera wspólne menu pod kołem zębatym: automatyczny, jasny, ciemny. */
+  const dark = () => document.documentElement.dataset.theme === 'dark';
+  const paint = () => document.body.classList.toggle('dark', dark());
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); paint();
+  /* Kto wcześniej włączył ciemny motyw, ma go dalej. */
+  function keepDark(s) { try { if (s.dark && !localStorage.getItem('paker-theme') && window.PakerTheme) window.PakerTheme.set('dark'); } catch (e) { /* brak pamięci */ } }
+
   function readForm() {
     return {
       alerts: { enabled: $('alEnabled').checked, highPct: +$('alHigh').value, lowPct: +$('alLow').value },
       log: { enabled: $('logEnabled').checked, intervalSec: +$('logInt').value },
       alwaysOnTop: $('onTop').checked,
       autostart: $('autostart').checked,
-      dark: $('dark').checked,
+      dark: dark(),
       cpuMaxW: +$('cpuMax').value,
       cpuMaxBatW: +$('cpuMaxBat').value,
       restW: +$('restW').value,
@@ -304,14 +311,12 @@
     if (s.devices) { $('devTray').checked = s.devices.tray; $('devLow').checked = s.devices.low; }
     $('onTop').checked = s.alwaysOnTop;
     $('autostart').checked = s.autostart;
-    $('dark').checked = s.dark;
     $('cpuMax').value = s.cpuMaxW;
     $('cpuMaxBat').value = s.cpuMaxBatW;
     $('restW').value = s.restW;
     $('price').value = s.price;
     $('currency').value = s.currency;
     $('autostartHome').checked = s.autostart;
-    document.body.classList.toggle('dark', !!s.dark);
   }
   async function saveForm() { settings = await window.paker.setSettings(readForm()); fillForm(settings); }
 
@@ -429,7 +434,7 @@
     $('logo').src = 'frames/f' + lf + '.png';
   }, 700);
 
-  ['cpuMax', 'cpuMaxBat', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'dark', 'devTray', 'devLow'].forEach((id) => $(id).addEventListener('change', saveForm));
+  ['cpuMax', 'cpuMaxBat', 'restW', 'price', 'currency', 'alEnabled', 'alHigh', 'alLow', 'logEnabled', 'logInt', 'onTop', 'autostart', 'devTray', 'devLow'].forEach((id) => $(id).addEventListener('change', saveForm));
   for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => { range = b.dataset.range; render(); });
   $('autostartHome').addEventListener('change', () => { $('autostart').checked = $('autostartHome').checked; saveForm(); });
   $('openLog').addEventListener('click', () => window.paker.showLog());
@@ -438,7 +443,7 @@
   (async () => {
     await loadLanguage();
     settings = await window.paker.getSettings();
-    fillForm(settings);
+    keepDark(settings); fillForm(settings);
     refreshHistory();
     setInterval(refreshHistory, 30000);
     tick();
