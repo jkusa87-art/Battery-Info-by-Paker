@@ -206,9 +206,9 @@
     const lo = Math.min(0, ...history), hi = Math.max(0, ...history);
     const span = hi - lo || 1;
     const y = (v) => h - 8 - ((v - lo) / span) * (h - 16);
-    g.strokeStyle = '#cfd8dc'; g.lineWidth = 1;
+    g.strokeStyle = dark() ? '#33405a' : '#cfd6e2'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, y(0)); g.lineTo(w, y(0)); g.stroke();
-    g.strokeStyle = '#00bfa5'; g.lineWidth = 2; g.lineJoin = 'round';
+    g.strokeStyle = '#2fb36a'; g.lineWidth = 2; g.lineJoin = 'round';
     g.beginPath();
     history.forEach((v, i) => {
       const x = (i / (MAX_POINTS - 1)) * w;
@@ -355,7 +355,7 @@
     }
     const vals = list.map((e) => e.healthPct);
     const lo = Math.max(0, Math.min(...vals) - 2), hi = Math.min(100, Math.max(...vals) + 2), span = hi - lo || 1;
-    g.strokeStyle = '#00bfa5'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+    g.strokeStyle = '#2fb36a'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
     vals.forEach((v, i) => {
       const x = 6 + (i / (vals.length - 1)) * (w - 12), y = h - 8 - ((v - lo) / span) * (h - 16);
       i ? g.lineTo(x, y) : g.moveTo(x, y);

@@ -24,7 +24,7 @@ function build(format, batteries, lang, when = new Date()) {
     const tables = blocks.map((b) => `${b.title ? `<h2>${esc(b.title)}</h2>` : ''}<table>${b.list.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`).join('');
     return `<!DOCTYPE html>
 <html lang="${lang}" dir="${RTL.includes(lang) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(t('report'))}</title>
-<style>body{font:14px "Segoe UI",sans-serif;margin:32px;color:#263238}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;margin-top:14px;min-width:460px}th,td{border-bottom:1px solid #ddd;padding:4px 12px;text-align:start}th{font-weight:500;color:#607d8b}</style></head>
+<style>body{font:14px "Segoe UI",sans-serif;margin:32px;color:#101828}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;margin-top:14px;min-width:460px}th,td{border-bottom:1px solid #e1e6ee;padding:4px 12px;text-align:start}th{font-weight:500;color:#4b5870}</style></head>
 <body><h1>${esc(t('report'))}</h1><div>Battery &amp; Power Info by Paker · ${esc(date)}</div>${tables}</body></html>
 `;
   }

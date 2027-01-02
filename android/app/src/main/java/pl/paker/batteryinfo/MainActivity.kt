@@ -44,15 +44,16 @@ class MainActivity : Activity() {
     override fun dispatchKeyEvent(e: android.view.KeyEvent) = PakerPilot.key(this, e) || super.dispatchKeyEvent(e)
 
 
-    private val teal = Color.parseColor("#00BFA5")
-    private val tealDark = Color.parseColor("#00A692")
-    private val head = Color.parseColor("#455A64")
+    // wspólna paleta Paker (STANDARD.md)
+    private val acc = Color.parseColor("#F97316")
+    private val onAcc = Color.parseColor("#101828")
+    private val acct get() = Color.parseColor(if (dark) "#FDBA74" else "#9A3412")
     private var dark = false
     private var openAlarms: () -> Unit = {}
-    private val bg get() = Color.parseColor(if (dark) "#15191C" else "#F4F4F4")
-    private val card get() = if (dark) Color.parseColor("#21282C") else Color.WHITE
-    private val edge get() = Color.parseColor(if (dark) "#37474F" else "#E0E0E0")
-    private val hair get() = Color.parseColor(if (dark) "#303A3F" else "#ECEFF1")
+    private val bg get() = Color.parseColor(if (dark) "#0B101B" else "#F6F7FA")
+    private val card get() = if (dark) Color.parseColor("#141B2A") else Color.WHITE
+    private val edge get() = Color.parseColor(if (dark) "#263147" else "#E1E6EE")
+    private val hair get() = Color.parseColor(if (dark) "#1F283A" else "#EEF1F7")
     private val site = "https://pakersoft.com/"
     private lateinit var loc: Locale
     private val saveRequest = 7
@@ -134,25 +135,25 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
         dark = when (prefs.theme) { "dark" -> true; "light" -> false; else -> systemDark(resources.configuration) }
         loc = I18n.locale(this)
-        window.statusBarColor = head
-        window.navigationBarColor = bg
-        if (!dark && Build.VERSION.SDK_INT >= 26) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.statusBarColor = if (!dark && Build.VERSION.SDK_INT < 23) Color.parseColor("#4B5870") else card // starszy Android ma tam tylko białe ikony
+        window.navigationBarColor = if (!dark && Build.VERSION.SDK_INT < 26) Color.BLACK else bg
+        if (!dark) window.decorView.systemUiVisibility = (if (Build.VERSION.SDK_INT >= 23) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0) or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(head)
+            setBackgroundColor(card)
             layoutDirection = if (I18n.isRtl(this@MainActivity)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
 
         // ---- nagłówek ----
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(head)
+            setBackgroundColor(card)
             setPadding(dp(12), dp(2), dp(12), dp(2))
         }
         val flowBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(head)
+            setBackgroundColor(card)
         }
         val titleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -161,13 +162,13 @@ class MainActivity : Activity() {
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleCol.addView(TextView(this).apply {
             text = PakerIcons.named(x("app"))
-            setTextColor(Color.WHITE)
+            setTextColor(ink)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             typeface = Typeface.DEFAULT_BOLD
         })
         titleCol.addView(TextView(this).apply {
-            text = x("tagline"); setTextColor(Color.parseColor("#B2DFDB")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            text = x("tagline"); setTextColor(inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         logo = ImageView(this).apply {
             setImageResource(R.drawable.anim_f0)
@@ -176,32 +177,32 @@ class MainActivity : Activity() {
         titleRow.addView(logo, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) })
         titleRow.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val icon = dp(36)
-        titleRow.addView(corner(PakerIcons.gear(icon, Color.WHITE), x("settings")) { showSettings() }, LinearLayout.LayoutParams(icon, icon).apply { marginStart = dp(8) })
+        titleRow.addView(corner(PakerIcons.gear(icon, ink), x("settings")) { showSettings() }, LinearLayout.LayoutParams(icon, icon).apply { marginStart = dp(8) })
         header.addView(titleRow)
         tvState = TextView(this).apply {
-            setTextColor(Color.parseColor("#B2DFDB"))
+            setTextColor(inkSoft)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         }
         flowBox.addView(tvState)
         tvCurrent = TextView(this).apply {
-            setTextColor(teal)
+            setTextColor(inkSoft)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
         flowBox.addView(tvCurrent)
         tvPower = TextView(this).apply {
-            setTextColor(Color.parseColor("#80CBC4"))
+            setTextColor(inkSoft)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             gravity = Gravity.CENTER
         }
         flowBox.addView(tvPower)
-        flow = FlowView(this)
+        flow = FlowView(this, ink, edge)
         flowBox.addView(flow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(68)).apply { topMargin = dp(6) })
         tvDir = TextView(this).apply {
-            setTextColor(Color.WHITE)
+            setTextColor(ink)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             gravity = Gravity.CENTER
         }
@@ -213,15 +214,15 @@ class MainActivity : Activity() {
             setPadding(0, dp(2), 0, 0)
         }
         tvMin = TextView(this).apply {
-            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         }
         tvMax = TextView(this).apply {
-            setTextColor(teal); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             gravity = Gravity.END
         }
         val reset = TextView(this).apply {
             text = "✕"
-            setTextColor(teal)
+            setTextColor(inkSoft)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setPadding(dp(10), 0, dp(10), 0)
             setOnClickListener {
@@ -297,7 +298,7 @@ class MainActivity : Activity() {
                 maxLines = 2
             })
             val v = TextView(this).apply {
-                setTextColor(tealDark)
+                setTextColor(ink)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 typeface = Typeface.DEFAULT_BOLD
                 setSingleLine()
@@ -381,8 +382,8 @@ class MainActivity : Activity() {
         ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
-    private val ink get() = Color.parseColor(if (dark) "#ECEFF1" else "#263238")
-    private val inkSoft get() = Color.parseColor(if (dark) "#90A4AE" else "#607D8B")
+    private val ink get() = Color.parseColor(if (dark) "#F3F6FB" else "#101828")
+    private val inkSoft get() = Color.parseColor(if (dark) "#B3BFD3" else "#4B5870")
 
     private fun rounded(fill: Int, stroke: Int = 0, r: Int = 12): android.graphics.drawable.GradientDrawable =
         android.graphics.drawable.GradientDrawable().apply {
@@ -393,7 +394,7 @@ class MainActivity : Activity() {
 
     private fun rowLp(start: Int) = LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = start }
 
-    /** Zaokrąglony przycisk: wypełniony (turkus) albo obrysowany. */
+    /** Zaokrąglony przycisk: wypełniony (pomarańcz Paker) albo obrysowany. */
     private fun pill(label: String, filled: Boolean, onClick: () -> Unit): TextView = TextView(this).apply {
         text = label
         gravity = Gravity.CENTER
@@ -401,10 +402,10 @@ class MainActivity : Activity() {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(6), 0, dp(6), 0)
-        setTextColor(if (filled) Color.WHITE else tealDark)
-        val shape = if (filled) rounded(tealDark, r = 24) else rounded(card, tealDark, 24)
+        setTextColor(if (filled) onAcc else acct)
+        val shape = if (filled) rounded(acc, r = 24) else rounded(card, acc, 24)
         background = android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(Color.parseColor("#3300BFA5")), shape, null
+            android.content.res.ColorStateList.valueOf(Color.parseColor("#33F97316")), shape, null
         )
         isClickable = true
         setOnClickListener { onClick() }
@@ -464,8 +465,8 @@ class MainActivity : Activity() {
     private fun toggle(on: Boolean, onChange: (Boolean) -> Unit): android.widget.Switch = android.widget.Switch(this).apply {
         isChecked = on
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        thumbTintList = android.content.res.ColorStateList(states, intArrayOf(teal, Color.parseColor("#FAFAFA")))
-        trackTintList = android.content.res.ColorStateList(states, intArrayOf(Color.parseColor("#8000BFA5"), Color.parseColor("#B0BEC5")))
+        thumbTintList = android.content.res.ColorStateList(states, intArrayOf(acc, Color.parseColor("#FAFAFA")))
+        trackTintList = android.content.res.ColorStateList(states, intArrayOf(Color.parseColor("#80F97316"), Color.parseColor("#B0BEC5")))
         setOnCheckedChangeListener { _, v -> onChange(v) }
     }
 
@@ -491,7 +492,7 @@ class MainActivity : Activity() {
         })
 
         val summary = TextView(this).apply {
-            setTextColor(tealDark)
+            setTextColor(acct)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             typeface = Typeface.DEFAULT_BOLD
         }
@@ -646,7 +647,7 @@ class MainActivity : Activity() {
         for ((row, tv) in valueViews) {
             val s = row.fn(d)
             tv.text = s ?: "—"
-            tv.setTextColor(if (s == null) Color.parseColor(if (dark) "#546E7A" else "#B0BEC5") else if (row.key == "health" && (Condition.bad(d) || Condition.worn(d))) warnColor(d) else tealDark)
+            tv.setTextColor(if (s == null) Color.parseColor(if (dark) "#8290A8" else "#75819A") else if (row.key == "health" && (Condition.bad(d) || Condition.worn(d))) warnColor(d) else ink)
         }
         showCondition(d)
     }
@@ -697,7 +698,7 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(TextView(this@MainActivity).apply {
                 text = "${i.percent}%"; typeface = Typeface.DEFAULT_BOLD; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                setTextColor(if (i.percent <= 20) Color.parseColor("#E53935") else tealDark)
+                setTextColor(if (i.percent <= 20) Color.parseColor(if (dark) "#FF8A80" else "#B3261E") else ink)
             })
         })
     }
@@ -711,7 +712,7 @@ class MainActivity : Activity() {
         val plugged = d.plugged != null
         val draining = !d.charging && (d.status == "discharging" || (d.currentMa ?: 0.0) < 0)
         val dir = if (d.charging) 1 else if (draining) -1 else 0
-        val accent = Color.parseColor(if (d.charging) "#1DE9B6" else if (draining) "#FFA726" else "#80CBC4")
+        val accent = Color.parseColor(if (d.charging) (if (dark) "#4ADE80" else "#18813F") else if (draining) (if (dark) "#FBBF24" else "#B45309") else (if (dark) "#B3BFD3" else "#4B5870"))
         flow.set(
             plugged, dir, d.levelPct, accent,
             t(if (plugged) "charger" else "disconnected"), t("phone"), "${t("battery")} \u2066${d.levelPct?.let { "$it%" } ?: "—"}\u2069"

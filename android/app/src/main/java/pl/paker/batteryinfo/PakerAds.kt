@@ -161,7 +161,7 @@ object PakerAds {
         val open = label("", ink).apply {
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(10), dp(if (slim) 2 else 4), dp(10), dp(if (slim) 2 else 4))
-            background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), Color.parseColor("#f08a24")) }
+            background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), Color.parseColor("#f97316")) }
         }
         val picto = (bitmap(dir, item.icon) ?: builtIn(item.id))?.let { b -> ImageView(context).apply { setImageBitmap(b) } }
         // ikona, nazwa i „Zobacz na PakerSoft.com” razem na środku; gdy ciasno: mniejsze litery, bez „by Paker”, na końcu sam adres

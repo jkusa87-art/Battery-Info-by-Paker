@@ -19,18 +19,18 @@ import android.widget.TextView
 internal class PakerSettings(private val a: Activity, private val dark: Boolean, private val lang: String = "") {
     private val d = a.resources.displayMetrics.density
     private fun dp(v: Int) = (v * d).toInt()
-    private val bg = if (dark) Color.parseColor("#141414") else Color.WHITE
-    private val ink = if (dark) Color.parseColor("#F1F1F1") else Color.parseColor("#1A2233")
-    private val soft = if (dark) Color.parseColor("#B8B8B8") else Color.parseColor("#5D6B82")
-    private val edge = if (dark) Color.parseColor("#3A3A3A") else Color.parseColor("#D5DAE3")
-    private val on = if (dark) Color.parseColor("#1C2B3D") else Color.parseColor("#E3F0FF")
-    private val acc = Color.parseColor("#3B9EFF")
+    private val bg = if (dark) Color.parseColor("#141B2A") else Color.WHITE
+    private val ink = if (dark) Color.parseColor("#F3F6FB") else Color.parseColor("#101828")
+    private val soft = if (dark) Color.parseColor("#B3BFD3") else Color.parseColor("#4B5870")
+    private val edge = if (dark) Color.parseColor("#263147") else Color.parseColor("#E1E6EE")
+    private val on = if (dark) Color.parseColor("#3A2A20") else Color.parseColor("#FFF1E6")
+    private val acc = Color.parseColor("#F97316")
     private val dialog = Dialog(a)
 
     private fun box(fill: Int, line: Int, r: Int) = GradientDrawable().apply { cornerRadius = dp(r).toFloat(); setColor(fill); if (line != 0) setStroke(dp(1), line) }
     private fun label(s: String, size: Float, color: Int, bold: Boolean = false) = TextView(a).apply { text = s; textSize = size; setTextColor(color); if (bold) typeface = Typeface.DEFAULT_BOLD }
 
-    private val acct = Color.parseColor(if (dark) "#7FBEFF" else "#0B5CAD")
+    private val acct = Color.parseColor(if (dark) "#FDBA74" else "#9A3412")
     /** Wybór trybu czeka, aż ktoś skończy przełączać: programy po zmianie tworzą ekran od nowa. */
     private val later = android.os.Handler(android.os.Looper.getMainLooper())
 

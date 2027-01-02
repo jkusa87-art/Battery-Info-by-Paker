@@ -68,7 +68,7 @@ function applyAutostart() {
 function createWindow(show = true) {
   win = new BrowserWindow({
     width: 720, height: 600, useContentSize: true, minWidth: 600, minHeight: 440,
-    backgroundColor: '#455a64', show,
+    backgroundColor: settings.dark ? '#0b101b' : '#f6f7fa', show,
     title: 'Battery & Power Info by Paker',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,

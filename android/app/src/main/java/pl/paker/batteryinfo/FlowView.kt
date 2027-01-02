@@ -10,7 +10,7 @@ import android.os.SystemClock
 import android.view.View
 
 /** Schemat przepływu prądu: ładowarka – telefon – bateria, ze strzałkami w kierunku przepływu. */
-class FlowView(context: Context) : View(context) {
+class FlowView(context: Context, private val ink: Int, private val rail: Int) : View(context) {
 
     private var plugged = false
     private var chargerLabel = ""
@@ -18,7 +18,7 @@ class FlowView(context: Context) : View(context) {
     private var batteryLabel = ""
     private var batteryDir = 0 // 1 = do baterii, -1 = z baterii, 0 = bez przepływu
     private var level: Int? = null
-    private var accent = Color.parseColor("#80CBC4")
+    private var accent = ink
 
     private val dp = resources.displayMetrics.density
     private val icon = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -53,7 +53,7 @@ class FlowView(context: Context) : View(context) {
         val xBat = w - 40 * dp
 
         // ładowarka (wtyczka)
-        icon.color = if (plugged) Color.WHITE else Color.argb(80, 255, 255, 255)
+        icon.color = if (plugged) ink else (ink and 0xFFFFFF) or 0x66000000
         canvas.drawLine(xAc - 6 * dp, cy - 18 * dp, xAc - 6 * dp, cy - 9 * dp, icon)
         canvas.drawLine(xAc + 6 * dp, cy - 18 * dp, xAc + 6 * dp, cy - 9 * dp, icon)
         val plug = Path().apply {
@@ -69,17 +69,17 @@ class FlowView(context: Context) : View(context) {
         label(canvas, chargerLabel, xAc, cy, icon.color)
 
         // telefon
-        icon.color = Color.WHITE
+        icon.color = ink
         canvas.drawRoundRect(xPhone - 11 * dp, cy - 19 * dp, xPhone + 11 * dp, cy + 19 * dp, 4 * dp, 4 * dp, icon)
         canvas.drawLine(xPhone - 3 * dp, cy + 14 * dp, xPhone + 3 * dp, cy + 14 * dp, icon)
-        label(canvas, deviceLabel, xPhone, cy, Color.WHITE)
+        label(canvas, deviceLabel, xPhone, cy, ink)
 
         // bateria z poziomem
-        fill.color = Color.parseColor("#00BFA5")
+        fill.color = Color.parseColor("#2FB36A")
         level?.let { canvas.drawRect(xBat - 17 * dp, cy - 8 * dp, xBat - 17 * dp + 30 * dp * it / 100f, cy + 8 * dp, fill) }
         canvas.drawRoundRect(xBat - 20 * dp, cy - 11 * dp, xBat + 16 * dp, cy + 11 * dp, 3 * dp, 3 * dp, icon)
         canvas.drawLine(xBat + 20 * dp, cy - 5 * dp, xBat + 20 * dp, cy + 5 * dp, icon)
-        label(canvas, batteryLabel, xBat, cy, Color.WHITE)
+        label(canvas, batteryLabel, xBat, cy, ink)
 
         link(canvas, xAc + 28 * dp, xPhone - 24 * dp, cy, if (plugged) 1 else 0)
         link(canvas, xPhone + 24 * dp, xBat - 30 * dp, cy, batteryDir)
@@ -102,7 +102,7 @@ class FlowView(context: Context) : View(context) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 4 * dp
-            color = if (dir == 0) Color.argb(40, 255, 255, 255) else accent
+            color = if (dir == 0) rail else accent
         }
         val path = Path().apply { moveTo(from, y); lineTo(to, y) }
         if (dir != 0) {

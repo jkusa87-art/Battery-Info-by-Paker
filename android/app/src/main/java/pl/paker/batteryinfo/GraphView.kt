@@ -14,13 +14,13 @@ class GraphView(context: Context) : View(context) {
     private val values = ArrayList<Float>()
 
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#00BFA5")
+        color = Color.parseColor("#2FB36A")
         style = Paint.Style.STROKE
         strokeWidth = resources.displayMetrics.density * 2f
         strokeJoin = Paint.Join.ROUND
     }
     private val zero = Paint().apply {
-        color = Color.parseColor("#CFD8DC")
+        color = Color.parseColor("#8290A8")
         strokeWidth = resources.displayMetrics.density
     }
 

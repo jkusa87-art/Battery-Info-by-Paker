@@ -1,7 +1,11 @@
-## battery-info 0.8.2
+## battery-info 0.8.3
 
-- **Nowe, mniejsze menu ustawień:** koło zębate w prawym górnym rogu otwiera krótką listę, taką samą we wszystkich programach Paker. Jednym przyciskiem zmienisz wygląd: automatyczny, jasny albo ciemny. Język jest domyślnie taki jak w systemie, a lista rozwija się po kliknięciu. W tym samym miejscu są ustawienia programu i instrukcja „Jak to działa”.
+- **Kolory takie jak w innych programach Paker:** jasne okno z ciemnym tekstem albo granatowe w ciemnym trybie, z pomarańczowymi przyciskami. Nagłówek i schemat przepływu prądu też zmieniają się razem z trybem jasnym i ciemnym.
+- Zielony nadal oznacza ładowanie, a bursztynowy pracę na baterii. Liczby i napisy są wyraźniejsze.
+- Odczyty, alarmy i ustawienia zostają bez zmian.
 
 ---
 
-- **New, smaller settings menu:** the gear in the top right corner opens a short list, the same in every Paker program. One button changes the look: automatic, light or dark. The language follows your system by default, and the list opens when you click it. The program's own settings and the “How it works” guide are in the same place.
+- **Colours shared with the other Paker programs:** a light window with dark text, or navy in dark mode, with orange buttons. The header and the power flow diagram now follow the light and dark mode too.
+- Green still means charging and amber means running on battery. Numbers and labels are easier to read.
+- Readings, alerts and settings stay the same.
